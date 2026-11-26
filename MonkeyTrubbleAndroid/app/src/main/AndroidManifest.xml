@@ -44,6 +44,12 @@
         </provider>
 
         <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <!-- Push (1.1.4): Firebase delivers friend news; the 'social' channel and the notification icon match the reminders. -->
+        <service android:name=".PushService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="social" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notify" />
         <receiver android:name=".ReminderBootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

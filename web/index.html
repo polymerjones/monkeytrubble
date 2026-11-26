@@ -5780,7 +5780,7 @@ void main() {
       for(let k=0;k<7;k++){const d=new Date();d.setDate(d.getDate()+k);d.setHours(h,m,0,0);if(k===0&&(played||d.getTime()<=Date.now()+60e3))continue;
         const day=Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);out.push({slot:k,at:d.getTime(),title:'Monkey Trubble',body:loc(REMINDER_LINES[(day*5)%REMINDER_LINES.length]),kind:'daily',newsOnly:!remind.on})}
       // News the game already knows about goes straight into today's slot, so it doesn't depend on a background refresh.
-      const today=out.find(i=>i.slot===0),known=remind.social?newsLine(newsNow()):null;if(today&&known)Object.assign(today,known,{newsOnly:false});return out}
+      const today=out.find(i=>i.slot===0),known=remind.social&&!pushActive()?newsLine(newsNow()):null;if(today&&known)Object.assign(today,known,{newsOnly:false});return out}
     // The reminder's friend-news line and where tapping it goes, in the same order as the native apps (Reminders.swift/kt): a nudge, a
     // tournament, a shared puzzle finished or growing, a friend request, a shared puzzle invite, being passed.
     function newsLine(n){if(!n)return null;const t=reminderNews()?.t;if(!t)return null;const f=(k,...a)=>a.reduce((s,v,i)=>s.replace(`{${i}}`,v),t[k]||'');
@@ -5794,13 +5794,30 @@ void main() {
     // before the reminder (iPhone: a background refresh; Android: when the alarm fires), plus these lines in the player's language. If
     // there's news, that day's reminder says it instead of the silly line; offline or nothing new, the silly line stays. Still at most
     // one a day, and none once they've played.
-    function reminderNews(){try{if(!friendsOk())return null}catch{return null}
+    function reminderNews(){try{if(!friendsOk()||pushActive())return null}catch{return null}
       return{url:LB.url.replace(/\/$/,''),key:LB.anonKey,id:progress.player.id,secret:progress.player.secret,
         t:{nudge:loc('🍌 {0} nudged you: “{1}”'),lines:NUDGE_LINES.map(l=>loc(l)),duoDone:loc('🧩 Your shared puzzle with {0} is complete! Collect your reward.'),duo:loc('🧩 {0} solved some of your shared puzzle!'),
           request:loc('🐒 {0} wants to be friends!'),requestAny:loc('🐒 Someone wants to be your friend!'),duoInvite:loc('🧩 A friend wants to build a puzzle with you!'),tourneyInvite:loc('🏆 {0} invited you to a Troop Tournament!'),tourneyDone:loc('🏆 Your Troop Tournament is over. See who won!'),passed:loc('⬆ {0} passed you on the leaderboard. The monkeys are outraged.')}}}
     function syncReminders(ask=false){if(!remind.bridge||LAB)return;try{if(ask==='social')remind.social=true;else if(ask)remind.on=true;const any=remind.on||remind.social;remind.bridge.postMessage({op:ask?'ask':'schedule',on:any,daily:remind.on,social:remind.social,time:remind.time,items:reminderItems(),news:remind.social?reminderNews():null})}catch(e){console.warn('[reminders]',e)}}
+    // ---- Remote push (1.1.4). With FRIEND NEWS on and notifications allowed, the app registers this device's push token with the
+    // server (register_device), and friend news arrives the moment it happens. While a token is registered (pushActive), the local
+    // reminders stop carrying friend news, so nothing comes twice; the daily silly reminder is unchanged. Turning FRIEND NEWS off,
+    // or notifications being denied, unregisters the device. The token is per device, so it lives in localStorage, not the save.
+    // PUSH_LIVE stays false until the server side is deployed (supabase/migrations/2026-11-26-push.sql + functions/push).
+    // (Function declarations and a literal key: the reminder code can ask before this point in the boot runs.)
+    var PUSH_LIVE=false;const PUSH_KEY='monkeyTrubble.push';
+    function pushSaved(){try{return JSON.parse(localStorage.getItem('monkeyTrubble.push'))||null}catch{return null}}
+    function pushActive(){const p=pushSaved();try{return!!(p?.ok&&p.player===progress.player?.id&&remind.social)}catch{return false}}
+    function syncPush(){try{if(!(PUSH_LIVE||LAB)||!remind.bridge||!friendsOk())return;const want=remind.social&&(remind.status==='on'||remind.status==='quiet');
+      const p=pushSaved();if(!want&&!p)return;remind.bridge.postMessage({op:'push',on:want})}catch(e){console.warn('[push]',e)}}
+    window.__monkeyPushToken=async d=>{try{const p=pushSaved();
+      if(d?.token){if(p?.ok&&p.token===d.token&&p.player===progress.player.id&&Date.now()-p.at<7*864e5)return;
+        await lbCall('register_device',{...lbAuth(),p_platform:d.platform,p_token:d.token,p_env:d.env||'prod',p_lang:lang,p_tz_min:-new Date().getTimezoneOffset(),p_app_version:window.__monkeyAppVersion||null});
+        localStorage.setItem(PUSH_KEY,JSON.stringify({ok:true,token:d.token,platform:d.platform,player:progress.player.id,at:Date.now()}));syncReminders();return}
+      if(p?.token&&(d?.off||d?.error)){localStorage.removeItem(PUSH_KEY);syncReminders();if(p.player===progress.player?.id)await lbCall('unregister_device',{...lbAuth(),p_token:p.token}).catch(()=>{})}
+      if(d?.error)console.warn('[push]',d.error)}catch(e){console.warn('[push] register',e);try{localStorage.removeItem(PUSH_KEY)}catch{}}};
     // Native answers with what this device allows: 'on', 'quiet' (iOS provisional), 'off' or 'denied' (and turns itself off when it can't).
-    window.__monkeyReminders=({status,asked}={})=>{remind.status=status;if(status==='off'||status==='denied'){remind.on=false;if(status==='denied')remind.social=false}remind.denied=!!asked&&status==='denied';if($('#settings').classList.contains('show'))renderSettings()};
+    window.__monkeyReminders=({status,asked}={})=>{remind.status=status;setTimeout(syncPush,0);if(status==='off'||status==='denied'){remind.on=false;if(status==='denied')remind.social=false}remind.denied=!!asked&&status==='denied';if($('#settings').classList.contains('show'))renderSettings()};
     // Tapping a notification (1.1.3): the app calls __monkeyOpen(kind) once this page has said it's ready ({op:'ready'}), so it works
     // from a cold launch and in a running game. It waits for a name and for any dialog or scene on screen, then opens the place.
     window.__monkeyOpen=kind=>{try{if(!progress.player||document.querySelector('.overlay.show,.streak-scene:not([hidden])')||!$('#welcome').hidden){setTimeout(()=>window.__monkeyOpen(kind),1500);return}
@@ -5808,7 +5825,8 @@ void main() {
       if(kind==='duo'){if($('#puzzleScreen').hidden)openPuzzle({mode:'shared'})}else if(kind==='friend'){showLeaders();setLeadersTab('friends')}else if(kind==='leaders')showLeaders();else if(kind==='tourney')window.__tourneyOpen?.()}catch(e){console.warn('[open]',e)}};
     // Dev: what the app last did about notifications (permission, what's pending, the last background news check and its result).
     window.__monkeyReminderDiag=d=>{const info=$('#devRemindInfo');if(!info)return;const p=(d.pending||[]).map(x=>`${x.id} ${x.at}${x.kind?` [${x.kind}]`:''}`).join('\n')||'none';
-      info.textContent=`Permission: ${d.permission||'?'} · daily ${remind.on?'on':'off'} · friend news ${remind.social?'on':'off'}\nPending:\n${p}\nLast news check: ${d.last?`${d.last.at} → ${d.last.result}${d.last.line?` “${d.last.line}”`:''}`:'never'}`};
+      const ps=pushSaved();info.textContent=`Permission: ${d.permission||'?'} · daily ${remind.on?'on':'off'} · friend news ${remind.social?'on':'off'}\nPush: ${!(PUSH_LIVE||LAB)?'not live yet (local friend news)':ps?.ok?`registered ${ps.platform} …${ps.token.slice(-6)}`:'not registered'}\nPending:\n${p}\nLast news check: ${d.last?`${d.last.at} → ${d.last.result}${d.last.line?` “${d.last.line}”`:''}`:'never'}`;
+      if(ps?.ok)lbCall('push_status',lbAuth()).then(st=>{info.textContent+=`\nServer: ${st.devices.length} device(s), ${st.queued} queued\n${st.recent.map(r=>`${r.at.slice(5,16)} ${r.msg||''} → ${r.result}${r.detail?` (${r.detail})`:''}`).join('\n')||'no pushes yet'}`}).catch(()=>{})};
     function renderRemind(){$('#remindRow').hidden=$('#socialRow').hidden=!remind.bridge;if(!remind.bridge)return;$('#remindTimeRow').hidden=!remind.on&&!remind.social;
       $('#socialHint').textContent=loc(remind.social?'Friend requests, nudges, shared puzzles and tournaments, inside your daily message (or on their own if that’s off). Without a push server they can arrive late.':'Off. Friend news waits until you open the game.');$('#remindTime').value=remind.time;
       const quiet=remind.on&&remind.status==='quiet';$('#remindLoud').hidden=!quiet;

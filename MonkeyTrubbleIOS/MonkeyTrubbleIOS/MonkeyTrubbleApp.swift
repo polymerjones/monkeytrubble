@@ -2,8 +2,20 @@ import SwiftUI
 import AVFoundation
 import UIKit
 
+/// Remote push (1.1.4): iOS hands the device token (or the failure) to the app delegate; PushTokens passes it to the page.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        PushTokens.shared.got(deviceToken)
+    }
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        PushTokens.shared.failed(error)
+    }
+}
+
 @main
 struct MonkeyTrubbleApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     init() {
         // The screen stays awake only while a level is being played (the page sends 'screen'; GameWebView sets this).
         UIApplication.shared.isIdleTimerDisabled = false

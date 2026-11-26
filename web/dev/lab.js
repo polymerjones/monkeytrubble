@@ -172,6 +172,10 @@
     duo_claim(b) { const p = me(b), d = S.duos.find(x => x.id === b.p_duo && x.status === 'done'); if (!d) return false;
       if (d.a === p.id && !d.a_claimed) { d.a_claimed = true; return true } if (d.b === p.id && !d.b_claimed) { d.b_claimed = true; return true } return false },
     duo_leave(b) { const p = me(b), d = S.duos.find(x => x.id === b.p_duo && (x.a === p.id || x.b === p.id) && ['pending', 'active'].includes(x.status)); if (d) d.status = 'left'; return null },
+    // Push (1.1.4): the lab only records devices; it never sends anything.
+    register_device(b) { const p = me(b); (S.devices ||= {})[b.p_token] = { player: p.id, platform: b.p_platform, env: b.p_env }; log(`device registered (${b.p_platform})`); return true },
+    unregister_device(b) { if (S.devices) delete S.devices[b.p_token]; log('device unregistered'); return true },
+    push_status(b) { const p = me(b); return { devices: Object.entries(S.devices || {}).filter(([, d]) => d.player === p.id).map(([t, d]) => ({ platform: d.platform, env: d.env, tail: t.slice(-6) })), queued: 0, recent: [] } },
     // Tournaments.
     tourney_create(b) { const p = me(b), fs = (b.p_friends || []).filter(f => friends(p.id, f)).slice(0, T_MAX - 1);
       if (!fs.length) return { status: 'no_friends' };

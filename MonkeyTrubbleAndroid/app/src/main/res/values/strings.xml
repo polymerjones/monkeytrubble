@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">Monkey Trubble</string>
     <string name="reminders_channel">Reminders</string>
+    <string name="social_channel">Friend news</string>
 </resources>

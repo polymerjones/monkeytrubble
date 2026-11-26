@@ -13,5 +13,9 @@
 	<array>
 		<string>applinks:monkeytrubble.app</string>
 	</array>
+	<!-- Push notifications (1.1.4): friend news from the server. Xcode signs Debug builds for the development (sandbox) environment
+	     and App Store/TestFlight exports for production. -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>
