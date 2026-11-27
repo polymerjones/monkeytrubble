@@ -89,7 +89,7 @@
   }
 
   // ---- tournaments (tourney_*): five days, points from snapshots so nothing counts twice ----
-  const T_DAYS = 5, T_MAX = 8, T_OPEN_MAX = 3, PTS = { level: 10, piece: 3, puzzle: 25 };
+  const T_DAYS = 5, T_MAX = 8, T_OPEN_MAX = 1, PTS = { level: 10, piece: 3, puzzle: 25 };
   const tMembers = t => S.members.filter(m => m.t === t.id);
   const tStatus = t => now() >= t.ends ? 'finished' : 'live';
   function tPoints(m) {
@@ -180,20 +180,20 @@
       if (b.p_tourney != null) { const t = S.tourneys.find(x => x.id === b.p_tourney && x.host === p.id && tStatus(x) === 'live'); if (!t) return { status: 'gone' };
         for (const f of fs) if (tMembers(t).length < T_MAX && !S.members.some(m => m.t === t.id && m.player === f)) S.members.push({ t: t.id, player: f, status: 'invited', claimed: false });
         return { status: 'added', id: t.id } }
-      if (tMine(p.id).filter(t => tStatus(t) === 'live').length >= T_OPEN_MAX) return { status: 'full' };
+      if (tMine(p.id).filter(x => tStatus(x) === 'live' && S.members.some(y => y.t === x.id && y.player === p.id && y.status === 'joined')).length >= T_OPEN_MAX) return { status: 'busy' };
       const t = { id: S.seq++, host: p.id, name: b.p_name || `${p.name}'s Troop Tournament`, starts: now(), ends: now() + T_DAYS * 864e5 };
       S.tourneys.push(t); const m = { t: t.id, player: p.id, status: 'invited', claimed: false }; S.members.push(m); tJoin(m);
       for (const f of fs) S.members.push({ t: t.id, player: f, status: 'invited', claimed: false });
       return { status: 'created', id: t.id } },
     tourney_answer(b) { const p = me(b), m = S.members.find(x => x.t === b.p_tourney && x.player === p.id && x.status === 'invited'), t = S.tourneys.find(x => x.id === b.p_tourney);
       if (!m || !t || tStatus(t) !== 'live') return 'gone'; if (!b.p_join) { m.status = 'declined'; return 'declined' }
-      if (tMine(p.id).filter(x => tStatus(x) === 'live' && S.members.some(y => y.t === x.id && y.player === p.id && y.status === 'joined')).length >= T_OPEN_MAX) return 'full';
+      if (tMine(p.id).filter(x => tStatus(x) === 'live' && S.members.some(y => y.t === x.id && y.player === p.id && y.status === 'joined')).length >= T_OPEN_MAX) return 'busy';
       tJoin(m); return 'joined' },
     tourney_leave(b) { const p = me(b), m = S.members.find(x => x.t === b.p_tourney && x.player === p.id); if (m && m.status !== 'declined') m.status = 'left'; return null },
     tourney_state(b) { const p = me(b), list = tMine(p.id); return { now: iso(now()), tourneys: list.map(t => tView(t, p.id)) } },
     tourney_claim(b) { const p = me(b), t = S.tourneys.find(x => x.id === b.p_tourney), m = t && S.members.find(x => x.t === t.id && x.player === p.id && x.status === 'joined');
       if (!m || tStatus(t) !== 'finished' || m.claimed) return { ok: false }; m.claimed = true; const v = tView(t, p.id), mine = v.standings.find(s => s.me);
-      if (S.members.filter(x => x.t === t.id && x.status === 'joined').length < 2) return { ok: true, place: 1, winner: false, points: mine?.points ?? 0, medal: null, alone: true };
+      if (v.standings.filter(s => s.points > 0).length < 2) return { ok: true, place: 1, winner: false, points: mine?.points ?? 0, medal: null, alone: true };
       const medal = mine?.points > 0 && mine.place <= 3 ? ['gold', 'silver', 'bronze'][mine.place - 1] : null; if (medal) p[`medals_${medal}`] = (p[`medals_${medal}`] | 0) + 1;
       return { ok: true, place: mine?.place ?? null, winner: mine?.place === 1 && mine.points > 0, points: mine?.points ?? 0, medal } },
   };

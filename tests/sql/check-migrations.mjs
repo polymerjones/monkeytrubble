@@ -44,7 +44,7 @@ const c=(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul
 ok(c.status==='created','create (non-friend id ignored)',c);
 const T=c.id;
 ok((await one(`select count(*)::int n from tournament_members where tourney=$1`,[T])).n===3,'host + 2 friends');
-ok((await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.kaulin.id]])).j.status==='full','one new tournament an hour per host');
+ok((await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.kaulin.id]])).j.status==='busy','one live tournament at a time (host is in one)');
 const nk=(await one(`select my_news($1,$2,false) j`,[P.kaulin.id,P.kaulin.sec])).j.tourney;
 ok(nk?.invites===1&&nk.host==='Paul','invite shows in my_news with host',nk);
 ok((await one(`select tourney_answer($1,$2,$3,true) r`,[P.kaulin.id,P.kaulin.sec,T])).r==='joined','kaulin joins');
@@ -53,6 +53,7 @@ ok((await one(`select tourney_answer($1,$2,$3,false) r`,[P.sam.id,P.sam.sec,T]))
 await q(`select * from submit_score($1,$2,'paul',100,1100,3,43)`,[P.paul.id,P.paul.sec]);
 await q(`select submit_puzzle_stats($1,$2,12,1)`,[P.paul.id,P.paul.sec]);await q(`select submit_puzzle_stats($1,$2,12,1)`,[P.paul.id,P.paul.sec]);
 await q(`select * from submit_score($1,$2,'paul',100,1100,3,41)`,[P.paul.id,P.paul.sec]);await q(`select submit_puzzle_stats($1,$2,5,0)`,[P.paul.id,P.paul.sec]);
+await q(`select * from submit_score($1,$2,'kaulin',100,1000,3,41)`,[P.kaulin.id,P.kaulin.sec]);await q(`select submit_puzzle_stats($1,$2,0,0)`,[P.kaulin.id,P.kaulin.sec]);// kaulin +1 level
 const st=(await one(`select tourney_state($1,$2) j`,[P.paul.id,P.paul.sec])).j;const t0=st.tourneys[0],me=t0.standings.find(s=>s.me);
 ok(t0.status==='live'&&t0.standings.length===2,'live with 2 joined',t0.standings.length);
 ok(me.levels===3&&me.pieces===12&&me.puzzles===1&&me.points===30+36+25,'scores once: 3 levels, 12 pieces, 1 puzzle',me);
@@ -76,11 +77,17 @@ await q(`select set_avatar($1,$2,'CHAMP_TROOP')`,[P.paul.id,P.paul.sec]);ok((awa
 try{await q(`select set_avatar($1,$2,'CHAMP_TROOP')`,[P.sam.id,P.sam.sec]);ok(false,'champion avatar refused without gold')}catch(e){ok(/not a champion/.test(e.message),'champion avatar refused without gold',e.message)}
 await q(`select set_avatar($1,$2,'R1_CAPUCHIN')`,[P.sam.id,P.sam.sec]);ok((await one(`select avatar from players where id=$1`,[P.sam.id])).avatar==='R1_CAPUCHIN','ordinary avatars still work');
 try{await q(`select set_avatar($1,'wrong','R1_CAPUCHIN')`,[P.sam.id]);ok(false,'set_avatar bad secret refused')}catch{ok(true,'set_avatar bad secret refused')}
+ok((await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.kaulin.id]])).j.status==='full','one new tournament an hour per host');
 // ties
 await q(`update tournaments set created_at=now()-interval '2 hours' where host=$1`,[P.paul.id]);
 const c2=(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.izzy.id]])).j;await q(`select tourney_answer($1,$2,$3,true)`,[P.izzy.id,P.izzy.sec,c2.id]);
 const tie=(await one(`select tourney_state($1,$2) j`,[P.paul.id,P.paul.sec])).j.tourneys.find(t=>t.id===c2.id).standings.map(s=>s.place);
 ok(tie.length===2&&tie.every(p=>p===1),'ties share 1st',tie);
+// one live tournament at a time
+ok((await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.sam.id]])).j.status==='busy','already in a live one: cannot start another');
+// a partner who joined but never scored makes no prize
+await q(`select * from submit_score($1,$2,'paul',100,1400,3,90)`,[P.paul.id,P.paul.sec]);await q(`update tournaments set ends_at=now()-interval '1 minute' where id=$1`,[c2.id]);
+const idle=(await one(`select tourney_claim($1,$2,$3) j`,[P.paul.id,P.paul.sec,c2.id])).j;ok(idle.ok&&idle.alone&&!idle.winner&&idle.medal===null,'partner joined but never scored: no prize',idle);
 // alone: nobody else joined, so no prize and no medal
 await q(`update tournaments set created_at=now()-interval '2 hours' where host=$1`,[P.kaulin.id]);
 const solo=(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.kaulin.id,P.kaulin.sec,[P.paul.id]])).j;

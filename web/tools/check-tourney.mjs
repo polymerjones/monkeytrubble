@@ -49,16 +49,21 @@ try {
   const chip = await b.evaluate(`document.querySelector('#homeTourney').hidden?'hidden':document.querySelector('#homeTourney').textContent`);
   c.ok(/of 3/.test(chip) && /LEFT/.test(chip), 'home chip shows place and countdown', chip); await shot('4-home-chip');
 
-  c.section('an invite from a friend needs JOIN');
+  c.section('an invite while you are in one');
   await A('tourneyInviteMe'); await sleep(400);
   st = await b.evaluate(`refreshTourneys(true).then(()=>JSON.stringify(tourneyNow()))`).then(JSON.parse);
   c.ok(st.my_status === 'invited', 'the invite shows first, not auto-joined', st.my_status);
   const n = await b.evaluate(`lbCall('my_news',lbAuth()).then(n=>JSON.stringify(n.tourney))`).then(JSON.parse);
   c.ok(n?.invites === 1, 'news carries the tournament invite', n);
   await b.evaluate(`(openTourney(),1)`); await sleep(700); await shot('5-invite');
-  await b.evaluate(`[...document.querySelectorAll('#tourneyBody button')].find(x=>/JOIN THE TOURNAMENT/.test(x.textContent)).click()`); await sleep(1200);
-  st = await b.evaluate(`JSON.stringify(tr.state.tourneys.find(t=>t.host.name!=='Paul'))`).then(JSON.parse);
-  c.ok(st.my_status === 'joined', 'JOIN joins');
+  // One live tournament at a time: you're in your own, so the invite says so and offers only No thanks.
+  const inv = await b.evaluate(`JSON.stringify({text:$('#tourneyBody').textContent,join:[...document.querySelectorAll('#tourneyBody button')].some(x=>/JOIN THE TOURNAMENT/.test(x.textContent))})`).then(JSON.parse);
+  c.ok(!inv.join && /already in a tournament/.test(inv.text), 'already in one: no JOIN, says why', inv);
+  const other = await b.evaluate(`refreshTourneys(true).then(()=>tr.state.tourneys.find(t=>t.host.name!=='Paul').id)`);
+  c.ok(await b.evaluate(`lbCall('tourney_answer',{...lbAuth(),p_tourney:${other},p_join:true})`) === 'busy', 'the server refuses a second one too');
+  await b.evaluate(`[...document.querySelectorAll('#tourneyBody button')].find(x=>/No thanks/.test(x.textContent)).click()`); await sleep(1000);
+  st = await b.evaluate(`JSON.stringify(tr.state.tourneys.find(t=>t.id===${other})||null)`).then(JSON.parse);
+  c.ok(!st || st.my_status === 'declined', 'No thanks declines it', st?.my_status);
   await b.evaluate(`(closeTourney(),1)`);
 
   c.section('time warp to the end, claim once');
@@ -108,7 +113,7 @@ try {
   await b.evaluate(`(window.__lab.resetClock(),1)`);
   await b.evaluate(`(document.querySelectorAll('.overlay.show').forEach(e=>e.classList.remove('show')),1)`);
   const tie = await b.evaluate(`(async()=>{const f=fr.home?.friends?.filter(x=>x.id!==progress.player.id).map(x=>x.id)||(await fetchFriendsHome()).friends.filter(x=>x.id!==progress.player.id).map(x=>x.id);
-    const r=await lbCall('tourney_create',{...lbAuth(),p_friends:f.slice(0,1),p_name:'Tie'});window.__lab.A.botsJoin();const st=await lbCall('tourney_state',lbAuth());const t=st.tourneys.find(x=>x.id===r.id);return JSON.stringify(t.standings.map(s=>s.place))})()`).then(JSON.parse);
+    window.__lab.state().tourneys.forEach(t=>{t.ends=Math.min(t.ends,window.__lab.now()-1)});const r=await lbCall('tourney_create',{...lbAuth(),p_friends:f.slice(0,1),p_name:'Tie'});window.__lab.A.botsJoin();const st=await lbCall('tourney_state',lbAuth());const t=st.tourneys.find(x=>x.id===r.id);return JSON.stringify(t.standings.map(s=>s.place))})()`).then(JSON.parse);
   c.ok(tie.length === 2 && tie.every(p => p === 1), 'equal points share 1st place', tie);
   c.ok(!b.errors.length, 'no page errors', b.errors.slice(0, 3));
 } catch (e) { c.ok(false, 'ran without crashing', e.message) }

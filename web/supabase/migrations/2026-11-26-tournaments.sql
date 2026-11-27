@@ -95,8 +95,9 @@ begin
     end loop;
     return json_build_object('status', 'added', 'id', t.id);
   end if;
-  if (select count(*) from public.tournament_members m join public.tournaments x on x.id = m.tourney
-      where m.player = p_id and m.status = 'joined' and now() < x.ends_at) >= 3 then return json_build_object('status', 'full'); end if;
+  -- One live tournament at a time (Paul 2026-11-27): the same play scores in every tournament you're in, so more would stack prizes.
+  if exists (select 1 from public.tournament_members m join public.tournaments x on x.id = m.tourney
+      where m.player = p_id and m.status = 'joined' and now() < x.ends_at) then return json_build_object('status', 'busy'); end if;
   -- One new tournament an hour at most per host (keeps invites from turning into spam).
   if exists (select 1 from public.tournaments where host = p_id and created_at > now() - interval '1 hour') then return json_build_object('status', 'full'); end if;
   insert into public.tournaments (host) values (p_id) returning * into t;
@@ -106,7 +107,7 @@ begin
   return json_build_object('status', 'created', 'id', t.id);
 end $$;
 
--- Join or decline an invite. Returns joined | declined | full | gone. Joining takes your snapshot.
+-- Join or decline an invite. Returns joined | declined | busy (already in a live one) | gone. Joining takes your snapshot.
 create or replace function public.tourney_answer(p_id uuid, p_secret text, p_tourney bigint, p_join boolean) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 declare me public.players := player_auth(p_id, p_secret);
@@ -114,8 +115,8 @@ begin
   if not exists (select 1 from public.tournament_members m join public.tournaments t on t.id = m.tourney
       where m.tourney = p_tourney and m.player = p_id and m.status = 'invited' and now() < t.ends_at) then return 'gone'; end if;
   if not p_join then update public.tournament_members set status = 'declined' where tourney = p_tourney and player = p_id; return 'declined'; end if;
-  if (select count(*) from public.tournament_members m join public.tournaments x on x.id = m.tourney
-      where m.player = p_id and m.status = 'joined' and now() < x.ends_at) >= 3 then return 'full'; end if;
+  if exists (select 1 from public.tournament_members m join public.tournaments x on x.id = m.tourney
+      where m.player = p_id and m.status = 'joined' and now() < x.ends_at) then return 'busy'; end if;
   update public.tournament_members set status = 'joined', joined_at = now(), base_level = me.level, base_placed = me.pz_placed, base_done = me.pz_done
     where tourney = p_tourney and player = p_id;
   return 'joined';
@@ -169,8 +170,9 @@ begin
   if not found then return json_build_object('ok', false); end if;
   select s.points, s.place into r from (select m.player, z.points, rank() over (order by z.points desc) as place
     from public.tournament_members m, lateral public.tourney_points(m, t) z where m.tourney = t.id and m.status = 'joined') s where s.player = p_id;
-  -- A tournament nobody else joined pays nothing (no prize, no medal): otherwise a host could farm the winner's chest alone.
-  select count(*) into crowd from public.tournament_members where tourney = t.id and status = 'joined';
+  -- It pays only when at least two players scored (Paul 2026-11-27): a friend who joins and never plays, or a second phone left
+  -- idle, doesn't make a prize. Otherwise: no prize, no medal ('alone').
+  select count(*) into crowd from public.tournament_members m, lateral public.tourney_points(m, t) z where m.tourney = t.id and m.status = 'joined' and z.points > 0;
   if crowd < 2 then return json_build_object('ok', true, 'place', 1, 'winner', false, 'points', r.points, 'medal', null, 'alone', true); end if;
   -- Medals (Paul 2026-11-27): gold, silver or bronze for a top-3 finish with points, counted on the player so friends see them.
   if r.points > 0 and r.place <= 3 then
