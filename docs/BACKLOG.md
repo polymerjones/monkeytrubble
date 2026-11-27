@@ -36,6 +36,8 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 | Tournament prizes by place: 1st 10/8/8 + 1000 XP + big chest; 2nd 5/4/4 + 400 XP; 3rd 3/2/2 + 200 XP; others who scored 2/1/1 | `[sim]` check-tourney (Social Lab) |
 | Tournament medals (gold/silver/bronze for top 3 with points): counted on the server at claim, shown on board/friends rows and the player card (TOURNAMENT MEDALS) | `[sim]` check-tourney; SQL `[pglite]` tests/sql/check-migrations.mjs |
 | Champion monkey avatar CHAMP_TROOP (tournament gold only, enforced by set_avatar) + "Wear the champion monkey" on the win screen. **Placeholder art** (gold-tinted snub-nosed monkey) | `[sim]`; real art owed by Paul |
+| Tournament rules (Paul 11-27): one live tournament at a time ('busy'); prizes/medals only when at least 2 players scored ('alone'); invite while busy says why | `[pglite]` + `[sim]` |
+| Tournaments easier to find: TROOP TOURNAMENT button under leaderboard tabs (both tabs); home chip "Challenge your friends!" when you have friends and no tournament; trophies bigger with a glint; winner's chest says CHAMPION'S CHEST | `[sim]` 390×844, 844×390, 430×932, 932×430, 614×320 |
 
 ### What's in it
 | Item | Status |
