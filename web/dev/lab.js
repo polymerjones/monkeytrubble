@@ -193,6 +193,7 @@
     tourney_state(b) { const p = me(b), list = tMine(p.id); return { now: iso(now()), tourneys: list.map(t => tView(t, p.id)) } },
     tourney_claim(b) { const p = me(b), t = S.tourneys.find(x => x.id === b.p_tourney), m = t && S.members.find(x => x.t === t.id && x.player === p.id && x.status === 'joined');
       if (!m || tStatus(t) !== 'finished' || m.claimed) return { ok: false }; m.claimed = true; const v = tView(t, p.id), mine = v.standings.find(s => s.me);
+      if (S.members.filter(x => x.t === t.id && x.status === 'joined').length < 2) return { ok: true, place: 1, winner: false, points: mine?.points ?? 0, medal: null, alone: true };
       const medal = mine?.points > 0 && mine.place <= 3 ? ['gold', 'silver', 'bronze'][mine.place - 1] : null; if (medal) p[`medals_${medal}`] = (p[`medals_${medal}`] | 0) + 1;
       return { ok: true, place: mine?.place ?? null, winner: mine?.place === 1 && mine.points > 0, points: mine?.points ?? 0, medal } },
   };

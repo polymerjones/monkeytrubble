@@ -1274,6 +1274,8 @@ window.ES_TEXT={
   "NEW AVATARS UNLOCKED!":"¡NUEVOS AVATARES DESBLOQUEADOS!",
   "Monkeys from Chapter {0}, {1}, can be your avatar now.":"Los monos del capítulo {0}, {1}, ya pueden ser tu avatar.",
   "SWITCH NOW":"CAMBIAR YA",
+  "Nobody joined this time":"Esta vez no se unió nadie",
+  "A tournament needs at least one friend to join before it has a prize.":"Un torneo necesita que se una al menos un amigo para tener premio.",
   "GOLD MEDAL":"MEDALLA DE ORO",
   "SILVER MEDAL":"MEDALLA DE PLATA",
   "BRONZE MEDAL":"MEDALLA DE BRONCE",

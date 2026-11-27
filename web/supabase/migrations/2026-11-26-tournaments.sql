@@ -161,6 +161,7 @@ declare
   me public.players := player_auth(p_id, p_secret);
   t public.tournaments;
   r record;
+  crowd int;
 begin
   select * into t from public.tournaments where id = p_tourney and now() >= ends_at;
   if t.id is null then return json_build_object('ok', false); end if;
@@ -168,6 +169,9 @@ begin
   if not found then return json_build_object('ok', false); end if;
   select s.points, s.place into r from (select m.player, z.points, rank() over (order by z.points desc) as place
     from public.tournament_members m, lateral public.tourney_points(m, t) z where m.tourney = t.id and m.status = 'joined') s where s.player = p_id;
+  -- A tournament nobody else joined pays nothing (no prize, no medal): otherwise a host could farm the winner's chest alone.
+  select count(*) into crowd from public.tournament_members where tourney = t.id and status = 'joined';
+  if crowd < 2 then return json_build_object('ok', true, 'place', 1, 'winner', false, 'points', r.points, 'medal', null, 'alone', true); end if;
   -- Medals (Paul 2026-11-27): gold, silver or bronze for a top-3 finish with points, counted on the player so friends see them.
   if r.points > 0 and r.place <= 3 then
     update public.players set medals_gold = medals_gold + (r.place = 1)::int, medals_silver = medals_silver + (r.place = 2)::int,

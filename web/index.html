@@ -1179,7 +1179,7 @@
 .home-tourney[hidden]{display:none}.home-tourney .ht-trophy{font-size:1.15rem;filter:drop-shadow(0 0 6px #ffcf3a99)}.home-tourney small{display:block;color:#ffd97acc;font:800 .62rem system-ui,sans-serif;letter-spacing:.08em}
 .home-tourney.call{animation:htPulse 2.2s ease-in-out infinite}@keyframes htPulse{50%{box-shadow:0 0 30px #ffcf3a88}}
 .tourney-dialog{max-height:min(86vh,760px);overflow:auto;padding:22px 18px 18px;text-align:center;border-color:#ffcf3a}
-.tourney-dialog h2{margin:2px 0 2px;color:#ffe08a}.tourney-dialog .t-host{color:#ffffffaa;font:700 .72rem system-ui,sans-serif}
+.tourney-dialog h2{margin:2px 0 14px;color:#ffe08a}.tourney-dialog .t-host{margin-top:-2px}.tourney-dialog .name-intro{margin-top:0}.t-rules span,.t-win .t-prize span{white-space:nowrap}.tourney-dialog .t-host{color:#ffffffaa;font:700 .72rem system-ui,sans-serif}
 .t-clock{margin:12px auto 10px;display:inline-flex;flex-direction:column;align-items:center;padding:8px 18px;border-radius:14px;background:#000a;border:1px solid #ffcf3a55}
 .t-clock b{font:900 1.5rem/1 system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}.t-clock small{font:800 .58rem system-ui,sans-serif;letter-spacing:.14em;color:#ffcf3acc;margin-top:4px}
 .t-list{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px;text-align:left}
@@ -1195,7 +1195,7 @@
 .t-win b{font:900 1.35rem system-ui,sans-serif;color:#ffe08a}.t-win small{color:#fff;font:800 .74rem system-ui,sans-serif}.t-win small.t-medal{color:#ffe08a}
 .t-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:4px 0 10px}.t-podium div{display:grid;justify-items:center;gap:4px;font:900 .66rem system-ui,sans-serif;color:#fff}
 .t-podium img{width:52px;height:78px;object-fit:cover;border-radius:8px}.t-podium i{display:block;width:64px;border-radius:8px 8px 0 0;background:linear-gradient(#ffcf3a,#a9780f);color:#2b1a06;font:900 .9rem system-ui,sans-serif;font-style:normal;text-align:center;padding-top:4px}
-@media (max-height:520px){.tourney-dialog{padding:10px 14px 12px;max-height:calc(100dvh - 12px)}.tourney-dialog h2{font-size:1.05rem}.tourney-dialog .t-host{font-size:.62rem}
+@media (max-height:520px){.tourney-dialog{padding:10px 14px 12px;max-height:calc(100dvh - 12px)}.tourney-dialog h2{font-size:1.05rem;margin:0 auto 8px}.tourney-dialog .t-host{font-size:.62rem}
   .t-clock{margin:4px auto 6px;padding:3px 12px}.t-clock b{font-size:1.05rem}.t-clock small{margin-top:2px}.t-list{gap:4px;margin:4px 0 6px}
   .t-row{padding:3px 8px;grid-template-columns:26px 28px 1fr auto;gap:8px}.t-row img,.t-pick img{width:28px;height:42px}.t-row .t-place{font-size:1.05rem}
   .t-rules{margin:4px 0 6px}.t-actions{gap:4px}.t-pick{gap:4px;max-height:calc(100dvh - 215px);min-height:60px}.t-pick label{padding:3px 10px}
@@ -5098,12 +5098,13 @@ void main() {
     function closeTourney(){$('#tourneySheet').classList.remove('show');tr.celebrating=false;renderTourneyChip()}
     $('#tourneySheet').addEventListener('pointerdown',e=>{if(e.target.id==='tourneySheet')closeTourney()});
     $('#homeTourney').onclick=()=>openTourney();$('#friendTourney').onclick=()=>openTourney();
+    const tRules=()=>{const p=tEl('p','t-rules');loc('+10 each new level · +3 each puzzle piece placed · +25 each puzzle finished').split(' · ').forEach((x,i)=>{if(i)p.append(' · ');p.append(tEl('span',null,x))});return p};
     const tEl=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
     const tAvatar=a=>{const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=cardImage('thumb',CARD_DATA[avatarOk(a)?a:DEFAULT_AVATAR]);return img};
     const tBtn=(text,fn,primary=true)=>{const b=tEl('button',primary?'action primary':'link-btn',text);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){console.warn('[tourney]',e)}b.disabled=false};return b};
     function renderTourney(){const box=$('#tourneyBody');if(tr.picking)return renderTourneyPicker();const ts=tr.state?.tourneys||[],t=ts.find(x=>x.id===tr.view)||tourneyNow();tr.view=t?.id??null;
       if(!t){const intro=tEl('p','name-intro',loc('Challenge your friends to five days of Monkey Trubble. Play like you always do: every new level, puzzle piece and finished puzzle scores. The most points wins!'));
-        box.replaceChildren(tEl('div','t-win',null),tEl('h2',null,loc('TROOP TOURNAMENT')),intro,tEl('p','t-rules',loc('+10 each new level · +3 each puzzle piece placed · +25 each puzzle finished')),
+        box.replaceChildren(tEl('div','t-win',null),tEl('h2',null,loc('TROOP TOURNAMENT')),intro,tRules(),
           tEl('div','t-actions'));box.querySelector('.t-win').append(tEl('div','t-cup','🏆'));box.querySelector('.t-actions').append(tBtn(loc('START ONE'),()=>{tr.picking=true;renderTourney()}),tBtn(loc('Close'),closeTourney,false));
         if(!tr.state)box.querySelector('.t-actions').prepend(tEl('p','t-wait',loc('Loading…')));return}
       const title=tEl('h2',null,loc('{0}’s Troop Tournament',t.host.name));title.id='tourneyTitle';const host=tEl('div','t-host',loc('Hosted by {0}',t.host.name));
@@ -5111,7 +5112,7 @@ void main() {
       const list=tEl('ol','t-list');for(const r of t.standings){const li=tEl('li','t-row'+(r.me?' me':''));const name=tEl('span','t-name',r.me?loc('{0} (you)',r.name):r.name);
         name.append(tEl('small',null,[loc(r.levels===1?'1 level':'{0} levels',r.levels),loc(r.pieces===1?'1 piece':'{0} pieces',r.pieces),loc(r.puzzles===1?'1 puzzle':'{0} puzzles',r.puzzles)].join(' · ')));li.append(tEl('span','t-place',r.points>0||t.status==='finished'?(r.place===1?'🥇':r.place===2?'🥈':r.place===3?'🥉':ordinal(r.place)):'–'),tAvatar(r.avatar),name,tEl('span','t-pts',String(r.points)));list.append(li)}
       const parts=[title,host,clock,list],waiting=(t.invited||[]).filter(x=>x.id!==progress.player.id);if(waiting.length)parts.push(tEl('p','t-wait',loc('Waiting for: {0}',waiting.map(x=>x.name).join(', '))));
-      parts.push(tEl('p','t-rules',loc('+10 each new level · +3 each puzzle piece placed · +25 each puzzle finished')));
+      parts.push(tRules());
       const act=tEl('div','t-actions');
       if(t.my_status==='invited'&&t.status==='live')act.append(tBtn(loc('JOIN THE TOURNAMENT'),async()=>{const r=await lbCall('tourney_answer',{...lbAuth(),p_tourney:t.id,p_join:true});if(r==='full')$('#tourneyBody .t-wait')?.replaceChildren(loc('You’re already in 3 tournaments.'));haptic('pairCleared');playSound('comboSting',{volume:.5});await refreshTourneys(true)}),
         tBtn(loc('No thanks'),async()=>{await lbCall('tourney_answer',{...lbAuth(),p_tourney:t.id,p_join:false});tr.view=null;await refreshTourneys(true)},false));
@@ -5136,11 +5137,11 @@ void main() {
       act.append(tBtn(loc('Back'),()=>{tr.picking=false;tr.adding=null;renderTourney()},false));box.replaceChildren(head,note,list,act)}
     // The end: claim once (the server refuses a second claim on any device), then the celebration and the reward.
     async function claimTourney(t){const r=await lbCall('tourney_claim',{...lbAuth(),p_tourney:t.id});if(!r?.ok){await refreshTourneys(true);return}
-      const prize=r.points>0?T_PRIZES[r.place]||T_TAKE_PART:null;if(r.medal&&MEDAL_ICON[r.medal]){myMedals()[r.medal]++;medalCache.delete(progress.player.id)}if(prize){const b=progress.bank??={undo:0,shuffle:0,hint:0};for(const [k,n] of Object.entries(prize.bank))b[k]=(b[k]||0)+n;if(prize.xp){progress.stats.xp+=prize.xp;setTimeout(syncProfile,1200)}saveProgress()}
+      const prize=r.points>0&&!r.alone?T_PRIZES[r.place]||T_TAKE_PART:null;if(r.medal&&MEDAL_ICON[r.medal]){myMedals()[r.medal]++;medalCache.delete(progress.player.id)}if(prize){const b=progress.bank??={undo:0,shuffle:0,hint:0};for(const [k,n] of Object.entries(prize.bank))b[k]=(b[k]||0)+n;if(prize.xp){progress.stats.xp+=prize.xp;setTimeout(syncProfile,1200)}saveProgress()}
       tr.celebrating=true;const box=$('#tourneyBody'),top=t.standings.slice(0,3),podium=tEl('div','t-podium');
       for(const i of [1,0,2]){const r2=top[i];if(!r2)continue;const d=tEl('div');const step=tEl('i',null,ordinal(r2.place));step.style.height=`${[54,38,26][i]}px`;d.append(tAvatar(r2.avatar),tEl('span',null,r2.name),step);podium.append(d)}
-      const win=tEl('div','t-win');win.append(tEl('div','t-cup',r.winner?'🏆':'🎖️'),tEl('b',null,r.winner?loc('YOU WON!'):loc('You finished {0}',ordinal(r.place||t.standings.length))),
-        tEl('small',null,prize?loc('Reward: {0}',[...Object.entries(prize.bank).filter(([,n])=>n).map(([k,n])=>`${n} ${loc(BOOSTER_NAMES[k])}`),...prize.xp?[`${prize.xp} XP`]:[]].join(' · ')):loc('Score next time to earn a reward.')));
+      const win=tEl('div','t-win');win.append(tEl('div','t-cup',r.winner?'🏆':'🎖️'),tEl('b',null,r.alone?loc('Nobody joined this time'):r.winner?loc('YOU WON!'):loc('You finished {0}',ordinal(r.place||t.standings.length))),
+        prize?(()=>{const el=tEl('small','t-prize',loc('Reward: {0}','').trim()+' '),items=[...Object.entries(prize.bank).filter(([,n])=>n).map(([k,n])=>`${n} ${loc(BOOSTER_NAMES[k])}`),...prize.xp?[`${prize.xp} XP`]:[]];items.forEach((x,i)=>{if(i)el.append(' · ');el.append(tEl('span',null,x))});return el})():tEl('small',null,loc(r.alone?'A tournament needs at least one friend to join before it has a prize.':'Score next time to earn a reward.')));
       if(r.medal&&MEDAL_ICON[r.medal])win.append(tEl('small','t-medal',`${MEDAL_ICON[r.medal]} ${loc({gold:'GOLD MEDAL',silver:'SILVER MEDAL',bronze:'BRONZE MEDAL'}[r.medal])} · ${loc('on your player card')}`));
       if(r.medal==='gold')win.append(tEl('small','t-medal',loc('The Troop Champion monkey is yours to wear!')));
       const act=tEl('div','t-actions');act.append(tBtn(loc(prize?.chest?'OPEN YOUR CHEST':'COLLECT'),async()=>{tr.celebrating=false;tr.view=null;if(prize?.chest){closeTourney();await playChestScene({big:true})}await refreshTourneys(true);renderTourney();renderHome()}));

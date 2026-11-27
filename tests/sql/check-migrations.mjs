@@ -81,6 +81,13 @@ await q(`update tournaments set created_at=now()-interval '2 hours' where host=$
 const c2=(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.izzy.id]])).j;await q(`select tourney_answer($1,$2,$3,true)`,[P.izzy.id,P.izzy.sec,c2.id]);
 const tie=(await one(`select tourney_state($1,$2) j`,[P.paul.id,P.paul.sec])).j.tourneys.find(t=>t.id===c2.id).standings.map(s=>s.place);
 ok(tie.length===2&&tie.every(p=>p===1),'ties share 1st',tie);
+// alone: nobody else joined, so no prize and no medal
+await q(`update tournaments set created_at=now()-interval '2 hours' where host=$1`,[P.kaulin.id]);
+const solo=(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.kaulin.id,P.kaulin.sec,[P.paul.id]])).j;
+await q(`select * from submit_score($1,$2,'kaulin',100,1300,3,70)`,[P.kaulin.id,P.kaulin.sec]);await q(`update tournaments set ends_at=now()-interval '1 minute' where id=$1`,[solo.id]);
+const g0=(await one(`select medals_gold g from players where id=$1`,[P.kaulin.id])).g;const sc=(await one(`select tourney_claim($1,$2,$3) j`,[P.kaulin.id,P.kaulin.sec,solo.id])).j;
+ok(sc.ok&&sc.alone&&!sc.winner&&sc.medal===null,'a tournament nobody joined pays no prize',{sc,solo});
+ok((await one(`select medals_gold g from players where id=$1`,[P.kaulin.id])).g===g0,'and no medal');
 // auth
 try{await q(`select tourney_state($1,'wrong')`,[P.paul.id]);ok(false,'bad secret refused')}catch{ok(true,'bad secret refused')}
 // anon grants
