@@ -5151,7 +5151,7 @@ void main() {
         prize?(()=>{const el=tEl('small','t-prize',loc('Reward: {0}','').trim()+' '),items=[...Object.entries(prize.bank).filter(([,n])=>n).map(([k,n])=>`${n} ${loc(BOOSTER_NAMES[k])}`),...prize.xp?[`${prize.xp} XP`]:[]];items.forEach((x,i)=>{if(i)el.append(' · ');el.append(tEl('span',null,x))});return el})():tEl('small',null,loc(r.alone?'Prizes need at least one friend to score points too.':'Score next time to earn a reward.')));
       if(r.medal&&MEDAL_ICON[r.medal])win.append(tEl('small','t-medal',`${MEDAL_ICON[r.medal]} ${loc({gold:'GOLD MEDAL',silver:'SILVER MEDAL',bronze:'BRONZE MEDAL'}[r.medal])} · ${loc('on your player card')}`));
       if(r.medal==='gold')win.append(tEl('small','t-medal',loc('The Troop Champion monkey is yours to wear!')));
-      const act=tEl('div','t-actions');act.append(tBtn(loc(prize?.chest?'OPEN YOUR CHEST':'COLLECT'),async()=>{tr.celebrating=false;tr.view=null;if(prize?.chest){closeTourney();await playChestScene({big:true})}await refreshTourneys(true);renderTourney();renderHome()}));
+      const act=tEl('div','t-actions');act.append(tBtn(loc(prize?.chest?'OPEN YOUR CHEST':'COLLECT'),async()=>{tr.celebrating=false;tr.view=null;if(prize?.chest){closeTourney();await playChestScene({big:true,kicker:'🏆 CHAMPION’S CHEST'})}await refreshTourneys(true);renderTourney();renderHome()}));
       if(r.medal==='gold'&&progress.avatar!=='CHAMP_TROOP')act.append(tBtn(loc('Wear the champion monkey'),()=>{pickAvatar('CHAMP_TROOP');act.lastChild.remove()},false));
       const title=tEl('h2',null,loc('{0}’s Troop Tournament',t.host.name));title.id='tourneyTitle';const cel=tEl('div','t-cel');cel.append(win,podium);box.replaceChildren(title,cel,act);
       const b=box.getBoundingClientRect();if(r.winner){playSound('praiseSting',{volume:.9});haptic('jokerSlam');streakSparks(b.left+b.width/2,b.top+b.height*.3,80);setTimeout(()=>fairyDust(b.left+b.width*.25,b.top+b.height*.3),250);setTimeout(()=>fairyDust(b.left+b.width*.75,b.top+b.height*.3),450)}
@@ -5234,11 +5234,11 @@ void main() {
     function chestDue(r){if(state.tutorial||r.dev)return null;const c=progress.chest??={wins:0};c.wins++;saveProgress();
       if(r.firstToday){const ms=milestonesDue(r.streak);if(ms.length)return{big:true,milestones:ms}}
       if(r.firstToday&&r.streak%7===0)return{big:true};if(!c.first&&r.level>=2){c.first=true;saveProgress();return{}}return c.wins%2===0?{}:null}
-    function playChestScene({big=false,preview=false,milestones=null}={}){return new Promise(async resolve=>{
+    function playChestScene({big=false,preview=false,milestones=null,kicker=null}={}){return new Promise(async resolve=>{
       const frames=await loadChestFrames();if(!frames){resolve();return}const modeBefore=perf.states.mode;perf.state('mode','chest');
       const scene=$('#chestScene'),cv=$('#csCanvas'),wrap=$('#csWrap'),hint=$('#csHint'),title=$('#csTitle'),still=reduceMotion.matches,roll=rollChest(big),dust=dustCanvas();if(milestones)for(const m of milestones)for(const k of BOOSTERS)if(m.each)roll.boosters[k]=(roll.boosters[k]||0)+m.each;const msXp=(milestones||[]).reduce((a,m)=>a+m.xp,0);
       cv.width=CHEST.w;cv.height=CHEST.h;const cx=cv.getContext('2d');let shown=-1;const draw=i=>{i=Math.max(0,Math.min(CHEST.frames-1,i));if(i===shown)return;shown=i;cx.clearRect(0,0,CHEST.w,CHEST.h);cx.drawImage(frames[i],0,0,CHEST.w,CHEST.h)};draw(0);
-      $('#csKicker').textContent=milestones?loc('🔥 {0}-DAY STREAK MILESTONE',milestones.at(-1).days):loc(big?'STREAK CHEST':'TREASURE CHEST');title.textContent=loc('Tap the chest!');hint.textContent=loc('TAP!');hint.classList.add('pulse');$('#csRewards').replaceChildren();$('#csActions').replaceChildren();$('#csNote').textContent='';
+      $('#csKicker').textContent=milestones?loc('🔥 {0}-DAY STREAK MILESTONE',milestones.at(-1).days):kicker?loc(kicker):loc(big?'STREAK CHEST':'TREASURE CHEST');title.textContent=loc('Tap the chest!');hint.textContent=loc('TAP!');hint.classList.add('pulse');$('#csRewards').replaceChildren();$('#csActions').replaceChildren();$('#csNote').textContent='';
       bakeRays();const rays=$('#csRays');if(RAY_IMAGES.win)rays.src=RAY_IMAGES.win;rays.style.opacity=0;
       scene.hidden=false;gcAccessPoint();dust.style.zIndex=5400;
       const center=()=>{const b=wrap.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height*.55]};

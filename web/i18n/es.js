@@ -1061,6 +1061,7 @@ window.ES_TEXT={
   "NEW: Treasure chests! Tap to shake one open about every other win. The boosters inside are banked for when a level runs out.":"¡NUEVO: Cofres del tesoro! Tócalo para abrirlo más o menos cada dos victorias. Los potenciadores de dentro se guardan para cuando se te acaben en un nivel.",
   "TREASURE CHEST":"COFRE DEL TESORO",
   "STREAK CHEST":"COFRE DE RACHA",
+  "🏆 CHAMPION’S CHEST":"🏆 COFRE DEL CAMPEÓN",
   "Tap the chest!":"¡Toca el cofre!",
   "TAP!":"¡TOCA!",
   "Keep tapping!":"¡Sigue tocando!",
