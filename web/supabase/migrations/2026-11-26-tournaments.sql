@@ -2,8 +2,9 @@
 --
 -- Production compatibility: purely additive.
 --   * new tables tournaments / tournament_members (RLS on, no direct access, like every other table);
---   * two new nullable-default columns on players (pz_placed, pz_done);
---   * new functions submit_puzzle_stats, tourney_create, tourney_answer, tourney_leave, tourney_state, tourney_claim;
+--   * new default-0 columns on players (pz_placed, pz_done, medals_gold, medals_silver, medals_bronze);
+--   * new functions submit_puzzle_stats, tourney_create, tourney_answer, tourney_leave, tourney_state, tourney_claim, player_medals;
+--   * set_avatar is replaced with the same checks plus one: CHAMP_* avatars need a tournament gold medal (older apps never send one);
 --   * my_news is replaced with the same output plus one new key, 'tourney' (older apps ignore unknown keys; the native reminder
 --     code only reads the keys it knows).
 -- Nothing existing is dropped or renamed, and submit_score is untouched, so 1.1 / 1.1.1 / 1.1.2 keep working exactly as now.
@@ -34,6 +35,9 @@ create table if not exists public.tournament_members (
 create index if not exists tournament_members_player_idx on public.tournament_members (player, status);
 alter table public.players add column if not exists pz_placed int not null default 0;
 alter table public.players add column if not exists pz_done int not null default 0;
+alter table public.players add column if not exists medals_gold int not null default 0;
+alter table public.players add column if not exists medals_silver int not null default 0;
+alter table public.players add column if not exists medals_bronze int not null default 0;
 alter table public.tournaments enable row level security;
 alter table public.tournament_members enable row level security;
 revoke all on public.tournaments from anon, authenticated;
@@ -164,7 +168,32 @@ begin
   if not found then return json_build_object('ok', false); end if;
   select s.points, s.place into r from (select m.player, z.points, rank() over (order by z.points desc) as place
     from public.tournament_members m, lateral public.tourney_points(m, t) z where m.tourney = t.id and m.status = 'joined') s where s.player = p_id;
-  return json_build_object('ok', true, 'place', r.place, 'winner', r.place = 1 and r.points > 0, 'points', r.points);
+  -- Medals (Paul 2026-11-27): gold, silver or bronze for a top-3 finish with points, counted on the player so friends see them.
+  if r.points > 0 and r.place <= 3 then
+    update public.players set medals_gold = medals_gold + (r.place = 1)::int, medals_silver = medals_silver + (r.place = 2)::int,
+      medals_bronze = medals_bronze + (r.place = 3)::int where id = p_id;
+  end if;
+  return json_build_object('ok', true, 'place', r.place, 'winner', r.place = 1 and r.points > 0, 'points', r.points,
+    'medal', case when r.points > 0 and r.place <= 3 then (array['gold', 'silver', 'bronze'])[r.place] end);
+end $$;
+
+-- Medal counts for a list of players (board rows, friends, player cards); only players with at least one come back.
+create or replace function public.player_medals(p_ids uuid[]) returns table (id uuid, gold int, silver int, bronze int)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.medals_gold, p.medals_silver, p.medals_bronze from public.players p
+  where p.id = any(p_ids[1:300]) and p.medals_gold + p.medals_silver + p.medals_bronze > 0
+$$;
+
+-- set_avatar as in leaderboard.sql, plus: the champion monkeys (CHAMP_*) are only for players with a tournament gold medal.
+create or replace function public.set_avatar(p_id uuid, p_secret text, p_avatar text)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare me public.players;
+begin
+  if p_avatar is not null and p_avatar !~ '^[A-Z0-9_]{1,24}$' then raise exception 'bad avatar'; end if;
+  select * into me from public.players where id = p_id;
+  if not found or me.secret_hash <> crypt(coalesce(p_secret, ''), me.secret_hash) then raise exception 'bad secret'; end if;
+  if p_avatar like 'CHAMP\_%' and me.medals_gold < 1 then raise exception 'not a champion'; end if;
+  update public.players set avatar = p_avatar where id = p_id;
 end $$;
 
 revoke all on function public.submit_puzzle_stats(uuid, text, int, int) from public;
@@ -173,12 +202,16 @@ revoke all on function public.tourney_answer(uuid, text, bigint, boolean) from p
 revoke all on function public.tourney_leave(uuid, text, bigint) from public;
 revoke all on function public.tourney_state(uuid, text) from public;
 revoke all on function public.tourney_claim(uuid, text, bigint) from public;
+revoke all on function public.player_medals(uuid[]) from public;
+revoke all on function public.set_avatar(uuid, text, text) from public;
 grant execute on function public.submit_puzzle_stats(uuid, text, int, int) to anon, authenticated;
 grant execute on function public.tourney_create(uuid, text, uuid[], text, bigint) to anon, authenticated;
 grant execute on function public.tourney_answer(uuid, text, bigint, boolean) to anon, authenticated;
 grant execute on function public.tourney_leave(uuid, text, bigint) to anon, authenticated;
 grant execute on function public.tourney_state(uuid, text) to anon, authenticated;
 grant execute on function public.tourney_claim(uuid, text, bigint) to anon, authenticated;
+grant execute on function public.player_medals(uuid[]) to anon, authenticated;
+grant execute on function public.set_avatar(uuid, text, text) to anon, authenticated;
 
 -- my_news: identical to production plus the 'tourney' key (same signature; grants are kept).
 create or replace function public.my_news(p_id uuid, p_secret text, p_mark boolean default false) returns json

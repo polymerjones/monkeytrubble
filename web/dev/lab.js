@@ -30,7 +30,7 @@
   function bot(name) {
     const n = Object.values(S.players).filter(p => p.bot).length, pid = id();
     const lvl = 5 + Math.floor(Math.random() * 120);
-    S.players[pid] = { id: pid, name: name || BOT_NAMES[n % BOT_NAMES.length] + (n >= BOT_NAMES.length ? ` ${n}` : ''), avatar: BOT_AVATARS[n % BOT_AVATARS.length], tier: 'Silver', score: 200 + Math.floor(Math.random() * 600), rating: 250, streak: Math.floor(Math.random() * 9), xp: lvl * 40, level: lvl, last_played: now() - 3600e3 * (1 + Math.random() * 30), friend_code: null, created: now(), bot: true, pz_placed: 0, pz_done: 0 };
+    S.players[pid] = { id: pid, name: name || BOT_NAMES[n % BOT_NAMES.length] + (n >= BOT_NAMES.length ? ` ${n}` : ''), avatar: BOT_AVATARS[n % BOT_AVATARS.length], tier: 'Silver', score: 200 + Math.floor(Math.random() * 600), rating: 250, streak: Math.floor(Math.random() * 9), xp: lvl * 40, level: lvl, last_played: now() - 3600e3 * (1 + Math.random() * 30), friend_code: null, created: now(), bot: true, pz_placed: 0, pz_done: 0, medals_gold: n % 4 === 1 ? 1 : 0, medals_silver: n % 3 === 0 ? 2 : 0, medals_bronze: n % 5 === 2 ? 1 : 0 };
     return S.players[pid];
   }
   const codeOf = p => p.friend_code ??= Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
@@ -129,7 +129,8 @@
     report_player() { return null },
     submit_time(b) { const p = me(b); return [{ holder: p.name, holder_id: p.id, time_ms: b.p_time_ms, beat: true, previous_holder: null, previous_ms: null }] },
     level_record() { return [] },
-    set_avatar(b) { me(b).avatar = b.p_avatar; return null },
+    set_avatar(b) { const p = me(b); if (/^CHAMP_/.test(b.p_avatar || '') && !(p.medals_gold > 0)) throw new Error('not a champion'); p.avatar = b.p_avatar; return null },
+    player_medals(b) { return (b.p_ids || []).slice(0, 300).map(P).filter(p => p && (p.medals_gold | 0) + (p.medals_silver | 0) + (p.medals_bronze | 0) > 0).map(p => ({ id: p.id, gold: p.medals_gold | 0, silver: p.medals_silver | 0, bronze: p.medals_bronze | 0 })) },
     player_profile(b) { const p = P(b.p_id); return p ? [{ ...row(p), best_streak: p.streak, best_rank: rankOf(p), records: 0, joined_at: iso(p.created) }] : [] },
     friends_home(b) { const p = me(b); codeOf(p);
       return { code: p.friend_code,
@@ -192,7 +193,8 @@
     tourney_state(b) { const p = me(b), list = tMine(p.id); return { now: iso(now()), tourneys: list.map(t => tView(t, p.id)) } },
     tourney_claim(b) { const p = me(b), t = S.tourneys.find(x => x.id === b.p_tourney), m = t && S.members.find(x => x.t === t.id && x.player === p.id && x.status === 'joined');
       if (!m || tStatus(t) !== 'finished' || m.claimed) return { ok: false }; m.claimed = true; const v = tView(t, p.id), mine = v.standings.find(s => s.me);
-      return { ok: true, place: mine?.place ?? null, winner: mine?.place === 1 && mine.points > 0, points: mine?.points ?? 0 } },
+      const medal = mine?.points > 0 && mine.place <= 3 ? ['gold', 'silver', 'bronze'][mine.place - 1] : null; if (medal) p[`medals_${medal}`] = (p[`medals_${medal}`] | 0) + 1;
+      return { ok: true, place: mine?.place ?? null, winner: mine?.place === 1 && mine.points > 0, points: mine?.points ?? 0, medal } },
   };
   function request(p, them) {
     if (them.id === p.id) return { status: 'self' };

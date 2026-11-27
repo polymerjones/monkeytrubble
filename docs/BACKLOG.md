@@ -28,6 +28,15 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - **Waiting on Paul:** APNs key, Firebase project + google-services.json + service account, Supabase secrets, pg_cron/pg_net, approval to run the SQL and deploy. Steps: docs/proposals/push-notifications.md, "Go-live steps".
 - **Tournaments go live with 1.1.4**, once push is working and 1.1.4 builds are in the stores.
 
+### Also for 1.1.4 (built on main 2026-11-27, not pushed)
+| Item | Status |
+|---|---|
+| Chapter-end "NEW AVATARS UNLOCKED!" ask (first clear of a chapter's last level that opens new avatar monkeys; once per chapter; SWITCH NOW opens the picker on the first new one; NOT NOW) + What's New line | `[sim]` tools/check-avatar-unlock.mjs at 430×932, 320×693, 932×430, 614×320 |
+| Shared puzzles panel says why pieces aren't dropping (pending invite: "start once they accept"; active: Normal clears of new levels, up to 6 a day) | `[sim]` check-puzzles |
+| Tournament prizes by place: 1st 10/8/8 + 1000 XP + big chest; 2nd 5/4/4 + 400 XP; 3rd 3/2/2 + 200 XP; others who scored 2/1/1 | `[sim]` check-tourney (Social Lab) |
+| Tournament medals (gold/silver/bronze for top 3 with points): counted on the server at claim, shown on board/friends rows and the player card (TOURNAMENT MEDALS) | `[sim]` check-tourney; SQL `[pglite]` tests/sql/check-migrations.mjs |
+| Champion monkey avatar CHAMP_TROOP (tournament gold only, enforced by set_avatar) + "Wear the champion monkey" on the win screen. **Placeholder art** (gold-tinted snub-nosed monkey) | `[sim]`; real art owed by Paul |
+
 ### What's in it
 | Item | Status |
 |---|---|
@@ -54,6 +63,8 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 5. **Device tests:** see "Testing owed".
 6. **Christmas Joker:** Christmas boards show the regular/chapter Joker (no Christmas Joker art). Paint one, or reuse Santa POLY?
 7. **Push notifications:** create the Apple APNs key and the Firebase project (docs/proposals/push-notifications.md).
+8. **Champion monkey art:** paint the Troop Champion avatar. Replace `web/cards/hero/champ-troop.jpg` (512×768) and `web/cards/thumb/champ-troop.jpg` (320×480); name/text are in CARD_DATA.CHAMP_TROOP.
+9. The tournament SQL now also adds medals and replaces set_avatar (champion check). Still one file to run: `web/supabase/migrations/2026-11-26-tournaments.sql`.
 
 ## Testing owed (Paul's iPhone)
 - Dev Tools › REMINDERS › DIAGNOSTICS, OPEN: DUO / OPEN: FRIEND, and TEST NEWS IN 10S, then tap the notification: does the right screen open (app closed, and app open)?

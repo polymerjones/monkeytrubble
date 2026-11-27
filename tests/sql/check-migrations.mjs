@@ -67,6 +67,15 @@ const cl=(await one(`select tourney_claim($1,$2,$3) j`,[P.paul.id,P.paul.sec,T])
 ok((await one(`select tourney_claim($1,$2,$3) j`,[P.paul.id,P.paul.sec,T])).j.ok===false,'second claim refused');
 const ck=(await one(`select tourney_claim($1,$2,$3) j`,[P.kaulin.id,P.kaulin.sec,T])).j;ok(ck.ok&&!ck.winner&&ck.place===2,'runner-up claims, not a winner',ck);
 ok((await one(`select tourney_claim($1,$2,$3) j`,[P.sam.id,P.sam.sec,T])).j.ok===false,'someone who declined cannot claim');
+// medals and the champion avatar
+ok(cl.medal==='gold','winner gets a gold medal',cl);ok(ck.medal===(ck.points>0?'silver':null),'runner-up: silver only with points',ck);
+const md=(await q(`select * from player_medals($1::uuid[])`,[[P.paul.id,P.kaulin.id,P.sam.id]]));const pm=md.find(r=>r.id===P.paul.id);
+ok(pm?.gold===1&&pm.silver===0&&!md.some(r=>r.id===P.sam.id),'player_medals counts, skips players without one',md);
+ok((await one(`select medals_gold g from players where id=$1`,[P.paul.id])).g===1,'second claim adds no second medal');
+await q(`select set_avatar($1,$2,'CHAMP_TROOP')`,[P.paul.id,P.paul.sec]);ok((await one(`select avatar from players where id=$1`,[P.paul.id])).avatar==='CHAMP_TROOP','a gold medalist can use the champion avatar');
+try{await q(`select set_avatar($1,$2,'CHAMP_TROOP')`,[P.sam.id,P.sam.sec]);ok(false,'champion avatar refused without gold')}catch(e){ok(/not a champion/.test(e.message),'champion avatar refused without gold',e.message)}
+await q(`select set_avatar($1,$2,'R1_CAPUCHIN')`,[P.sam.id,P.sam.sec]);ok((await one(`select avatar from players where id=$1`,[P.sam.id])).avatar==='R1_CAPUCHIN','ordinary avatars still work');
+try{await q(`select set_avatar($1,'wrong','R1_CAPUCHIN')`,[P.sam.id]);ok(false,'set_avatar bad secret refused')}catch{ok(true,'set_avatar bad secret refused')}
 // ties
 await q(`update tournaments set created_at=now()-interval '2 hours' where host=$1`,[P.paul.id]);
 const c2=(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.izzy.id]])).j;await q(`select tourney_answer($1,$2,$3,true)`,[P.izzy.id,P.izzy.sec,c2.id]);
@@ -75,6 +84,6 @@ ok(tie.length===2&&tie.every(p=>p===1),'ties share 1st',tie);
 // auth
 try{await q(`select tourney_state($1,'wrong')`,[P.paul.id]);ok(false,'bad secret refused')}catch{ok(true,'bad secret refused')}
 // anon grants
-const g=(await q(`select has_function_privilege('anon','public.tourney_state(uuid,text)','execute') a, has_function_privilege('anon','public.tourney_points(public.tournament_members,public.tournaments)','execute') b, has_table_privilege('anon','public.tournaments','select') c`))[0];
-ok(g.a&&!g.b&&!g.c,'anon can call the app functions only, not the internal one or the tables',g);
+const g=(await q(`select has_function_privilege('anon','public.tourney_state(uuid,text)','execute') a, has_function_privilege('anon','public.tourney_points(public.tournament_members,public.tournaments)','execute') b, has_table_privilege('anon','public.tournaments','select') c, has_function_privilege('anon','public.player_medals(uuid[])','execute') d`))[0];
+ok(g.a&&!g.b&&!g.c&&g.d,'anon can call the app functions only, not the internal one or the tables',g);
 console.log(fails?`${fails} failure(s)`:'all passed');process.exit(fails?1:0);

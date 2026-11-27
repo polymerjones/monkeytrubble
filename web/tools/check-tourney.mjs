@@ -80,6 +80,30 @@ try {
   const dup = await b.evaluate(`lbCall('tourney_claim',{...lbAuth(),p_tourney:${mine.id}}).then(r=>JSON.stringify(r))`).then(JSON.parse);
   c.ok(dup.ok === false, 'a second claim is refused');
 
+  c.section('medals, champion monkey, chest');
+  c.ok(bank1.undo - bank0.undo === 10 && bank1.hint - bank0.hint === 8, 'winner prize is 10 undo / 8 owl eyes', {bank0, bank1});
+  const med = await b.evaluate(`JSON.stringify(progress.medals)`).then(JSON.parse);
+  c.ok(med?.gold === 1, 'a gold medal is saved', med);
+  c.ok(/GOLD MEDAL/.test(cel) && /Champion/.test(cel), 'celebration names the medal and the champion monkey', cel);
+  await b.evaluate(`[...document.querySelectorAll('#tourneyBody button')].find(x=>/champion monkey/i.test(x.textContent)).click()`); await sleep(900);
+  const av = await b.evaluate(`JSON.stringify({mine:progress.avatar,server:window.__lab.S?.players?.[progress.player.id]?.avatar??null})`).then(JSON.parse);
+  c.ok(av.mine === 'CHAMP_TROOP', 'wearing the champion monkey sets the avatar', av);
+  await b.evaluate(`[...document.querySelectorAll('#tourneyBody button')].find(x=>/OPEN YOUR CHEST/.test(x.textContent)).click()`); await sleep(1500);
+  c.ok(await b.evaluate(`!document.querySelector('#chestScene').hidden`), 'the winner opens the big chest'); await shot('7-chest');
+  for (let i = 0; i < 10 && !(await b.evaluate(`!!document.querySelector('#csActions .cs-collect')`)); i++) { await b.evaluate(`document.querySelector('#chestScene').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(500) }
+  await sleep(1200); await b.evaluate(`document.querySelector('#csActions .cs-collect')?.click()`); await sleep(1500);
+  const bank2 = await b.evaluate(`JSON.stringify(progress.bank)`).then(JSON.parse);
+  c.ok(['undo', 'shuffle', 'hint'].reduce((a, k) => a + bank2[k] - bank1[k], 0) >= 2, 'the chest paid out', {bank1, bank2});
+  const pick = await b.evaluate(`JSON.stringify({open:avatarChoices().includes('CHAMP_TROOP')})`).then(JSON.parse);
+  c.ok(pick.open, 'the champion monkey is open in the picker');
+  await b.evaluate(`(fillPlayerStats({...localRow(),id:progress.player.id},true),1)`);
+  const stats = await b.evaluate(`document.querySelector('#lightboxStats .medals')?.textContent||''`);
+  c.ok(/🥇 1/.test(stats) && /TOURNAMENT MEDALS/.test(stats), 'player card shows the medals', stats);
+  await b.evaluate(`(showLeaders(),1)`); await sleep(2500); await shot('8-board');
+  const rows = await b.evaluate(`[...document.querySelectorAll('#leadersList .lb-row small')].map(x=>x.textContent).join('|')`);
+  c.ok(/🥇/.test(rows), 'board rows show medals', rows.slice(0, 200));
+  await b.evaluate(`(document.querySelectorAll('.overlay.show').forEach(e=>e.classList.remove('show')),$('#leaders')?.classList.add('hidden'),1)`);
+
   c.section('ties share first');
   await b.evaluate(`(window.__lab.resetClock(),1)`);
   await b.evaluate(`(document.querySelectorAll('.overlay.show').forEach(e=>e.classList.remove('show')),1)`);
