@@ -37,6 +37,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     func attach(_ webView: WKWebView) {
         self.webView = webView
         NotificationTaps.shared.attach(webView)
+        PushTokens.shared.attach(webView)
     }
 
     /// Dev tools TEST: {op:'test', delay (s), title, body}. Asks for full permission if needed, then counts the delay from there,
@@ -106,6 +107,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         case "test": test(body); return
         case "ready": NotificationTaps.shared.pageReady(); return
         case "diag": diag(); return
+        case "push": PushTokens.shared.set(on: body["on"] as? Bool ?? false); return
         default: break
         }
         let ask = body["op"] as? String == "ask"
@@ -259,6 +261,57 @@ final class NotificationTaps: NSObject, UNUserNotificationCenterDelegate, @unche
         lock.lock(); pending = kind == "daily" ? nil : kind; lock.unlock()
         DispatchQueue.main.async { MainActor.assumeIsolated { self.deliver() } }
         completionHandler()
+    }
+}
+
+/// Remote push tokens (1.1.4). The page asks with {op:'push', on}: on registers with APNs (only when notifications are allowed;
+/// this never shows the permission pop-up), off unregisters. The token goes to window.__monkeyPushToken({platform, token, env}),
+/// and the page sends it to the server (register_device). Debug builds use APNs' sandbox; TestFlight and App Store, production.
+final class PushTokens: @unchecked Sendable {
+    static let shared = PushTokens()
+    private weak var webView: WKWebView?
+    private var last: String?
+
+    @MainActor func attach(_ webView: WKWebView) { self.webView = webView }
+
+    func set(on: Bool) {
+        guard on else {
+            DispatchQueue.main.async {
+                UIApplication.shared.unregisterForRemoteNotifications()
+                self.send("{off:true}")
+            }
+            return
+        }
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral:
+                DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() }
+            default:
+                self.send("{error:'notifications not allowed'}")
+            }
+        }
+    }
+
+    func got(_ token: Data) {
+        let hex = token.map { String(format: "%02x", $0) }.joined()
+        #if DEBUG
+        let env = "sandbox"
+        #else
+        let env = "prod"
+        #endif
+        last = hex
+        send("{platform:'ios',token:'\(hex)',env:'\(env)'}")
+    }
+
+    func failed(_ error: Error) {
+        let msg = (error as NSError).localizedDescription.filter { $0.isLetter || $0.isNumber || $0 == " " }.prefix(120)
+        send("{error:'\(msg)'}")
+    }
+
+    private func send(_ json: String) {
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { _ = self.webView?.evaluateJavaScript("window.__monkeyPushToken?.(\(json))") }
+        }
     }
 }
 

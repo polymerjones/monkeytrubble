@@ -3,6 +3,9 @@ import java.util.Properties
 plugins {
     id("com.android.application")
 }
+// Push (1.1.4): Firebase is configured from google-services.json. Without the file the app builds and runs as before, minus
+// remote push (Push.kt notices Firebase isn't set up and does nothing).
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 
 // Release signing reads the upload key from keystore.properties (storeFile, storePassword, keyAlias, keyPassword), kept out of git.
 val keystoreProps = Properties().apply {
@@ -71,6 +74,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-games-v2:22.1.0")
     implementation("com.google.android.gms:play-services-ads:25.5.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }
 
 /** Copies ../web into the app's assets as web/, the same way Xcode bundles it for iPhone, so edits there ship on the next build. */

@@ -32,6 +32,7 @@ class Reminders(private val context: Context, private val evaluate: (String) -> 
             "test" -> { test(message); return }
             "ready" -> return // taps are delivered by MainActivity once the page has loaded
             "diag" -> { diag(); return }
+            "push" -> { Push.evaluate = evaluate; Push.set(context, message.optBoolean("on"), NotificationManagerCompat.from(context).areNotificationsEnabled()); return }
         }
         val ask = message.optString("op") == "ask"
         val on = message.optBoolean("on")
