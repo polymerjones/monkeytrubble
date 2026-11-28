@@ -1,0 +1,23 @@
+// Push privacy (2026-11-28-push-retention.sql): deleting a player removes their tokens, queued pushes and delivery log rows;
+// push_retention() drops log rows older than 7 days. Run: node tests/sql/check-push-retention.mjs
+import {fresh} from './load-schema.mjs';
+import {readFileSync} from 'node:fs';
+const M=new URL('../../web/supabase/migrations/', import.meta.url).pathname;
+const db=await fresh();for(const f of ['2026-11-26-duo-place-lock.sql','2026-11-26-tournaments.sql','2026-11-26-push.sql','2026-11-28-push-retention.sql','2026-11-28-push-retention.sql'])await db.exec(readFileSync(M+f,'utf8'));
+const q=async(s,p=[])=>(await db.query(s,p)).rows;
+const a=crypto.randomUUID(),b=crypto.randomUUID();
+await q(`select * from submit_score($1,'secret-secret-a-xyz','Ann',100,1000,3,40)`,[a]);await q(`select * from submit_score($1,'secret-secret-b-xyz','Bob',100,1000,3,40)`,[b]);
+await q(`select register_device($1,'secret-secret-a-xyz',$2)`.replace("$2)","'ios',$2)"),[a,'tokA'+'x'.repeat(40)]);
+await q(`select register_device($1,'secret-secret-b-xyz','ios',$2)`,[b,'tokB'+'x'.repeat(40)]);
+await q(`insert into push_log (player, token, result, at) values ($1,'tokA','sent',now()),($2,'tokB','sent',now()),($2,'tokB','sent',now()-interval '8 days')`,[a,b]);
+await q(`select push_enqueue($1,'friend','accepted','["X"]','t1')`,[a]);
+await q(`delete from players where id=$1`,[a]);
+const n=async(t,w,p)=>(await q(`select count(*)::int n from ${t} where ${w}`,p))[0].n;
+let f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)f++};
+ok(await n('device_tokens','player=$1',[a])===0,'delete player → device tokens gone');
+ok(await n('push_outbox','player=$1',[a])===0,'delete player → queued pushes gone');
+ok(await n('push_log','player=$1',[a])===0,'delete player → delivery log rows gone');
+ok(await n('push_log','player=$1',[b])===2&&await n('device_tokens','player=$1',[b])===1,'other players untouched');
+await q(`select push_retention()`);
+ok(await n('push_log','player=$1',[b])===1,'retention removes log rows older than 7 days, keeps recent');
+process.exit(f?1:0);
