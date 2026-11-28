@@ -3693,7 +3693,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // What each perf switch does, in plain words, for the dev menu.
     const FX_LABELS={clearSmooth:'Smoother clears, continue burst and POLY start',settingsWarm:'Settings keeps its layout while closed',memLite:'Hidden screens let go of their drawing',raysLite:'Rays as a small rotating image',homeRest:'Home animations rest when idle or covered',lightboxRest:'Card view rests after 8s',sceneShared:'Scenery shares one 30fps tick',shineSleep:'Card shine sleeps when idle',tiltLite:'Lighter tilt',driftLiteral:'Simpler scenery drift',cageShineOnce:'Cage shine plays once',glowOpacity:'Glows fade instead of re-shadowing',owlSlow:'Owl blinks less',waterSleep:'Water stops when idle',audioSleep:'Sound sleeps when the app is hidden',lightPreload:'Load only this chapter’s art',renderCache:'Board redraw cache',clockSleep:'Timer redraws only on change',bakedField:'Halloween background drawn once',canvasBurst:'Clear bursts on the sparkle canvas',clearLite:'Lighter pair clear',edgeLite:'Lighter combo edge glow',overlayLite:'No blur behind dialogs',instantFlip:'Flips never lock the board',flipTurn:'Flips turn the old side away first',flipPop:'Bigger, slower card flip (a look)',polyLite:'Lighter POLY payout (fixed glow, shake on one layer)',sceneClock:'Scenery at 30fps',idleRest:'Scenery rests when idle',lighterLayers:'Fewer 3D layers on cards',owlOnce:'Owl blink on a timer',motionGate:'Tilt sensor only when needed',audioIdle:'Sound engine off when muted',restGuard:'A long press isn’t a tap',holoCard:'Holo foil on special cards (a look)',tutLite:'Lighter tutorial',streakLite:'Lighter streak scene',lightboxLite:'Lighter card / player card fly',halloweenLite:'Lighter Halloween levels',avatarLite:'Lighter Pick Your Monkey'};
     // Dev Tools layout (Paul 2026-11-26: "I shouldn't have to scroll through dozens of unrelated controls"). The existing sections are
-    // moved, with their wiring, into collapsed categories; a 1.1.3 RELEASE TESTING block on top runs the checks for the release.
+    // moved, with their wiring, into collapsed categories; a 1.1.4 RELEASE TESTING block on top runs the checks for the release.
     function organizeDevTools(){try{
       const label=[...document.querySelectorAll('.dev-only .set-label')].find(l=>l.textContent==='DEV TOOLS');if(!label)return;const row=label.parentElement,secs=[...row.querySelectorAll(':scope > .dev-sec')];
       const sec=prefix=>secs.find(d=>d.querySelector('h4')?.textContent.startsWith(prefix));
@@ -3713,9 +3713,9 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         ['STREAKS & REWARDS','streak, chest, piece, climb scenes',[sec('SCENES')]],['NOTIFICATIONS','tests, diagnostics, tap routing',[sec('REMINDERS')]],['SAVE & SYNCHRONIZATION','which save, sync state',[sync]],
         ['DIAGNOSTICS','FPS, hangs, perf log, FX switches',[sec('PERFORMANCE')]]];
       const frag=document.createDocumentFragment();
-      // 1.1.3 RELEASE TESTING
+      // 1.1.4 RELEASE TESTING
       const rel=el('div','dev-release'),out=el('small','dev-out');const say=t=>{out.textContent=t};
-      rel.append(el('h4',null,'1.1.3 RELEASE TESTING'),el('span','dev-mode'+(LAB?' lab':''),LAB?'SOCIAL LAB SANDBOX':'REAL SAVE'));
+      rel.append(el('h4',null,'1.1.4 RELEASE TESTING'),el('span','dev-mode'+(LAB?' lab':''),LAB?'SOCIAL LAB SANDBOX':'REAL SAVE'));
       const grid=el('div','dev-grid');const go=(t,fn,cls)=>{const b=el('button',cls||null,t);b.onclick=()=>{try{fn(b)}catch(e){say(`Error: ${e.message}`)}};grid.append(b)};
       const needApp=()=>{if(!remind.bridge){say('Needs the iPhone/Android app.');return true}return false};
       go('NOTIFICATION DIAGNOSTICS',()=>{if(needApp())return;say('Asking the app…');const info=$('#devRemindInfo'),obs=new MutationObserver(()=>say(info.textContent));obs.observe(info,{childList:true,characterData:true,subtree:true});setTimeout(()=>obs.disconnect(),8000);$('#devRemindDiag').click()});
@@ -3731,7 +3731,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         if(progress.devReset){$('#devUndoReset').click();say('Dev reset undone: your real progress is back.');return}say('Nothing to exit: you’re on your real save, with no sandbox or reset active.')},'exit');
       rel.append(grid,out);frag.append(rel);
       // A jump from the top of Settings straight to release testing (dev builds only; .dev-only hides it everywhere else).
-      const scroll=row.closest('.settings-scroll');if(scroll){const j=el('button','name-chip dev-only','▼ 1.1.3 RELEASE TESTING');j.style.cssText='width:100%;margin:6px 0 2px;justify-content:center';j.onclick=()=>rel.scrollIntoView({behavior:'smooth',block:'start'});scroll.prepend(j)}
+      const scroll=row.closest('.settings-scroll');if(scroll){const j=el('button','name-chip dev-only','▼ 1.1.4 RELEASE TESTING');j.style.cssText='width:100%;margin:6px 0 2px;justify-content:center';j.onclick=()=>rel.scrollIntoView({behavior:'smooth',block:'start'});scroll.prepend(j)}
       for(const [name,hint,list] of cats){const d=el('details','dev-cat');const sum=el('summary',null,name);sum.append(el('small',null,hint));d.append(sum);for(const x of list)if(x)d.append(x);if(d.children.length>1)frag.append(d)}
       // Anything not placed (a section added later) stays visible at the end rather than disappearing.
       const placed=new Set(cats.flatMap(c=>c[2]));const rest=secs.filter(x=>!placed.has(x));
@@ -5942,7 +5942,7 @@ void main() {
       if(lightbox.open)closeLightbox({instant:true});
       if(kind==='duo'){if($('#puzzleScreen').hidden)openPuzzle({mode:'shared'})}else if(kind==='friend'){showLeaders();setLeadersTab('friends')}else if(kind==='leaders')showLeaders();else if(kind==='tourney')window.__tourneyOpen?.()}catch(e){console.warn('[open]',e)}};
     // Dev: what the app last did about notifications (permission, what's pending, the last background news check and its result).
-    window.__monkeyReminderDiag=d=>{const info=$('#devRemindInfo');if(!info)return;const p=(d.pending||[]).map(x=>`${x.id} ${x.at}${x.kind?` [${x.kind}]`:''}`).join('\n')||'none';
+    window.__monkeyReminderDiag=d=>{if(remind.onDiag)remind.onDiag(d);const info=$('#devRemindInfo');if(!info)return;const p=(d.pending||[]).map(x=>`${x.id} ${x.at}${x.kind?` [${x.kind}]`:''}`).join('\n')||'none';
       const ps=pushSaved();info.textContent=`Permission: ${d.permission||'?'} · daily ${remind.on?'on':'off'} · friend news ${remind.social?'on':'off'}\nPush: ${!(PUSH_LIVE||LAB)?'not live yet (local friend news)':ps?.ok?`registered ${ps.platform} …${ps.token.slice(-6)}`:'not registered'}\nPending:\n${p}\nLast news check: ${d.last?`${d.last.at} → ${d.last.result}${d.last.line?` “${d.last.line}”`:''}`:'never'}`;
       if(ps?.ok)lbCall('push_status',lbAuth()).then(st=>{info.textContent+=`\nServer: ${st.devices.length} device(s), ${st.queued} queued\n${st.recent.map(r=>`${r.at.slice(5,16)} ${r.msg||''} → ${r.result}${r.detail?` (${r.detail})`:''}`).join('\n')||'no pushes yet'}`}).catch(()=>{})};
     function renderRemind(){$('#remindRow').hidden=$('#socialRow').hidden=!remind.bridge;if(!remind.bridge)return;$('#remindTimeRow').hidden=!remind.on&&!remind.social;
@@ -5982,7 +5982,18 @@ void main() {
       info.textContent='Asking the server…';window.__monkeyReminderTest=status=>{info.textContent=status==='on'||status==='quiet'?'Scheduled: shows in 10 seconds with your friends news (or a silly line if there’s none).':`Not scheduled: notifications are ${status}.`};
       remind.bridge.postMessage({op:'test',delay:10,title:'Monkey Trubble',body:loc(REMINDER_LINES[rand(REMINDER_LINES.length)]),news})};
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncReminders()});
-    syncReminders();try{if(!LAB)remind.bridge?.postMessage({op:'ready'})}catch{}
+    // 1.1.4 defaults (Paul 2026-11-28): reminders and FRIEND NEWS are ON unless the player chose otherwise. New installs already start
+    // ON (see remind above). Existing players are switched ON once, only when the phone has never asked for notification permission
+    // (iOS 'not asked'; Android anything but 'on', where nothing shows without the player's own ask anyway) and they never saw the
+    // in-game ask. Anyone with either switch on, who answered the ask, or who allowed notifications and then turned them off keeps
+    // their choice. iOS starts quietly (provisional: Notification Center, no pop-up); the one-time in-game ask brings the real
+    // pop-up later, and a 'denied' in iOS Settings always wins (__monkeyReminders turns both off).
+    function notifDefaults114(){try{if(!remind.bridge||LAB||progress.notifDefaults114)return;const done=()=>{progress.notifDefaults114=1;saveProgress()};
+      if(remind.on||remind.social||progress.remindAsked||progress.remindAskedInvite){done();return}
+      remind.onDiag=d=>{remind.onDiag=null;done();const p=String(d?.permission||'');
+        if(/not asked/.test(p)||(/Android/.test(navigator.userAgent)&&p!=='on')){remind.on=true;remind.social=true;syncReminders()}};
+      remind.bridge.postMessage({op:'diag'})}catch(e){console.warn('[remind defaults]',e)}}
+    syncReminders();notifDefaults114();try{if(!LAB)remind.bridge?.postMessage({op:'ready'})}catch{}
     function renderSettings(){renderProfile();renderVolumes();
       const values={music:progress.settings.music,difficulty:progress.settings.difficulty,cage:progress.settings.cage,sound:soundEnabled?'on':'off',lang,season:progress.settings.season||'mixed',reminders:remind.on?'on':'off',social:remind.social?'on':'off'};
       for(const dip of document.querySelectorAll('.dip')){const buttons=[...dip.children],value=values[dip.dataset.setting];dip.dataset.on=buttons.findIndex(b=>b.dataset.value===value);buttons.forEach(b=>{b.setAttribute('aria-checked',String(b.dataset.value===value));b.disabled=dip.dataset.setting==='music'&&!MUSIC[b.dataset.value]?.length})}
