@@ -40,7 +40,12 @@ object Push {
     fun channel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel("social", context.getString(R.string.social_channel), NotificationManager.IMPORTANCE_DEFAULT)
+                NotificationChannel("social", context.getString(R.string.social_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    // The friend-news blip (res/raw/blippage.wav, Paul 2026-11-28). A channel's sound is fixed once created; this one is new in 1.1.4.
+                    setSound(android.net.Uri.parse("android.resource://${context.packageName}/${R.raw.blippage}"),
+                        android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                }
             )
         }
     }

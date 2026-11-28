@@ -68,7 +68,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
                 let content = UNMutableNotificationContent()
                 content.title = title
                 content.body = text
-                content.sound = .default
+                content.sound = NotificationSounds.sound(for: "daily")
                 UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.testID, content: content,
                                                  trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)))
             }
@@ -184,7 +184,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             let content = UNMutableNotificationContent()
             content.title = item.title
             content.body = item.body
-            content.sound = .default
+            content.sound = NotificationSounds.sound(for: item.kind)
             content.userInfo = ["kind": item.kind]
             let when = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: item.at)
             let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
@@ -459,7 +459,7 @@ enum NewsRefresh {
             let content = UNMutableNotificationContent()
             content.title = "Monkey Trubble"
             content.body = line
-            content.sound = .default
+            content.sound = NotificationSounds.sound(for: kind)
             content.userInfo = ["kind": kind]
             if let today = requests.first(where: { r in
                 guard r.identifier.hasPrefix("reminder-"), r.identifier != "reminder-test",
@@ -478,5 +478,33 @@ enum NewsRefresh {
             // One a day: today's news-only slot is used up.
             UserDefaults.standard.set(slots.filter { !calendar.isDateInToday($0) }.map { $0.timeIntervalSince1970 }, forKey: Reminders.newsOnlyKey)
         }
+    }
+}
+
+/// Notification sounds (1.1.4, Paul 2026-11-28): the monkey yell for the daily reminder, the blip for friend news (local and push;
+/// the server's pushes name "blippage.caf"). iOS only plays custom sounds from the app bundle's root or Library/Sounds, and ours live
+/// in web/audio/notify, so launch copies them into Library/Sounds. A missing file falls back to the system sound.
+enum NotificationSounds {
+    static let daily = "monkeyyell.caf", news = "blippage.caf"
+
+    static func install() {
+        let fm = FileManager.default
+        guard let lib = fm.urls(for: .libraryDirectory, in: .userDomainMask).first,
+              let src = Bundle.main.resourceURL?.appendingPathComponent("web/audio/notify") else { return }
+        let dir = lib.appendingPathComponent("Sounds")
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        for name in [daily, news] {
+            let from = src.appendingPathComponent(name), to = dir.appendingPathComponent(name)
+            guard fm.fileExists(atPath: from.path) else { continue }
+            try? fm.removeItem(at: to)
+            try? fm.copyItem(at: from, to: to)
+        }
+    }
+
+    static func sound(for kind: String) -> UNNotificationSound {
+        let name = kind == "daily" ? daily : news
+        guard let lib = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first,
+              FileManager.default.fileExists(atPath: lib.appendingPathComponent("Sounds/\(name)").path) else { return .default }
+        return UNNotificationSound(named: UNNotificationSoundName(name))
     }
 }

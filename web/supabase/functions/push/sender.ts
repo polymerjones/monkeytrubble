@@ -104,7 +104,7 @@ export function makeSender(env: Env, fetchFn: typeof fetch = fetch, nowFn: () =>
         const host = d.env === 'sandbox' ? 'api.sandbox.push.apple.com' : 'api.push.apple.com';
         const r = await fetchFn(`https://${host}/3/device/${d.token}`, { method: 'POST', headers: { authorization: `bearer ${await apnsToken()}`,
           'apns-topic': env.APNS_BUNDLE_ID, 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-collapse-id': `${p.kind}-${p.id}` },
-          body: JSON.stringify({ aps: { alert: { title: 'Monkey Trubble', body }, sound: 'default', 'thread-id': p.kind }, kind: p.kind }) });
+          body: JSON.stringify({ aps: { alert: { title: 'Monkey Trubble', body }, sound: 'blippage.caf', 'thread-id': p.kind }, kind: p.kind }) });
         if (r.ok) return { ...base, result: 'sent' };
         const reason = await r.json().then((j: { reason?: string }) => j.reason ?? '').catch(() => '');
         if (r.status === 410 || ['BadDeviceToken', 'Unregistered', 'DeviceTokenNotForTopic'].includes(reason)) return { ...base, result: 'dead', detail: `${r.status} ${reason}` };
@@ -116,7 +116,7 @@ export function makeSender(env: Env, fetchFn: typeof fetch = fetch, nowFn: () =>
       const r = await fetchFn(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, { method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: { token: d.token, notification: { title: 'Monkey Trubble', body }, data: { kind: p.kind },
-          android: { priority: 'high', collapse_key: `${p.kind}-${p.id}`, notification: { channel_id: 'social', tag: `${p.kind}-${p.id}` } } } }) });
+          android: { priority: 'high', collapse_key: `${p.kind}-${p.id}`, notification: { channel_id: 'social', sound: 'blippage', tag: `${p.kind}-${p.id}` } } } }) });
       if (r.ok) return { ...base, result: 'sent' };
       const err = await r.json().catch(() => ({})) as { error?: { status?: string; details?: { errorCode?: string }[] } };
       const code = err.error?.details?.find(x => x.errorCode)?.errorCode ?? err.error?.status ?? '';
