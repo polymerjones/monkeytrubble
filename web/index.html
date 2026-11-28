@@ -3719,7 +3719,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const grid=el('div','dev-grid');const go=(t,fn,cls)=>{const b=el('button',cls||null,t);b.onclick=()=>{try{fn(b)}catch(e){say(`Error: ${e.message}`)}};grid.append(b)};
       const needApp=()=>{if(!remind.bridge){say('Needs the iPhone/Android app.');return true}return false};
       go('NOTIFICATION DIAGNOSTICS',()=>{if(needApp())return;say('Asking the app…');const info=$('#devRemindInfo'),obs=new MutationObserver(()=>say(info.textContent));obs.observe(info,{childList:true,characterData:true,subtree:true});setTimeout(()=>obs.disconnect(),8000);$('#devRemindDiag').click()});
-      go('TEST NOTIFICATION IN 10S',()=>{if(needApp())return;$('#devRemindNews').click();say('Coming in 10 seconds (friend news if there is any, else a silly line). Close the app now, then tap it: it should open the right screen.')});
+      go('TEST NOTIFICATION IN 10S',()=>{if(needApp())return;if(reminderNews())$('#devRemindNews').click();else $('#devRemindTest').click();say('Coming in 10 seconds (friend news if there is any, else a silly line). Close the app now, then tap it: it should open the right screen.')});
       go('OPEN SHARED PUZZLES',()=>{closeSettings();window.__monkeyOpen('duo')});
       go('OPEN FRIENDS',()=>{closeSettings();window.__monkeyOpen('friend')});
       go('TEST SHARE INVITATION',b=>{if(!friendsOk()){say('Needs a name and a cleared level first.');return}say('Opening the share sheet… (nothing is sent unless you pick an app)');shareInvite('duo',b)});

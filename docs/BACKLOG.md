@@ -7,12 +7,27 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
+## Release: 1.1.4 "Tournament Edition" (iOS build 22 / Android vc 31), tag `v1.1.4` (commit 2db3ec0)
+| Channel | Prepared | Uploaded | Submitted | Approved | Live |
+|---|---|---|---|---|---|
+| Server (Supabase) | ✓ | (n/a) | (n/a) | (n/a) | ✓ 2026-11-28: tournaments, push, push-cron, push-retention SQL run; push function deployed with secrets |
+| Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | privacy policy live 11-28; **flags-on commit 2db3ec0 NOT pushed**: push main once the apps are approved (it turns tournaments on for web players) |
+| iOS 1.1.4 (22) | ✓ Archives/2026-11-28 (export verified aps-environment=production) | ✓ Paul | ✓ 2026-11-28 | | |
+| Android 1.1.4 (vc 31) | ✓ ~/Desktop/MonkeyTrubble-1.1.4-vc31.aab (signed, Firebase in) | ✓ Paul | ✓ 2026-11-28 | | |
+- Verified on Paul's iPhone (Debug, sandbox APNs): real push delivered with the blip sound, tap opened FRIENDS. Not yet seen: a production-APNs push from the store build, an Android FCM push on a device.
+- Checks 11-28: all 12 browser checks + 4 SQL/push suites pass; perf equals 1.1.3 on this machine (baseline is stale, re-baseline).
+- Store privacy: App Store App Privacy (Device ID + App Functionality) and Play Data safety updated by Paul 11-28.
+- Next build numbers: iOS 23, versionCode 32.
+- After approval: push main (2db3ec0+), then watch push_log for the first production sends.
+- Apple deadlines: Age rating questions (location sharing, dating: both No) by 2027-01-15; China mainland Security Assessment + AIGC declaration by 2027-01-31, or remove China mainland from availability (Paul decides).
+- Dev-only fix after the build: the 1.1.4 RELEASE TESTING "TEST NOTIFICATION IN 10S" did nothing with push on (no local friend news); now falls back to the plain test. Not in build 22 (dev tools only).
+
 ## Release: 1.1.3 (iOS build 21 / Android vc 30), tag `v1.1.3`
 | Channel | Prepared | Uploaded | Submitted | Approved | Live |
 |---|---|---|---|---|---|
 | Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | ✓ 2026-11-26 (sw v66) |
-| iOS 1.1.3 (21) | ✓ archive in Organizer (Archives/2026-11-26) | Paul | Paul | | |
-| Android 1.1.3 (vc 30) | ✓ ~/Desktop/MonkeyTrubble-1.1.3-vc30.aab (signed, verified) | Paul | Paul | | |
+| iOS 1.1.3 (21) | ✓ | ✓ | ✓ | ✓ | ✓ 2026-11-27 |
+| Android 1.1.3 (vc 30) | ✓ | ✓ | ✓ | ✓ | ✓ 2026-11-27 |
 - Paul's device checks passed (2026-11-26). Tournaments are off; push is not included (branch push-1.1.4).
 - Store text: docs/release/1.1.3-store-text.md.
 - Next build numbers: iOS 22, versionCode 31.
