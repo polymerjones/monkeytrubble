@@ -4323,7 +4323,11 @@ void main() {
         holoBaseFor(HERO_IMAGES[KEVIN])},{timeout:2000})}
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
-    const RELEASE_NOTES={version:'1.1.3',lines:[
+    const RELEASE_NOTES={version:'1.1.4',lines:[
+      'NEW: Troop Tournaments! Challenge your friends to five days of play: new levels and puzzle pieces score points. Tap TROOP TOURNAMENT on the leaderboard to start one.',
+      'NEW: Tournament prizes for every place, gold, silver and bronze medals on your player card, and a crowned Troop Champion monkey that only tournament winners can wear.',
+      'NEW: Friend news arrives right away as a notification: invites, accepted requests, shared puzzles and tournaments. Turn it off any time in Settings › FRIEND NEWS.',
+      'Shared Puzzles now tell you why pieces aren’t dropping yet.',
       'NEW: Finish a chapter and its monkeys are yours to pick as your avatar. The game asks right there, so you can switch in one tap.',
       'NEW: Streak milestones! Keep your streak going for 14, 30, 60 and 100 days to earn a milestone chest. Already past one? It’s waiting after your next daily clear.',
       'NEW: FRIEND NEWS has its own switch in Settings, and tapping a message now opens the shared puzzle or friends list it’s about.',
@@ -5062,7 +5066,7 @@ void main() {
     // (supabase/migrations/2026-11-26-tournaments.sql); until then only the Social Lab has them.
     // Prizes by place (Paul 2026-11-27: much bigger): 1st also opens the big chest, wins a gold medal and the champion monkey avatar;
     // 2nd and 3rd win silver and bronze. Medals are counted on the server (tourney_claim) so friends see them. Only with points.
-    const TOURNEYS_LIVE=false,T_PRIZES=[null,{bank:{undo:10,shuffle:8,hint:8},xp:1000,chest:true},{bank:{undo:5,shuffle:4,hint:4},xp:400},{bank:{undo:3,shuffle:2,hint:2},xp:200}],T_TAKE_PART={bank:{undo:2,shuffle:1,hint:1},xp:0};
+    const TOURNEYS_LIVE=true,T_PRIZES=[null,{bank:{undo:10,shuffle:8,hint:8},xp:1000,chest:true},{bank:{undo:5,shuffle:4,hint:4},xp:400},{bank:{undo:3,shuffle:2,hint:2},xp:200}],T_TAKE_PART={bank:{undo:2,shuffle:1,hint:1},xp:0};
     const MEDAL_ICON={gold:'🥇',silver:'🥈',bronze:'🥉'},CHAMP_AVATARS=['CHAMP_TROOP'];
     const myMedals=()=>progress.medals??={gold:0,silver:0,bronze:0};
     // Other players' medals: fetched in one call per board (player_medals), kept 10 minutes. Off until the tournament SQL is in.
@@ -5919,7 +5923,7 @@ void main() {
     // or notifications being denied, unregisters the device. The token is per device, so it lives in localStorage, not the save.
     // PUSH_LIVE stays false until the server side is deployed (supabase/migrations/2026-11-26-push.sql + functions/push).
     // (Function declarations and a literal key: the reminder code can ask before this point in the boot runs.)
-    var PUSH_LIVE=false;const PUSH_KEY='monkeyTrubble.push';
+    var PUSH_LIVE=true;const PUSH_KEY='monkeyTrubble.push';
     function pushSaved(){try{return JSON.parse(localStorage.getItem('monkeyTrubble.push'))||null}catch{return null}}
     function pushActive(){const p=pushSaved();try{return!!(p?.ok&&p.player===progress.player?.id&&remind.social)}catch{return false}}
     function syncPush(){try{if(!(PUSH_LIVE||LAB)||!remind.bridge||!friendsOk())return;const want=remind.social&&(remind.status==='on'||remind.status==='quiet');

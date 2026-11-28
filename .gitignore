@@ -31,3 +31,6 @@ node_modules/
 
 # Firebase config (per project; not in git)
 MonkeyTrubbleAndroid/app/google-services.json
+
+# Apple push keys never go in git
+*.p8

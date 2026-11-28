@@ -180,4 +180,6 @@ build ../source/art/poly/poly.png poly
 build ../source/art/poly/poly-ice.png poly-ice
 # Seasonal POLY (Paul, 2026-10-24): zombie on Halloween levels, Santa on Christmas levels.
 build ../source/art/poly/poly-halloween.png poly-halloween
+# Troop Champion avatar (Paul, 2026-11-28): tournament gold only. 1024x1536, already 2:3.
+build ../source/art/champion/goldawardmonkey.png champ-troop
 echo "thumb: $(ls cards/thumb | wc -l | tr -d ' ')  hero: $(ls cards/hero | wc -l | tr -d ' ')"
