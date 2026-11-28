@@ -5066,7 +5066,7 @@ void main() {
     // (supabase/migrations/2026-11-26-tournaments.sql); until then only the Social Lab has them.
     // Prizes by place (Paul 2026-11-27: much bigger): 1st also opens the big chest, wins a gold medal and the champion monkey avatar;
     // 2nd and 3rd win silver and bronze. Medals are counted on the server (tourney_claim) so friends see them. Only with points.
-    const TOURNEYS_LIVE=false,T_PRIZES=[null,{bank:{undo:10,shuffle:8,hint:8},xp:1000,chest:true},{bank:{undo:5,shuffle:4,hint:4},xp:400},{bank:{undo:3,shuffle:2,hint:2},xp:200}],T_TAKE_PART={bank:{undo:2,shuffle:1,hint:1},xp:0};
+    const TOURNEYS_LIVE=true,T_PRIZES=[null,{bank:{undo:10,shuffle:8,hint:8},xp:1000,chest:true},{bank:{undo:5,shuffle:4,hint:4},xp:400},{bank:{undo:3,shuffle:2,hint:2},xp:200}],T_TAKE_PART={bank:{undo:2,shuffle:1,hint:1},xp:0};
     const MEDAL_ICON={gold:'🥇',silver:'🥈',bronze:'🥉'},CHAMP_AVATARS=['CHAMP_TROOP'];
     const myMedals=()=>progress.medals??={gold:0,silver:0,bronze:0};
     // Other players' medals: fetched in one call per board (player_medals), kept 10 minutes. Off until the tournament SQL is in.
@@ -5923,7 +5923,7 @@ void main() {
     // or notifications being denied, unregisters the device. The token is per device, so it lives in localStorage, not the save.
     // PUSH_LIVE stays false until the server side is deployed (supabase/migrations/2026-11-26-push.sql + functions/push).
     // (Function declarations and a literal key: the reminder code can ask before this point in the boot runs.)
-    var PUSH_LIVE=false;const PUSH_KEY='monkeyTrubble.push';
+    var PUSH_LIVE=true;const PUSH_KEY='monkeyTrubble.push';
     function pushSaved(){try{return JSON.parse(localStorage.getItem('monkeyTrubble.push'))||null}catch{return null}}
     function pushActive(){const p=pushSaved();try{return!!(p?.ok&&p.player===progress.player?.id&&remind.social)}catch{return false}}
     function syncPush(){try{if(!(PUSH_LIVE||LAB)||!remind.bridge||!friendsOk())return;const want=remind.social&&(remind.status==='on'||remind.status==='quiet');
