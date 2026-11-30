@@ -7,6 +7,16 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
+## Release: 1.1.5 (iOS build 23 / Android vc 32), tag `v1.1.5` (commit 8d28d08)
+| Channel | Prepared | Uploaded | Submitted | Approved | Live |
+|---|---|---|---|---|---|
+| Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | ✓ main pushed 2026-11-30 (tournaments on for web) |
+| iOS 1.1.5 (23) | ✓ Archives/2026-11-30, opened in Organizer | | | | |
+| Android 1.1.5 (vc 32) | ✓ ~/Desktop/MonkeyTrubble-1.1.5-vc32.aab (signed with the same upload key as vc31) | | | | |
+- Contents: milestone rewards + make-up chest, Christmas Joker = Christmas Caulin plushie, Caulin/POLY avatars, tournament baseline fix (server SQL already live), ticker, no sideways drag, Display Zoom chest fit.
+- Checks 11-30: 12 browser checks, 3 SQL suites, perf (no regressions). Release bundle has no web/dev. Not device-tested as a Release build.
+- Store text: docs/release/1.1.5-store-text.md. Next build numbers: iOS 24, versionCode 33.
+
 ## Release: 1.1.4 "Tournament Edition" (iOS build 22 / Android vc 31), tag `v1.1.4` (commit 2db3ec0)
 | Channel | Prepared | Uploaded | Submitted | Approved | Live |
 |---|---|---|---|---|---|
