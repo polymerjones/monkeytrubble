@@ -78,7 +78,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 3. ~~Ice Age crops~~: approved and applied 11-26.
 4. **Tournaments go live:** after you've played them in the lab, run `web/supabase/migrations/2026-11-26-tournaments.sql`, then I flip `TOURNEYS_LIVE`.
 5. **Device tests:** see "Testing owed".
-6. **Christmas Joker:** Christmas boards show the regular/chapter Joker (no Christmas Joker art). Paint one, or reuse Santa POLY?
+6. ~~Christmas Joker~~: Paul 11-30: the Christmas Caulin plushie is the Joker and no longer a Christmas pair (Christmas deal 2001 -> 2011).
 7. **Push notifications:** create the Apple APNs key and the Firebase project (docs/proposals/push-notifications.md).
 8. **Champion monkey art:** paint the Troop Champion avatar. Replace `web/cards/hero/champ-troop.jpg` (512×768) and `web/cards/thumb/champ-troop.jpg` (320×480); name/text are in CARD_DATA.CHAMP_TROOP.
 9. The tournament SQL now also adds medals and replaces set_avatar (champion check). Still one file to run: `web/supabase/migrations/2026-11-26-tournaments.sql`.
@@ -102,7 +102,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 | Power-ups show 1 not 40s (11-25) | display only | Fixed `[sim]` |
 | Card stuck big over board (L135) | orphaned drag ghost (second finger) | Fixed `[sim]` |
 | Shared puzzle may never finish | `duo_place` race | Fixed: SQL run by Paul 2026-11-26 |
-| Christmas Joker isn't Christmas art | no art | Needs Paul #6 |
+| Christmas Joker isn't Christmas art | no art | Fixed `[sim]`: Christmas Caulin plushie |
 | Tournament: puzzle history counted as tournament points (11-30) | join snapshot took pz totals of 0 before the app had ever sent them | Fixed `[sim]` (client sends totals before join/create; server SQL run 11-30) |
 
 ## Proposals and next projects (outside 1.1.3)
