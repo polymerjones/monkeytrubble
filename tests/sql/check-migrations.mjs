@@ -100,4 +100,18 @@ try{await q(`select tourney_state($1,'wrong')`,[P.paul.id]);ok(false,'bad secret
 // anon grants
 const g=(await q(`select has_function_privilege('anon','public.tourney_state(uuid,text)','execute') a, has_function_privilege('anon','public.tourney_points(public.tournament_members,public.tournaments)','execute') b, has_table_privilege('anon','public.tournaments','select') c, has_function_privilege('anon','public.player_medals(uuid[])','execute') d`))[0];
 ok(g.a&&!g.b&&!g.c&&g.d,'anon can call the app functions only, not the internal one or the tables',g);
+console.log('tourney baseline migration (2026-11-30)');
+try{await db.exec(readFileSync(M+'2026-11-30-tourney-baseline.sql','utf8'));ok(true,'applies')}catch(e){ok(false,'applies',e.message)}
+try{await db.exec(readFileSync(M+'2026-11-30-tourney-baseline.sql','utf8'));ok(true,'safe to run twice')}catch(e){ok(false,'run twice',e.message)}
+for(const n of ['Ann','Bob']){const id=crypto.randomUUID(),sec='secret-secret-'+n+'-xyz';P[n.toLowerCase()]={id,sec};await q(`select * from submit_score($1,$2,$3,100,1000,3,40)`,[id,sec,n])}
+await fr('ann','bob');
+const pz=(n,placed,done)=>q(`select submit_puzzle_stats($1,$2,$3,$4)`,[P[n].id,P[n].sec,placed,done]);
+await pz('bob',50,4); // Bob's totals are on file before he joins
+const tb=(await one(`select tourney_create($1,$2,$3) j`,[P.ann.id,P.ann.sec,[P.bob.id]])).j;ok(tb.status==='created','Ann (never reported) starts a tournament',tb);
+await q(`select tourney_answer($1,$2,$3,true)`,[P.bob.id,P.bob.sec,tb.id]);
+const pts=async n=>(await one(`select tourney_state($1,$2) j`,[P[n].id,P[n].sec])).j.tourneys.find(t=>t.id===tb.id).standings.find(s=>s.me);
+await pz('ann',237,19);let a1=await pts('ann');ok(a1.pieces===0&&a1.puzzles===0,'first report after joining is the snapshot, not points',a1);
+await pz('ann',240,20);a1=await pts('ann');ok(a1.pieces===3&&a1.puzzles===1&&a1.points===3*3+25,'later pieces and puzzles score',a1);
+await pz('bob',52,4);const b1=await pts('bob');ok(b1.pieces===2&&b1.puzzles===0,'a reported player scores from their join snapshot',b1);
+ok((await one(`select pz_reported r from players where id=$1`,[P.ann.id])).r===true,'report is remembered');
 console.log(fails?`${fails} failure(s)`:'all passed');process.exit(fails?1:0);

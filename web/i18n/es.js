@@ -1297,6 +1297,7 @@ window.ES_TEXT={
   "NEW: Tournament prizes for every place, gold, silver and bronze medals on your player card, and a crowned Troop Champion monkey that only tournament winners can wear.":"NUEVO: Premios del torneo para cada puesto, medallas de oro, plata y bronce en tu tarjeta de jugador, y un mono Campeón de la Tropa con corona que solo pueden llevar los ganadores.",
   "NEW: Friend news arrives right away as a notification: invites, accepted requests, shared puzzles and tournaments. Turn it off any time in Settings › FRIEND NEWS.":"NUEVO: Las noticias de tus amigos llegan al momento como notificación: invitaciones, solicitudes aceptadas, puzzles compartidos y torneos. Desactívalo cuando quieras en Ajustes › NOTICIAS DE AMIGOS.",
   "Shared Puzzles now tell you why pieces aren’t dropping yet.":"Los puzzles compartidos ahora te dicen por qué todavía no caen piezas.",
+  "NEW: Wear Caulin, the Caulin plushies or any POLY (Santa, Zombie and Frozen too) as your avatar. Pick them in Pick Your Monkey.":"NUEVO: Lleva a Caulin, los peluches de Caulin o cualquier POLY (también Santa, Zombi y Congelado) como avatar. Elígelos en Elige tu mono.",
   "NEW: Finish a chapter and its monkeys are yours to pick as your avatar. The game asks right there, so you can switch in one tap.":"NUEVO: Termina un capítulo y sus monos se pueden elegir como avatar. El juego te lo pregunta en el momento, así que cambias con un toque.",
   "CANCEL":"CANCELAR",
   "Finish or leave your shared puzzle with {0} first.":"Primero termina o abandona tu puzle compartido con {0}.",

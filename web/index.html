@@ -1190,7 +1190,7 @@
 .t-row img{width:40px;height:60px;object-fit:cover;border-radius:7px;box-shadow:0 2px 6px #0008}.t-row .t-name{font:900 .86rem system-ui,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-row .t-name small{display:block;font:700 .62rem system-ui,sans-serif;color:#ffffff99;letter-spacing:.02em}.t-row .t-pts{font:900 1.05rem system-ui,sans-serif;color:#ffe08a;font-variant-numeric:tabular-nums}
 .t-rules{margin:8px 0 12px;color:#ffffffaa;font:700 .66rem/1.45 system-ui,sans-serif}.t-wait{margin:2px 0 8px;color:#ffffff99;font:700 .66rem system-ui,sans-serif}
-.t-actions{display:grid;gap:8px}.tourney-dialog .t-actions{position:sticky;bottom:-18px;z-index:1;margin:0 -18px -18px;padding:10px 18px 14px;background:linear-gradient(#0000,#14301aee 22%)}.t-pick{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px;text-align:left;max-height:46vh;overflow:auto}
+.t-actions{display:grid;gap:8px}.t-ticker{overflow:hidden;margin:0 -18px 2px;padding:5px 0;background:#0a1a0fcc;border-block:1px solid #ffcf3a33;color:#ffe08acc;font:700 .66rem/1.3 system-ui,sans-serif;white-space:nowrap;mask:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000)}.t-ticker-track{display:flex;width:max-content;animation:tTicker 16s linear infinite}.t-ticker-run{margin:0;padding-right:3em}.t-ticker-run span{white-space:nowrap}@keyframes tTicker{to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.t-ticker{white-space:normal;mask:none;padding:5px 12px}.t-ticker-track{animation:none;width:auto}.t-ticker-run[aria-hidden]{display:none}}.tourney-dialog .t-actions{position:sticky;bottom:-18px;z-index:1;margin:0 -18px -18px;padding:10px 18px 14px;background:linear-gradient(#0000,#14301aee 22%)}.t-pick{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px;text-align:left;max-height:46vh;overflow:auto}
 .t-pick label{display:grid;grid-template-columns:28px 40px 1fr;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff14;color:#fff;font:900 .84rem system-ui,sans-serif;cursor:pointer}
 .t-pick input{width:22px;height:22px;accent-color:#ffcf3a}.t-pick img{width:40px;height:60px;object-fit:cover;border-radius:7px}
 .t-win{display:grid;justify-items:center;gap:6px;margin:6px 0 12px}.t-win .t-cup{font-size:4.2rem;line-height:1;filter:drop-shadow(0 0 22px #ffcf3acc)}
@@ -1203,7 +1203,7 @@
   .t-rules{margin:4px 0 6px}.t-actions{gap:4px}.t-pick{gap:4px;max-height:calc(100dvh - 215px);min-height:60px}.t-pick label{padding:3px 10px}
   .t-win{margin:2px 0 6px;gap:2px}.t-win .t-cup{font-size:2.3rem}.t-win b{font-size:1.1rem}.t-podium{margin:2px 0 6px}.t-podium img{width:34px;height:51px}.t-podium i{width:50px}
   .t-cel{display:flex;align-items:center;justify-content:center;gap:18px}.t-cel .t-win{margin:0}
-  .tourney-dialog .t-rules{display:none}.tourney-dialog .t-actions{position:sticky;bottom:-12px;z-index:1;margin:0 -14px -12px;padding:8px 14px 10px;background:linear-gradient(#0000,#14301aee 28%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px}.tourney-dialog .t-actions .action{flex:0 1 230px;min-height:0;padding:7px 14px;font-size:.82rem}.tourney-dialog .t-actions .link-btn{padding:4px 2px;font-size:.66rem}.tourney-dialog{width:min(560px,calc(100% - 24px))}}
+  .tourney-dialog .t-rules{display:none}.tourney-dialog .t-ticker{display:block;flex:1 0 calc(100% + 28px);margin:0 -14px 2px}.tourney-dialog .t-actions{position:sticky;bottom:-12px;z-index:1;margin:0 -14px -12px;padding:8px 14px 10px;background:linear-gradient(#0000,#14301aee 28%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px}.tourney-dialog .t-actions .action{flex:0 1 230px;min-height:0;padding:7px 14px;font-size:.82rem}.tourney-dialog .t-actions .link-btn{padding:4px 2px;font-size:.66rem}.tourney-dialog{width:min(560px,calc(100% - 24px))}}
 /* Very short sideways phones: the week row makes room for the tournament chip, so the name pill stays on screen. */
 @media (max-height:380px){body.phone-ls .home:has(.home-tourney:not([hidden])) .home-week{display:none}}
 @media (max-height:760px) and (orientation:portrait){.home:has(.home-tourney:not([hidden])) .home-week{display:none}}
@@ -1333,6 +1333,15 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       M7543:{christmas:{image:'xmas-golden-snub-nosed-monkey.jpg'},image:'IMG_7543.jpg',name:'Golden Snub-nosed Monkey',latin:'Rhinopithecus roxellana',facts:['Its tiny upturned nose helps reduce frostbite risk in the cold mountain forests of central China.','It lives higher and colder than almost any other monkey, sometimes in snow.','In winter it gets by on lichen, bark and pine needles.','Its golden coat can grow several inches long, like a built-in parka.'],sounds:['callGuereza']},
       // The champion monkey (Paul 2026-11-27): an avatar only Troop Tournament winners can pick, never dealt (pack). Placeholder art
       // (a gold-tinted golden snub-nosed monkey) until Paul's painting replaces cards/{thumb,hero}/champ-troop.jpg.
+      // Special avatars (Paul 2026-11-30): Caulin, the Caulin plushies and every POLY look as pickable avatars. Avatar-only entries
+      // (pack 'avatar', never dealt) so the real JOKER/POLY cards keep their board rules; open to everyone (SPECIAL_AVATARS).
+      AV_CAULIN_JOKER:{pack:'avatar',image:'caulin-joker.jpg',name:'Joker Caulin',latin:'Caulinus jocosus',facts:['The Joker himself, off the board for once.','Matches with anything, and he knows it.'],sounds:['callLemur2']},
+      AV_CAULIN_XMAS:{pack:'avatar',image:'xmas-caulin-plushie.jpg',name:'Christmas Caulin Plushie',latin:'Caulinus plushus',facts:['The softest member of the troop, dressed for the holidays.'],sounds:['callLemur2']},
+      AV_CAULIN_SPOOKY:{pack:'avatar',image:'halloween-caulin-plush.jpg',name:'Caulin Possessed Doll',latin:'Caulinus plushus',facts:['The plushie, after midnight on Halloween.'],sounds:['callLemur2']},
+      AV_POLY:{pack:'avatar',image:'poly.jpg',name:'POLY',latin:'Polymerus jonesii',facts:['The POLY card: four pairs off the board with one tap.']},
+      AV_POLY_ICE:{pack:'avatar',image:'poly-ice.jpg',name:'Frozen POLY',latin:'Polymerus jonesii',shine:'prism',facts:['POLY, as found in the frozen chapters.']},
+      AV_POLY_ZOMBIE:{pack:'avatar',image:'poly-halloween.jpg',name:'Zombie POLY',latin:'Polymerus jonesii',facts:['POLY on Halloween levels. Still pays out.']},
+      AV_POLY_SANTA:{pack:'avatar',image:'poly-christmas.jpg',name:'Santa POLY',latin:'Polymerus jonesii',facts:['POLY on Christmas levels, delivering pairs.']},
       CHAMP_TROOP:{pack:'champion',image:'champ-troop.jpg',name:'Troop Champion',latin:'Troop Tournament winners only',facts:['Only a Troop Tournament winner can wear this monkey.','Win five days of play against your friends to earn it.'],sounds:['callGuereza']},
       M7547:{christmas:{image:'xmas-lion-tailed-macaque.jpg'},image:'IMG_7547.jpg',name:'Lion-tailed Macaque',latin:'Macaca silenus',facts:['This rainforest macaque is named for the silver mane around its face and the tuft at its tail tip.','It lives only in the Western Ghats mountains of southern India.','It spends most of its life high in the rainforest canopy and rarely comes down.','Males give loud calls to keep neighbouring troops at a distance.'],sounds:['callBarbary'],paleShine:true},
       M7550:{christmas:{image:'xmas-celebes-crested-macaque.jpg'},image:'IMG_7550.jpg',name:'Celebes Crested Macaque',latin:'Macaca nigra',facts:['A highly expressive face helps this social macaque communicate within its troop.','It comes from the Indonesian island of Sulawesi and sports a punk-rock crest.','Its “grin” is friendly: bared teeth mean peace among crested macaques.','A crested macaque named Naruto made headlines by snapping his own selfie.'],sounds:['callDeBrazza']},
@@ -4324,6 +4333,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.4',lines:[
+      'NEW: Wear Caulin, the Caulin plushies or any POLY (Santa, Zombie and Frozen too) as your avatar. Pick them in Pick Your Monkey.',
       'NEW: Troop Tournaments! Challenge your friends to five days of play: new levels and puzzle pieces score points. Tap TROOP TOURNAMENT on the leaderboard to start one.',
       'NEW: Tournament prizes for every place, gold, silver and bronze medals on your player card, and a crowned Troop Champion monkey that only tournament winners can wear.',
       'NEW: Friend news arrives right away as a notification: invites, accepted requests, shared puzzles and tournaments. Turn it off any time in Settings › FRIEND NEWS.',
@@ -5105,6 +5115,7 @@ void main() {
     function closeTourney(){$('#tourneySheet').classList.remove('show');tr.celebrating=false;renderTourneyChip()}
     $('#tourneySheet').addEventListener('pointerdown',e=>{if(e.target.id==='tourneySheet')closeTourney()});
     $('#homeTourney').onclick=()=>openTourney();$('#friendTourney').onclick=()=>openTourney();
+    const tTicker=()=>{const bar=tEl('div','t-ticker'),track=tEl('div','t-ticker-track');bar.setAttribute('role','note');for(let i=0;i<2;i++){const r=tRules();r.className='t-ticker-run';if(i)r.setAttribute('aria-hidden','true');track.append(r)}bar.append(track);return bar};
     const tRules=()=>{const p=tEl('p','t-rules');loc('+10 each new level · +3 each puzzle piece placed · +25 each puzzle finished').split(' · ').forEach((x,i)=>{if(i)p.append(' · ');p.append(tEl('span',null,x))});return p};
     const tEl=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
     const tAvatar=a=>{const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=cardImage('thumb',CARD_DATA[avatarOk(a)?a:DEFAULT_AVATAR]);return img};
@@ -5119,12 +5130,12 @@ void main() {
       const list=tEl('ol','t-list');for(const r of t.standings){const li=tEl('li','t-row'+(r.me?' me':''));const name=tEl('span','t-name',r.me?loc('{0} (you)',r.name):r.name);
         name.append(tEl('small',null,[loc(r.levels===1?'1 level':'{0} levels',r.levels),loc(r.pieces===1?'1 piece':'{0} pieces',r.pieces),loc(r.puzzles===1?'1 puzzle':'{0} puzzles',r.puzzles)].join(' · ')));li.append(tEl('span','t-place',r.points>0||t.status==='finished'?(r.place===1?'🥇':r.place===2?'🥈':r.place===3?'🥉':ordinal(r.place)):'–'),tAvatar(r.avatar),name,tEl('span','t-pts',String(r.points)));list.append(li)}
       const parts=[title,host,clock,list],waiting=(t.invited||[]).filter(x=>x.id!==progress.player.id);if(waiting.length)parts.push(tEl('p','t-wait',loc('Waiting for: {0}',waiting.map(x=>x.name).join(', '))));
-      parts.push(tRules());
-      const act=tEl('div','t-actions');
+      // The rules ride in a ticker strip pinned above the buttons (Paul 2026-11-30: as a scrolled line they slid under KEEP PLAYING).
+      const act=tEl('div','t-actions');act.append(tTicker());
       // One live tournament at a time: an invite that arrives while you're in one says so instead of offering JOIN.
       const busy=ts.some(x=>x.id!==t.id&&x.status==='live'&&x.my_status==='joined');
       if(t.my_status==='invited'&&t.status==='live'&&busy)parts.push(tEl('p','t-wait',loc('You’re already in a tournament. Finish it first.')));
-      if(t.my_status==='invited'&&t.status==='live'&&!busy)act.append(tBtn(loc('JOIN THE TOURNAMENT'),async()=>{const r=await lbCall('tourney_answer',{...lbAuth(),p_tourney:t.id,p_join:true});if(r==='busy'||r==='full'){act.before(tEl('p','t-wait',loc('You’re already in a tournament. Finish it first.')));return}haptic('pairCleared');playSound('comboSting',{volume:.5});await refreshTourneys(true)}),
+      if(t.my_status==='invited'&&t.status==='live'&&!busy)act.append(tBtn(loc('JOIN THE TOURNAMENT'),async()=>{await sendPuzzleStats();const r=await lbCall('tourney_answer',{...lbAuth(),p_tourney:t.id,p_join:true});if(r==='busy'||r==='full'){act.before(tEl('p','t-wait',loc('You’re already in a tournament. Finish it first.')));return}haptic('pairCleared');playSound('comboSting',{volume:.5});await refreshTourneys(true)}),
         tBtn(loc('No thanks'),async()=>{await lbCall('tourney_answer',{...lbAuth(),p_tourney:t.id,p_join:false});tr.view=null;await refreshTourneys(true)},false));
       else if(t.my_status==='invited'&&t.status==='live')act.append(tBtn(loc('No thanks'),async()=>{await lbCall('tourney_answer',{...lbAuth(),p_tourney:t.id,p_join:false});tr.view=null;await refreshTourneys(true)},false));
       else if(t.status==='finished'&&!t.claimed&&t.my_status==='joined')act.append(tBtn(loc('SEE WHO WON'),()=>claimTourney(t)));
@@ -5137,7 +5148,7 @@ void main() {
       const head=tEl('h2',null,loc(t?'INVITE MORE FRIENDS':'PICK YOUR TROOP'));head.id='tourneyTitle';
       const note=tEl('p','name-intro',loc(friends.length?'Up to 7 friends. Each one gets an invite and joins only if they say yes.':'Add friends on the 🏆 leaderboard’s FRIENDS tab first.'));
       const list=tEl('ul','t-pick'),max=t?8-taken.size:7;let picked=new Set();
-      const go=tBtn(loc('START THE TOURNAMENT'),async()=>{if(!picked.size){note.textContent=loc(friends.length?'Pick at least one friend first.':'Add friends on the 🏆 leaderboard’s FRIENDS tab first.');haptic('cardBlocked');return}const r=await lbCall('tourney_create',{...lbAuth(),p_friends:[...picked],p_name:loc('{0}’s Troop Tournament',progress.player.name),p_tourney:t?.id??null});
+      const go=tBtn(loc('START THE TOURNAMENT'),async()=>{if(!picked.size){note.textContent=loc(friends.length?'Pick at least one friend first.':'Add friends on the 🏆 leaderboard’s FRIENDS tab first.');haptic('cardBlocked');return}await sendPuzzleStats();const r=await lbCall('tourney_create',{...lbAuth(),p_friends:[...picked],p_name:loc('{0}’s Troop Tournament',progress.player.name),p_tourney:t?.id??null});
         if(r?.status==='busy'){note.textContent=loc('You’re already in a tournament. Finish it first.');return}if(r?.status==='full'){note.textContent=loc('You started one in the last hour. Try again a little later.');return}if(r?.status!=='created'&&r?.status!=='added'){note.textContent=loc('Couldn’t start it. Try again in a moment.');return}
         tr.picking=false;tr.adding=null;tr.view=r.id;await refreshTourneys(true);renderTourney();haptic('pairCleared');playSound('comboSting',{volume:.55});setTimeout(()=>maybeAskReminders('invite'),900)});
       if(t)go.textContent=loc('SEND INVITES');go.style.opacity=.55;
@@ -5161,6 +5172,9 @@ void main() {
       const b=box.getBoundingClientRect();if(r.winner){playSound('praiseSting',{volume:.9});haptic('jokerSlam');streakSparks(b.left+b.width/2,b.top+b.height*.3,80);setTimeout(()=>fairyDust(b.left+b.width*.25,b.top+b.height*.3),250);setTimeout(()=>fairyDust(b.left+b.width*.75,b.top+b.height*.3),450)}
       else{playSound('comboSting',{volume:.6});haptic('pairCleared');fairyDust(b.left+b.width/2,b.top+b.height*.3)}}
     // Your own puzzle totals for tournament scoring (pieces placed, puzzles finished); the server keeps the highest it has seen.
+    // Sent right before joining or starting a tournament, so the server's join snapshot holds your real puzzle totals (2026-11-30: a
+    // player whose totals had never been sent joined with 0, and their whole puzzle history then scored as tournament play).
+    const sendPuzzleStats=()=>lbCall('submit_puzzle_stats',{...lbAuth(),...tourneyStats()}).catch(()=>{});
     function tourneyStats(){const p=puzzleSave();let placed=0;for(const k in p.placed)placed+=(p.placed[k]||[]).length;return{p_placed:placed,p_done:(p.done||[]).length}}
 
     // The Lab's sandbox: the game opens straight onto the puzzles; the page resets it and tunes PUZZLE_FEEL through __puzzleFeel.
@@ -5716,8 +5730,10 @@ void main() {
     // Avatars: the player's pick of the monkey cards from every chapter they've reached (its region deck, or its featured monkeys);
     // the Bridge's five to start. Kept in progress.avatar and posted with set_avatar (avatarSync until it lands, retried after each
     // profile post). Players with none show their tier badge on the board and DEFAULT_AVATAR on their card.
+    const SPECIAL_AVATARS=['CAULIN_PLUSH','AV_CAULIN_XMAS','AV_CAULIN_SPOOKY','AV_CAULIN_JOKER','AV_POLY','AV_POLY_ICE','AV_POLY_ZOMBIE','AV_POLY_SANTA'];
     const DEFAULT_AVATAR='R1_CAPUCHIN',avatarOk=id=>!!id&&!!CARD_DATA[id]&&!CARD_DATA[id].food&&![JOKER,KEVIN,POLY].includes(id);
     function avatarChoices(all=false,reached=progress.level||1){const out=[];CHAPTERS.forEach((c,i)=>{if(!all&&i*CHAPTER_LEN+1>reached)return;for(const id of c.region||c.featured||[])if(avatarOk(id)&&!out.includes(id))out.push(id)});
+      for(const id of SPECIAL_AVATARS)if(avatarOk(id)&&!out.includes(id))out.push(id);
       // The champion monkeys: shown (locked) once tournaments exist, open with a tournament gold medal.
       if(TOURNEYS_LIVE||LAB||progress.medals?.gold>0)for(const id of CHAMP_AVATARS)if(CARD_DATA[id]&&(all||progress.medals?.gold>0))out.push(id);return out}
     // The chapter that unlocks a monkey: the first one whose deck has it (the order avatarChoices goes in).
