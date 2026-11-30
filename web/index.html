@@ -501,11 +501,16 @@
     .cs-rays{position:absolute;left:50%;top:44%;width:230%;aspect-ratio:1;translate:-50% -50%;opacity:0;pointer-events:none}
     .cs-hint{min-height:1.2em;color:#fff4c9;font:400 1.5rem var(--display,'Lilita One',system-ui);letter-spacing:.12em;text-shadow:0 3px 0 #0008,0 0 18px #ffd84d}
     .cs-hint.pulse{animation:csPulse 1.1s ease-in-out infinite}@keyframes csPulse{50%{transform:scale(1.14)}}
-    .cs-rewards{display:flex;gap:16px;justify-content:center;align-items:flex-end;min-height:92px}
+    .cs-rewards{--rs:58px;display:flex;gap:16px;justify-content:center;align-items:flex-end;min-height:92px}
     .cs-reward{display:grid;justify-items:center;gap:4px;color:#fff;font:800 .68rem system-ui,sans-serif;letter-spacing:.08em}
-    .cs-reward .icon{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1a6,#e0a92a 70%);box-shadow:0 0 0 3px #6b4300,0 0 18px #ffd84d88;color:#3b2600}
-    .cs-reward .icon :is(svg,.booster-svg){width:32px;height:32px}.cs-reward .icon .booster-svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    .cs-reward .icon{width:var(--rs);height:var(--rs);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1a6,#e0a92a 70%);box-shadow:0 0 0 3px #6b4300,0 0 18px #ffd84d88;color:#3b2600}
+    .cs-reward .icon :is(svg,.booster-svg){width:calc(var(--rs) * .55);height:calc(var(--rs) * .55)}.cs-reward .icon .booster-svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
     .cs-reward b{color:#ffd84d;font:400 1.25rem var(--display,'Lilita One',system-ui)}
+    /* Five rewards (milestone chests, 2026-11-30) on narrow screens (Display Zoom 320) and short sideways ones (614x320): smaller bubbles. */
+    @media (max-width:380px){.cs-rewards{--rs:46px;gap:8px}.cs-reward{font-size:.58rem;letter-spacing:.04em}.cs-reward b{font-size:1.05rem}.cs-note{padding-inline:12px}}
+    @media (max-height:360px){body.phone-ls .cs-rewards{--rs:40px;gap:8px;min-height:0}body.phone-ls .cs-reward{font-size:.56rem;letter-spacing:.04em;gap:2px}body.phone-ls .cs-reward b{font-size:.95rem}
+      body.phone-ls .cs-title{font-size:clamp(1.3rem,8dvh,1.8rem)}body.phone-ls .cs-note{font-size:.7rem}body.phone-ls .cs-stage{row-gap:4px}
+      body.phone-ls .cs-actions{gap:4px}body.phone-ls .cs-actions .action{min-height:0;padding-block:7px;font-size:.85rem}body.phone-ls .cs-actions .cs-x2{min-height:0;padding-block:5px;font-size:.7rem}}
     .cs-note{min-height:1.2em;margin:0;color:#cfe3d4;font:600 .82rem/1.3 system-ui,sans-serif}
     .cs-actions{display:grid;gap:8px;justify-items:center;min-height:100px}.cs-actions .cs-collect{min-width:220px}.cs-actions .cs-x2{min-height:40px;font-size:.78rem}
     .booster.banked .badge{background:#ffd84d;color:#3b2600;box-shadow:0 0 0 2px #6b4300}
@@ -2195,6 +2200,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         streak:streak||lead.streak,player:lead.player||other.player||null,stats:{...other.stats,...lead.stats,xp:Math.max(lead.stats?.xp||0,other.stats?.xp||0)},pendingSync:!!(lead.pendingSync||other.pendingSync),
         bank:Object.fromEntries(['undo','shuffle','hint'].map(k=>[k,Math.max(lead.bank?.[k]||0,other.bank?.[k]||0)])),
         milestones:[...new Set([...(lead.milestones||[]),...(other.milestones||[])])],
+        msTopped:[...new Set([...(lead.msTopped||[]),...(other.msTopped||[])])],
         medals:Object.fromEntries(['gold','silver','bronze'].map(k=>[k,Math.max(lead.medals?.[k]|0,other.medals?.[k]|0)]))}}
     function loadProgress(){let saved=LAB?null:window.__monkeySave;if(saved==null)try{saved=localStorage.getItem(SAVE_KEY)}catch{}saved=mergeSaves(saved,LAB?null:window.__monkeyCloudSave);
       // A dev "Reset to new player" rides in the save (and iCloud), so a store build has no UNDO RESET for it. Store builds undo it
@@ -3737,6 +3743,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       go('TEST RATE BUTTON',()=>{say('Opening the store review page…');$('#rateApp').click()});
       go(LAB?'EXIT SOCIAL LAB':'ENTER SOCIAL LAB',()=>setLab(!LAB));
       go('TOURNAMENT TESTING',()=>{if(!LAB){say('Tournaments live in the Social Lab. Tap ENTER SOCIAL LAB (it reloads), then come back here.');return}closeSettings();openTourney()});
+      go('MILESTONE BONUS PREVIEW',()=>{closeSettings();setTimeout(()=>playChestScene({big:true,preview:true,topup:[14]}),250);say('Preview of the make-up chest for a 14-day milestone collected at the old amounts (nothing is saved).')});
       go('STREAK MILESTONE PREVIEW',()=>{closeSettings();const m=STREAK_MILESTONES[1];setTimeout(()=>playChestScene({big:true,preview:true,milestones:[m]}),250);say(`Preview of the ${m.days}-day milestone chest (nothing is saved).`)});
       go('EXIT ALL SIMULATIONS',()=>{if(LAB){try{localStorage.removeItem(LAB_FLAG);localStorage.removeItem(LAB_CLOCK)}catch{}location.reload();return}
         if(progress.devReset){$('#devUndoReset').click();say('Dev reset undone: your real progress is back.');return}say('Nothing to exit: you’re on your real save, with no sandbox or reset active.')},'exit');
@@ -5255,15 +5262,21 @@ void main() {
     // Much bigger since 2026-11-30 (Paul: the 14-day chest was the same as any 7-day one): boosters of each kind and XP on top of the big
     // chest, and a puzzle piece every time (when a puzzle is open). The reveal adds praiseSting and a second burst.
     const STREAK_MILESTONES=[{days:14,each:3,xp:100},{days:30,each:5,xp:250},{days:60,each:8,xp:500},{days:100,each:10,xp:1000}];
+    // Make-up (Paul 2026-11-30): milestones collected at the old, small amounts get the difference once, as a bonus chest on the next
+    // counted win. progress.msTopped lists milestones already paid at the new amounts (merged as a union, so never paid twice).
+    const MS_OLD={14:{each:0,xp:0},30:{each:1,xp:0},60:{each:2,xp:0},100:{each:3,xp:250}};
+    const topupsDue=()=>(progress.milestones||[]).filter(d=>MS_OLD[d]&&!(progress.msTopped||[]).includes(d));
     const milestonesDue=count=>STREAK_MILESTONES.filter(m=>m.days<=count&&!(progress.milestones||[]).includes(m.days));
     function chestDue(r){if(state.tutorial||r.dev)return null;const c=progress.chest??={wins:0};c.wins++;saveProgress();
       if(r.firstToday){const ms=milestonesDue(r.streak);if(ms.length)return{big:true,milestones:ms}}
+      {const tu=topupsDue();if(tu.length)return{big:true,topup:tu}}
       if(r.firstToday&&r.streak%7===0)return{big:true};if(!c.first&&r.level>=2){c.first=true;saveProgress();return{}}return c.wins%2===0?{}:null}
-    function playChestScene({big=false,preview=false,milestones=null,kicker=null}={}){return new Promise(async resolve=>{
+    function playChestScene({big=false,preview=false,milestones=null,kicker=null,topup=null}={}){return new Promise(async resolve=>{
       const frames=await loadChestFrames();if(!frames){resolve();return}const modeBefore=perf.states.mode;perf.state('mode','chest');
-      const scene=$('#chestScene'),cv=$('#csCanvas'),wrap=$('#csWrap'),hint=$('#csHint'),title=$('#csTitle'),still=reduceMotion.matches,roll=rollChest(big),dust=dustCanvas();if(milestones)for(const m of milestones)for(const k of BOOSTERS)if(m.each)roll.boosters[k]=(roll.boosters[k]||0)+m.each;const msXp=(milestones||[]).reduce((a,m)=>a+m.xp,0);if(milestones&&currentPuzzle()!=null)roll.piece=true;
+      const scene=$('#chestScene'),cv=$('#csCanvas'),wrap=$('#csWrap'),hint=$('#csHint'),title=$('#csTitle'),still=reduceMotion.matches,roll=rollChest(big),dust=dustCanvas();if(milestones)for(const m of milestones)for(const k of BOOSTERS)if(m.each)roll.boosters[k]=(roll.boosters[k]||0)+m.each;let msXp=(milestones||[]).reduce((a,m)=>a+m.xp,0);if(milestones&&currentPuzzle()!=null)roll.piece=true;
+      if(topup){const ms=topup.map(d=>[STREAK_MILESTONES.find(m=>m.days===d),MS_OLD[d]]).filter(([m,o])=>m&&o);roll.boosters={};for(const [m,o] of ms)for(const k of BOOSTERS)roll.boosters[k]=(roll.boosters[k]||0)+Math.max(0,m.each-o.each);msXp=ms.reduce((a,[m,o])=>a+Math.max(0,m.xp-o.xp),0);roll.piece=currentPuzzle()!=null}
       cv.width=CHEST.w;cv.height=CHEST.h;const cx=cv.getContext('2d');let shown=-1;const draw=i=>{i=Math.max(0,Math.min(CHEST.frames-1,i));if(i===shown)return;shown=i;cx.clearRect(0,0,CHEST.w,CHEST.h);cx.drawImage(frames[i],0,0,CHEST.w,CHEST.h)};draw(0);
-      $('#csKicker').textContent=milestones?loc('🔥 {0}-DAY STREAK MILESTONE',milestones.at(-1).days):kicker?loc(kicker):loc(big?'STREAK CHEST':'TREASURE CHEST');title.textContent=loc('Tap the chest!');hint.textContent=loc('TAP!');hint.classList.add('pulse');$('#csRewards').replaceChildren();$('#csActions').replaceChildren();$('#csNote').textContent='';
+      $('#csKicker').textContent=topup?loc('🔥 STREAK MILESTONE BONUS'):milestones?loc('🔥 {0}-DAY STREAK MILESTONE',milestones.at(-1).days):kicker?loc(kicker):loc(big?'STREAK CHEST':'TREASURE CHEST');title.textContent=loc('Tap the chest!');hint.textContent=loc('TAP!');hint.classList.add('pulse');$('#csRewards').replaceChildren();$('#csActions').replaceChildren();$('#csNote').textContent='';
       bakeRays();const rays=$('#csRays');if(RAY_IMAGES.win)rays.src=RAY_IMAGES.win;rays.style.opacity=0;
       scene.hidden=false;gcAccessPoint();dust.style.zIndex=5400;
       const center=()=>{const b=wrap.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height*.55]};
@@ -5288,12 +5301,12 @@ void main() {
       const shake=k=>{if(still)return;const a=5+7*k,r=2.5*k,hop=4*k;wrap.animate([{transform:'none'},{transform:`translate(${-a}px,${-hop}px) rotate(${-r}deg) scale(${1+.03*k})`},{transform:`translate(${a}px,0) rotate(${r}deg)`},{transform:`translate(${-a*.7}px,${-hop*.5}px) rotate(${-r*.7}deg)`},{transform:`translate(${a*.4}px,0) rotate(${r*.4}deg)`},{transform:'none'}],{duration:320+80*k,easing:'ease-out'});if(k>1)screenShake(2*k,260)};
       // Paul: a tap doesn't change the picture; the closed chest just shakes, harder each time, until it bursts open.
       const rattle=k=>{playSound('chestRattle',{volume:.6+.25*k,rate:1+.1*k});haptic(k>1?'cageRattle':'cageRattleSoft');shake(k)};
-      const open=()=>{opened=true;hint.classList.remove('pulse');hint.textContent='';title.textContent='';playSound('chestOpen',{volume:.95});if(milestones)playSound('praiseSting',{volume:.6,delay:.35});haptic('jokerSlam');
+      const open=()=>{opened=true;hint.classList.remove('pulse');hint.textContent='';title.textContent='';playSound('chestOpen',{volume:.95});if(milestones||topup)playSound('praiseSting',{volume:.6,delay:.35});haptic('jokerSlam');
         if(still){draw(CHEST.frames-1);rays.style.opacity=.7;showRewards();return}
         $('#csFlash').animate([{opacity:0},{opacity:.7,offset:.15},{opacity:0}],{duration:520,easing:'ease-out'});screenShake(5,360);
         rays.animate([{opacity:0,transform:'scale(.6) rotate(0deg)'},{opacity:.8,transform:'scale(1) rotate(40deg)'}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
         const t0=performance.now();let sparked=false;const step=now=>{if(scene.hidden)return;const i=CHEST.open+Math.floor((now-t0)/(1000/CHEST.fps));draw(i);
-          if(!sparked&&i>=9){sparked=true;const [x,y]=center();streakSparks(x,y,48);if(milestones)later(()=>{const [x2,y2]=center();streakSparks(x2,y2,64);screenShake(4,300);haptic('jokerSlam')},420)}if(i>=16&&!rewardsShown)showRewards();if(i<CHEST.frames-1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+          if(!sparked&&i>=9){sparked=true;const [x,y]=center();streakSparks(x,y,48);if(milestones||topup)later(()=>{const [x2,y2]=center();streakSparks(x2,y2,64);screenShake(4,300);haptic('jokerSlam')},420)}if(i>=16&&!rewardsShown)showRewards();if(i<CHEST.frames-1)requestAnimationFrame(step)};requestAnimationFrame(step)};
       // The rewards fly out of the chest to their places, one after another.
       const showRewards=()=>{if(rewardsShown)return;rewardsShown=true;title.textContent=loc('YOU FOUND');const box=$('#csRewards'),items=[];
         const item=(iconHtml,count,label)=>{const el=document.createElement('div');el.className='cs-reward';const icon=document.createElement('span');icon.className='icon';icon.innerHTML=iconHtml;el.append(icon,Object.assign(document.createElement('b'),{textContent:`×${count}`}),label);return el};
@@ -5303,7 +5316,7 @@ void main() {
         items.forEach((el,i)=>{if(still)return;const b=el.getBoundingClientRect(),dx=cx0-(b.left+b.width/2),dy=cy0-(b.top+b.height/2);
           el.animate([{transform:`translate(${dx}px,${dy}px) scale(.2)`,opacity:0},{transform:`translate(${dx*.4}px,${dy*.5-60}px) scale(1.15)`,opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:560,delay:i*140,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
           later(()=>playSound('pickup',{volume:.25,rate:1.2+i*.12}),i*140+300)});
-        $('#csNote').textContent=loc('Banked for later: they kick in when a level runs out.');
+        $('#csNote').textContent=topup?loc('Milestone chests got bigger, so here’s the rest of yours.'):loc('Banked for later: they kick in when a level runs out.');
         later(showButtons,still?0:items.length*140+700)};
       // Paul: COLLECT is the main button; COLLECT x2 (a video) is the secondary one.
       const showButtons=()=>{const act=$('#csActions'),one=Object.assign(document.createElement('button'),{className:'action primary cs-collect',textContent:loc('COLLECT')}),x2=thawLikeButton(loc('COLLECT ×2'));x2.classList.remove('primary');x2.classList.add('cs-x2');act.replaceChildren(one,x2);
@@ -5311,7 +5324,8 @@ void main() {
         x2.onclick=async()=>{x2.disabled=one.disabled=true;const {status}=await requestReward('chest2x');if(status==='completed'||status==='unavailable')collect(2);else{$('#csNote').textContent=loc('The video didn’t finish. Try again?');x2.disabled=one.disabled=false}};
         one.onclick=()=>collect(1)};
       const collect=mult=>{if(!preview){const b=progress.bank??={undo:0,shuffle:0,hint:0};for(const [k,n] of Object.entries(roll.boosters))b[k]=(b[k]||0)+n*mult;
-          if(milestones){progress.milestones=[...new Set([...(progress.milestones||[]),...milestones.map(m=>m.days)])];if(msXp){progress.stats.xp+=msXp;setTimeout(syncProfile,1500)}}saveProgress()}
+          if(milestones){progress.milestones=[...new Set([...(progress.milestones||[]),...milestones.map(m=>m.days)])];progress.msTopped=[...new Set([...(progress.msTopped||[]),...milestones.map(m=>m.days)])]}
+          if(topup)progress.msTopped=[...new Set([...(progress.msTopped||[]),...topup])];if((milestones||topup)&&msXp){progress.stats.xp+=msXp;setTimeout(syncProfile,1500)}saveProgress()}
         playSound('comboSting',{volume:.6});haptic('pairCleared');if(state.tiles?.length)render();
         const got=!preview&&roll.piece?awardPiece():null,[px,py]=center();done();if(got)setTimeout(()=>pieceShow(got,px,py),300)};
       scene.onpointerdown=e=>{if(e.target.closest('button'))return;if(!opened){taps++;hint.classList.remove('pulse');if(taps>=need)open();else{if(taps===1)title.textContent=loc('Keep tapping!');rattle(1+(taps-1)/Math.max(1,need-2))}}else if(!rewardsShown)showRewards()};

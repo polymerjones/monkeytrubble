@@ -1300,6 +1300,8 @@ window.ES_TEXT={
   "NEW: Wear Caulin, the Caulin plushies or any POLY (Santa, Zombie and Frozen too) as your avatar. Pick them in Pick Your Monkey.":"NUEVO: Lleva a Caulin, los peluches de Caulin o cualquier POLY (también Santa, Zombi y Congelado) como avatar. Elígelos en Elige tu mono.",
   "NEW: Christmas boards have their own Joker: the Christmas Caulin plushie.":"NUEVO: Los tableros de Navidad tienen su propio Joker: el peluche navideño de Caulin.",
   "Streak milestone chests are much bigger: at 14, 30, 60 and 100 days you get a pile of every booster, bonus XP and a puzzle piece.":"Los cofres de racha son mucho más grandes: a los 14, 30, 60 y 100 días recibes un montón de cada potenciador, XP extra y una pieza de puzle.",
+  "🔥 STREAK MILESTONE BONUS":"🔥 BONO DE HITO DE RACHA",
+  "Milestone chests got bigger, so here’s the rest of yours.":"Los cofres de hito ahora son más grandes, así que aquí tienes el resto del tuyo.",
   "NEW: Finish a chapter and its monkeys are yours to pick as your avatar. The game asks right there, so you can switch in one tap.":"NUEVO: Termina un capítulo y sus monos se pueden elegir como avatar. El juego te lo pregunta en el momento, así que cambias con un toque.",
   "CANCEL":"CANCELAR",
   "Finish or leave your shared puzzle with {0} first.":"Primero termina o abandona tu puzle compartido con {0}.",
