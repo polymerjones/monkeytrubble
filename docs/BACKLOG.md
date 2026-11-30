@@ -83,7 +83,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 8. **Champion monkey art:** paint the Troop Champion avatar. Replace `web/cards/hero/champ-troop.jpg` (512×768) and `web/cards/thumb/champ-troop.jpg` (320×480); name/text are in CARD_DATA.CHAMP_TROOP.
 9. The tournament SQL now also adds medals and replaces set_avatar (champion check). Still one file to run: `web/supabase/migrations/2026-11-26-tournaments.sql`.
 10. ~~Tournament baseline SQL~~: run in production by Claude with Paul's OK on 2026-11-30, with the repair of tournament 1. Members PolymerJones, ssaammllzz and TinySurfer737 were re-based.
-11. **14-day milestone reward:** today it is the same chest as any 7-day streak. Proposal: much bigger counts per milestone, plus the golden crowned monkey reveal. Waiting for your OK.
+11. ~~14-day milestone reward~~: approved 11-30; milestones now 3/5/8/10 of each booster + 100/250/500/1000 XP + a guaranteed puzzle piece, praiseSting and a second burst. `[sim]`
 
 ## Testing owed (Paul's iPhone)
 - Dev Tools › REMINDERS › DIAGNOSTICS, OPEN: DUO / OPEN: FRIEND, and TEST NEWS IN 10S, then tap the notification: does the right screen open (app closed, and app open)?

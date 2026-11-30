@@ -4335,6 +4335,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.4',lines:[
+      'Streak milestone chests are much bigger: at 14, 30, 60 and 100 days you get a pile of every booster, bonus XP and a puzzle piece.',
       'NEW: Christmas boards have their own Joker: the Christmas Caulin plushie.',
       'NEW: Wear Caulin, the Caulin plushies or any POLY (Santa, Zombie and Frozen too) as your avatar. Pick them in Pick Your Monkey.',
       'NEW: Troop Tournaments! Challenge your friends to five days of play: new levels and puzzle pieces score points. Tap TROOP TOURNAMENT on the leaderboard to start one.',
@@ -5251,14 +5252,16 @@ void main() {
     // extra boosters (and XP at 100). progress.milestones lists the ones paid out; it is merged as a union across devices (mergeSaves),
     // so a milestone is never paid twice. Players who passed a milestone before 1.1.3 get it (all of them at once) on their next first
     // clear of the day. Recorded when the chest is collected, so quitting mid-scene doesn't lose it.
-    const STREAK_MILESTONES=[{days:14,each:0,xp:0},{days:30,each:1,xp:0},{days:60,each:2,xp:0},{days:100,each:3,xp:250}];
+    // Much bigger since 2026-11-30 (Paul: the 14-day chest was the same as any 7-day one): boosters of each kind and XP on top of the big
+    // chest, and a puzzle piece every time (when a puzzle is open). The reveal adds praiseSting and a second burst.
+    const STREAK_MILESTONES=[{days:14,each:3,xp:100},{days:30,each:5,xp:250},{days:60,each:8,xp:500},{days:100,each:10,xp:1000}];
     const milestonesDue=count=>STREAK_MILESTONES.filter(m=>m.days<=count&&!(progress.milestones||[]).includes(m.days));
     function chestDue(r){if(state.tutorial||r.dev)return null;const c=progress.chest??={wins:0};c.wins++;saveProgress();
       if(r.firstToday){const ms=milestonesDue(r.streak);if(ms.length)return{big:true,milestones:ms}}
       if(r.firstToday&&r.streak%7===0)return{big:true};if(!c.first&&r.level>=2){c.first=true;saveProgress();return{}}return c.wins%2===0?{}:null}
     function playChestScene({big=false,preview=false,milestones=null,kicker=null}={}){return new Promise(async resolve=>{
       const frames=await loadChestFrames();if(!frames){resolve();return}const modeBefore=perf.states.mode;perf.state('mode','chest');
-      const scene=$('#chestScene'),cv=$('#csCanvas'),wrap=$('#csWrap'),hint=$('#csHint'),title=$('#csTitle'),still=reduceMotion.matches,roll=rollChest(big),dust=dustCanvas();if(milestones)for(const m of milestones)for(const k of BOOSTERS)if(m.each)roll.boosters[k]=(roll.boosters[k]||0)+m.each;const msXp=(milestones||[]).reduce((a,m)=>a+m.xp,0);
+      const scene=$('#chestScene'),cv=$('#csCanvas'),wrap=$('#csWrap'),hint=$('#csHint'),title=$('#csTitle'),still=reduceMotion.matches,roll=rollChest(big),dust=dustCanvas();if(milestones)for(const m of milestones)for(const k of BOOSTERS)if(m.each)roll.boosters[k]=(roll.boosters[k]||0)+m.each;const msXp=(milestones||[]).reduce((a,m)=>a+m.xp,0);if(milestones&&currentPuzzle()!=null)roll.piece=true;
       cv.width=CHEST.w;cv.height=CHEST.h;const cx=cv.getContext('2d');let shown=-1;const draw=i=>{i=Math.max(0,Math.min(CHEST.frames-1,i));if(i===shown)return;shown=i;cx.clearRect(0,0,CHEST.w,CHEST.h);cx.drawImage(frames[i],0,0,CHEST.w,CHEST.h)};draw(0);
       $('#csKicker').textContent=milestones?loc('🔥 {0}-DAY STREAK MILESTONE',milestones.at(-1).days):kicker?loc(kicker):loc(big?'STREAK CHEST':'TREASURE CHEST');title.textContent=loc('Tap the chest!');hint.textContent=loc('TAP!');hint.classList.add('pulse');$('#csRewards').replaceChildren();$('#csActions').replaceChildren();$('#csNote').textContent='';
       bakeRays();const rays=$('#csRays');if(RAY_IMAGES.win)rays.src=RAY_IMAGES.win;rays.style.opacity=0;
@@ -5285,12 +5288,12 @@ void main() {
       const shake=k=>{if(still)return;const a=5+7*k,r=2.5*k,hop=4*k;wrap.animate([{transform:'none'},{transform:`translate(${-a}px,${-hop}px) rotate(${-r}deg) scale(${1+.03*k})`},{transform:`translate(${a}px,0) rotate(${r}deg)`},{transform:`translate(${-a*.7}px,${-hop*.5}px) rotate(${-r*.7}deg)`},{transform:`translate(${a*.4}px,0) rotate(${r*.4}deg)`},{transform:'none'}],{duration:320+80*k,easing:'ease-out'});if(k>1)screenShake(2*k,260)};
       // Paul: a tap doesn't change the picture; the closed chest just shakes, harder each time, until it bursts open.
       const rattle=k=>{playSound('chestRattle',{volume:.6+.25*k,rate:1+.1*k});haptic(k>1?'cageRattle':'cageRattleSoft');shake(k)};
-      const open=()=>{opened=true;hint.classList.remove('pulse');hint.textContent='';title.textContent='';playSound('chestOpen',{volume:.95});haptic('jokerSlam');
+      const open=()=>{opened=true;hint.classList.remove('pulse');hint.textContent='';title.textContent='';playSound('chestOpen',{volume:.95});if(milestones)playSound('praiseSting',{volume:.6,delay:.35});haptic('jokerSlam');
         if(still){draw(CHEST.frames-1);rays.style.opacity=.7;showRewards();return}
         $('#csFlash').animate([{opacity:0},{opacity:.7,offset:.15},{opacity:0}],{duration:520,easing:'ease-out'});screenShake(5,360);
         rays.animate([{opacity:0,transform:'scale(.6) rotate(0deg)'},{opacity:.8,transform:'scale(1) rotate(40deg)'}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
         const t0=performance.now();let sparked=false;const step=now=>{if(scene.hidden)return;const i=CHEST.open+Math.floor((now-t0)/(1000/CHEST.fps));draw(i);
-          if(!sparked&&i>=9){sparked=true;const [x,y]=center();streakSparks(x,y,48)}if(i>=16&&!rewardsShown)showRewards();if(i<CHEST.frames-1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+          if(!sparked&&i>=9){sparked=true;const [x,y]=center();streakSparks(x,y,48);if(milestones)later(()=>{const [x2,y2]=center();streakSparks(x2,y2,64);screenShake(4,300);haptic('jokerSlam')},420)}if(i>=16&&!rewardsShown)showRewards();if(i<CHEST.frames-1)requestAnimationFrame(step)};requestAnimationFrame(step)};
       // The rewards fly out of the chest to their places, one after another.
       const showRewards=()=>{if(rewardsShown)return;rewardsShown=true;title.textContent=loc('YOU FOUND');const box=$('#csRewards'),items=[];
         const item=(iconHtml,count,label)=>{const el=document.createElement('div');el.className='cs-reward';const icon=document.createElement('span');icon.className='icon';icon.innerHTML=iconHtml;el.append(icon,Object.assign(document.createElement('b'),{textContent:`×${count}`}),label);return el};
