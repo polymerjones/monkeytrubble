@@ -12,8 +12,8 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 |---|---|---|---|---|---|
 | Server (Supabase) | ✓ | (n/a) | (n/a) | (n/a) | ✓ 2026-11-28: tournaments, push, push-cron, push-retention SQL run; push function deployed with secrets |
 | Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | privacy policy live 11-28; **flags-on commit 2db3ec0 NOT pushed**: push main once the apps are approved (it turns tournaments on for web players) |
-| iOS 1.1.4 (22) | ✓ Archives/2026-11-28 (export verified aps-environment=production) | ✓ Paul | ✓ 2026-11-28 | | |
-| Android 1.1.4 (vc 31) | ✓ ~/Desktop/MonkeyTrubble-1.1.4-vc31.aab (signed, Firebase in) | ✓ Paul | ✓ 2026-11-28 | | |
+| iOS 1.1.4 (22) | ✓ Archives/2026-11-28 (export verified aps-environment=production) | ✓ Paul | ✓ 2026-11-28 | ✓ | ✓ by 2026-11-30 (Paul tested the store build) |
+| Android 1.1.4 (vc 31) | ✓ ~/Desktop/MonkeyTrubble-1.1.4-vc31.aab (signed, Firebase in) | ✓ Paul | ✓ 2026-11-28 | ✓ | ✓ by 2026-11-30 (Paul tested the store build) |
 - Verified on Paul's iPhone (Debug, sandbox APNs): real push delivered with the blip sound, tap opened FRIENDS. Not yet seen: a production-APNs push from the store build, an Android FCM push on a device.
 - Checks 11-28: all 12 browser checks + 4 SQL/push suites pass; perf equals 1.1.3 on this machine (baseline is stale, re-baseline).
 - Store privacy: App Store App Privacy (Device ID + App Functionality) and Play Data safety updated by Paul 11-28.
