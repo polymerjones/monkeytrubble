@@ -31,7 +31,11 @@ f=json.load(open("tools/card-frames.json")).get(sys.argv[1],{}).get(sys.argv[2])
 W,H=int(sys.argv[3]),int(sys.argv[4])
 if not f: sys.exit(1)
 w=W/f["zoom"];h=w*(H/W if sys.argv[2]=="hero" else 1);h=min(h,H);x=max(0,min(W-w,f["cx"]*W-w/2));y=max(0,min(H-h,f["cy"]*H-h/2))
-print(int(h),int(w),int(y),int(x))' "$@"; }
+# sips reads --cropOffset 0 0 as "no offset" and crops the centre instead (2026-12-01: top-framed squares lost hats), so a smaller-than-source crop moves 1px off the corner.
+h,w,y,x=int(h),int(w),int(y),int(x)
+if y==0 and x==0 and h<H: y=1
+elif y==0 and x==0 and w<W: x=1
+print(h,w,y,x)' "$@"; }
 build_framed() {
   W=$(sips -g pixelWidth "$1" | awk '/pixelWidth/{print $2}'); H=$(sips -g pixelHeight "$1" | awk '/pixelHeight/{print $2}')
   if crop=$(frame "$3" hero "$W" "$H"); then set -- "$1" "$2" "$3" $crop

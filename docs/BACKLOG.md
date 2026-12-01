@@ -7,12 +7,27 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
+## Next: 1.1.6 (iOS 24 / vc 33): fixes from Paul's 2026-12-01 screenshots (1.1.5 live + a player on a "Duo")
+| Item | Cause | Status |
+|---|---|---|
+| Watch Ad stuck on GETTING YOUR REWARD…, app restart needed (Duo, streak thaw) | `#adLoading` waited forever for the native side; a silent `present()` failure never answered. Page watchdog 15s → treated as unavailable (free reward, THIS ONE'S ON US), late answers ignored; iOS Ads.swift gives up on a present that never shows after 10s so `showing` can't stick | `[sim]` page watchdog (never-answering ad); iOS part `[code]` |
+| What's New Christmas card: missing art (? icon) | path `art/seasons/christmas/1/poly-christmas.jpg` never existed → `cards/hero/poly-christmas.jpg`. check-release now fails on any literal image path that doesn't exist | `[sim]` check-release |
+| Owl Eyes "UNDER HERE" left on the level-clear screen | eyes live on `body`; `finish()` now clears hints | `[sim]` |
+| Duo landscape: portrait layout stretched sideways, tiny cards, cage overlapping | its ~867×669 viewport missed both landscape rules (iPad needed width ≥900; phone needs aspect ≥1.5). iPad layout now from width 760 (height still ≥600) | `[sim]` 867×669 tiles 53→76px; 1133×744 unchanged; phones unaffected |
+| Kevin (the eyes card) is often the last card, pointless to tap | a lone Kevin with an empty cage now pops off and the level ends (same as after a POLY payout); not in the tutorial | `[sim]` |
+| Christmas board heads cut off (Geoffroy's tamarin crest, indri hat, olive baboon helmet) | make-card-images.sh bug: sips treats `--cropOffset 0 0` as "centre", so top-framed squares were centre-cropped; plus retuned tamarin/indri/olive square frames. 5 squares changed (also chimpanzee, ring-tailed lemur) | `[sim]` contact sheet |
+| Level 221 cards very small | Christmas trims only shapes ≥40 cells to the middle 4 columns; this shape is 6 wide × 3 rows, width-bound (63px on a 430pt phone) | **NEEDS PAUL**: trimming more shapes changes deals → DEAL_VERSION bump |
+| Red colobus Christmas art: fur outside the scarf | generation defect in the art | **NEEDS PAUL**: regenerate or touch up |
+| Paul-tuned square crops that also touch the top (celebes cap, mountain gorilla, both Sumatran orangutans' hats) | left as Paul tuned them | optional, Paul's call |
+- What's New 1.1.6 lines (add with the version bump, + Spanish): "Watch Ad can no longer get stuck on the loading screen." · "Bigger cards on squarer landscape screens like foldables." · "Kevin no longer has to be tapped when he's the last card left." · "Christmas card fixes: missing art, cropped heads."
+- Pre-existing, seen 12-01 (not from these fixes, same on HEAD): check-drag "second finger on a lifted card" loses a card + crash; check-deals 24 problems (group balance on Christmas-season boards, easy 246 shuffle throw). Likely the checks assume a non-Christmas date; investigate.
+
 ## Release: 1.1.5 (iOS build 23 / Android vc 32), tag `v1.1.5` (commit 8d28d08)
 | Channel | Prepared | Uploaded | Submitted | Approved | Live |
 |---|---|---|---|---|---|
 | Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | ✓ main pushed 2026-11-30 (tournaments on for web) |
-| iOS 1.1.5 (23) | ✓ Archives/2026-11-30, opened in Organizer | ✓ Paul | ✓ 2026-11-30 | | |
-| Android 1.1.5 (vc 32) | ✓ ~/Desktop/MonkeyTrubble-1.1.5-vc32.aab (signed with the same upload key as vc31) | ✓ Paul | ✓ 2026-11-30 | | |
+| iOS 1.1.5 (23) | ✓ Archives/2026-11-30, opened in Organizer | ✓ Paul | ✓ 2026-11-30 | ✓ | ✓ 2026-12-01 (Paul) |
+| Android 1.1.5 (vc 32) | ✓ ~/Desktop/MonkeyTrubble-1.1.5-vc32.aab (signed with the same upload key as vc31) | ✓ Paul | ✓ 2026-11-30 | ✓ | ✓ 2026-12-01 (Paul) |
 - Contents: milestone rewards + make-up chest, Christmas Joker = Christmas Caulin plushie, Caulin/POLY avatars, tournament baseline fix (server SQL already live), ticker, no sideways drag, Display Zoom chest fit.
 - Checks 11-30: 12 browser checks, 3 SQL suites, perf (no regressions). Release bundle has no web/dev. Not device-tested as a Release build.
 - Store text: docs/release/1.1.5-store-text.md. Next build numbers: iOS 24, versionCode 33.

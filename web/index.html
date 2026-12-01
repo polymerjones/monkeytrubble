@@ -2705,7 +2705,9 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     function measureHud(){requestAnimationFrame(()=>{const p=$('.tray-panel'),t=$('#tray');const top=Math.min(p.getBoundingClientRect().top,t.getBoundingClientRect().top);document.documentElement.style.setProperty('--hud-h',`${Math.max(0,innerHeight-top)}px`)})}
     // Landscape (v1.1): tablets held sideways get the landscape game screen (see body.landscape in the CSS). Phones never match.
     // EXPERIMENT (exp/iphone-landscape): phones held sideways get it too, in a compact form (body.phone-ls).
-    const LANDSCAPE=matchMedia('(orientation:landscape) and (min-width:900px) and (min-height:600px)'),PHONE_LS=matchMedia('(orientation:landscape) and (max-height:599px) and (min-aspect-ratio:3/2)');
+    // 1.1.6: min-width 760 (was 900) so squarer landscape screens (a foldable open sideways, ~867x669 on 2026-12-01) get the 3-column
+    // layout instead of the stretched portrait one. Height stays 600: below it the side cage's slots shrink to slivers.
+    const LANDSCAPE=matchMedia('(orientation:landscape) and (min-width:760px) and (min-height:600px)'),PHONE_LS=matchMedia('(orientation:landscape) and (max-height:599px) and (min-aspect-ratio:3/2)');
     function applyLandscape(){const phone=PHONE_LS.matches,on=LANDSCAPE.matches||phone;document.body.classList.toggle('phone-ls',phone);if(document.body.classList.contains('landscape')===on)return;document.body.classList.toggle('landscape',on);cancelDragForRotate();measureHud();if(document.body.dataset.cage==='C'&&!on)requestAnimationFrame(buildCageChain);if(state.tiles.length)render()}
     // A card being dragged when the screen turns is dropped back (its ghost was placed for the old layout).
     function cancelDragForRotate(){boardClearLive()}
@@ -3146,7 +3148,11 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       el.animate([{opacity:0,scale:zoom,rotate:'-6deg'},{opacity:1,scale:.94,rotate:'-3deg',offset:.18},{opacity:1,scale:1,rotate:'-4deg',offset:.26},{opacity:1,scale:1.04,rotate:'-4deg',offset:.8},{opacity:0,scale:1.15,rotate:'-4deg'}],{duration:holdMs,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>{goodEyeBusy=false};
       setTimeout(()=>{explode(el);haptic('pairCleared')},holdMs*.18)
     }
-    function finishIfCleared(){if(state.clearing.size)return;if(!state.tiles.some(t=>t.active)&&!state.tray.length)finish(true);else if(isStuck())finish(false,'stuck');else setMessage(loc('Monkey caged. Proceed'))}
+    // Kevin left alone at the end (he has no partner, so players clear around him; Paul 2026-12-01: "the eyes card consistently being
+    // the last card... pointless"): his reveal has nothing left to show, so he pops off and the level ends, as after a POLY payout.
+    function popLoneKevin(){const rest=state.tiles.filter(t=>t.active);if(state.tutorial||!rest.length||state.tray.length||!rest.every(t=>t.symbol===KEVIN))return;
+      for(const t of rest){explode(board.querySelector(`[data-id="${t.id}"]`));t.active=false}playSound('pickup',{volume:.25,rate:1.2});render()}
+    function finishIfCleared(){if(state.clearing.size)return;popLoneKevin();if(!state.tiles.some(t=>t.active)&&!state.tray.length)finish(true);else if(isStuck())finish(false,'stuck');else setMessage(loc('Monkey caged. Proceed'))}
     // Safety net: the board is empty and nothing left in the cage can pair.
     const isStuck=()=>!state.tiles.some(t=>t.active)&&!state.clearing.size&&state.tray.length>0&&!state.tray.some(a=>state.tray.some(b=>a!==b&&isMate(a.symbol,b.symbol)));
     // The joker clears with any card. When that isn't the deck's odd card, two symbols are left without partners, so one card is
@@ -3469,7 +3475,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     function clearDust(){dustParts.length=0;liveDust=0;if(dustCx){dustCx.setTransform(1,0,0,1,0,0);dustCx.clearRect(0,0,dustCv.width,dustCv.height)}}
     function explode(node,rect){if(!node)return;const r=rect||node.getBoundingClientRect();if(FX.canvasBurst){chipBurst(r.left+r.width/2,r.top+r.height/2);return}for(let i=0;i<24;i++){const p=document.createElement('i');p.className='particle';p.style.left=`${r.left+r.width/2}px`;p.style.top=`${r.top+r.height/2}px`;document.body.append(p);const x=(Math.random()-.5)*150,y=(Math.random()-.6)*150,rot=rand(360);p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${x}px,${y}px) rotate(${rot}deg) scale(.2)`,opacity:0}],{duration:380+rand(300),easing:'cubic-bezier(.15,.7,.25,1)'}).onfinish=()=>p.remove()}}
     function finish(won,reason='overflow'){
-      state.over=true;state.locked=true;pauseClock();comboEdgeOff();if(!state.tutorial)perf.state('mode',won?'won':'failed');
+      state.over=true;state.locked=true;pauseClock();comboEdgeOff();clearHint();if(!state.tutorial)perf.state('mode',won?'won':'failed');
       if(state.tutorial){if(won){playSound('win',{volume:.72});tutorialEvent('won')}else{playSound('gameOverA',{volume:.6});haptic('cageOverflow');tutorialCageFull(reason==='stuck')}return}
       if(!won){$('#overlay').classList.remove('tut-mode');const over=Math.random()<.6?'gameOverA':'gameOverB';playSound(over,{volume:.8});haptic('cageOverflow');const stuck=reason==='stuck';sayCallout(stuck?'noMoves':'cageFull',{delay:soundLengthMs(over,600)/1000*.8,maxWait:1.5});$('#resultTitle').textContent=loc(stuck?'NO MOVES':'CAGE FULL');$('#resultTitle').style.color='var(--danger)';$('#resultText').textContent=loc(stuck?'The cards left in the cage can’t be matched.':'Four unmatched cards filled the Holding Cage.');state.failReason=reason;labelAdButtons();$('#continueLevel').hidden=$('#continuePitch').hidden=stuck||!canReward('continue');const free=!stuck&&!progress.freeContinueUsed&&!tipLearned('continue');$('#overlay').classList.toggle('free-continue',free);if(free){$('#continueLevel').hidden=false;$('#continueLevel small').textContent=loc('(Free)');$('#tutResumeNote').textContent=loc('A full cage ends the level. Your first RESUME is free: it clears the cage so you can keep going.')}const adShuffle=stuck&&state.shufflesLeft<=0&&canReward('shuffle');$('#adShuffle').hidden=!adShuffle;$('#retryLevel').classList.toggle('primary',stuck&&!adShuffle);const canUndo=state.undosLeft>0&&state.history.length>0;$('#overlayUndo').hidden=!canUndo;$('#adUndo').hidden=canUndo||!state.history.length||!canReward('undo');$('#overlayUndo').textContent=loc('Undo last move ({0})',state.undosLeft);$('#overlay').classList.add('show');return}
       state.won=true;playSound('win',{volume:.72});state.winDone=showLevelComplete(recordLevelClear())
@@ -3512,9 +3518,13 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // gets its own stamp, so the tap always visibly does something.
     let nativeAdWaiting=null;
     const showAdLoading=on=>{const el=$('#adLoading');if(on){el.classList.remove('show');void el.offsetWidth}el.classList.toggle('show',on)};
-    const nativeAdProvider={show(type,nonce,report){nativeAdWaiting={type,nonce,report};showAdLoading(true);window.webkit.messageHandlers.ads.postMessage({type,nonce})}};
-    window.__monkeyAdOpening=()=>showAdLoading(false);
-    window.__monkeyAdResult=(nonce,status)=>{const w=nativeAdWaiting;if(!w||w.nonce!==nonce)return;nativeAdWaiting=null;showAdLoading(false);
+    // Watchdog (1.1.6): if the ad neither opens nor answers within AD_WATCHDOG_MS, the cover comes down and the tap counts as 'unavailable'
+    // (a free reward), so a silent native failure can't trap the player behind GETTING YOUR REWARD (seen 2026-12-01: app had to be
+    // restarted). The native wait for a loading ad is ~8s, so this only fires when something went wrong. A late answer is ignored (nonce).
+    const AD_WATCHDOG_MS=15000;let adWatchdog=0;
+    const nativeAdProvider={show(type,nonce,report){nativeAdWaiting={type,nonce,report};showAdLoading(true);clearTimeout(adWatchdog);adWatchdog=setTimeout(()=>{if(nativeAdWaiting?.nonce===nonce){console.warn('[ads] watchdog',nonce);window.__monkeyAdResult(nonce,'unavailable')}},AD_WATCHDOG_MS);window.webkit.messageHandlers.ads.postMessage({type,nonce})}};
+    window.__monkeyAdOpening=()=>{clearTimeout(adWatchdog);showAdLoading(false)};
+    window.__monkeyAdResult=(nonce,status)=>{const w=nativeAdWaiting;if(!w||w.nonce!==nonce)return;nativeAdWaiting=null;clearTimeout(adWatchdog);showAdLoading(false);
       // No ad to show, or it couldn't play: the reward is always on us, so a Watch Ad tap never leaves the player stuck (a skipped ad still earns nothing).
       if(status==='unavailable'||status==='failed'){status='completed';setTimeout(()=>chainStamp(loc('THIS ONE’S ON US!'),4),250)}
       w.report(status)};
@@ -5427,7 +5437,7 @@ void main() {
       const seasonDip=()=>{const dip=welEl('div','dip three');dip.dataset.setting='season';dip.setAttribute('role','radiogroup');dip.setAttribute('aria-label',loc('SEASONAL LEVELS'));for(const [v,t] of [['only','ONLY'],['mixed','MIXED'],['off','OFF']]){const b=welEl('button','',loc(t));b.dataset.value=v;b.setAttribute('role','radio');dip.append(b)}dip.onclick=dipClick;return dip};
       if(halloweenLive())out.push({id:'halloween-2026b',cls:'halloween',build:card=>{const art=welEl('img','wel-art');art.src='cards/hero/halloween-caulin-plush.jpg';art.alt='';
         card.append(welEl('span','wel-kicker',loc('HALLOWEEN EVENT')),art,welEl('h3','',loc('Halloween levels until November 30!')),welEl('span','wel-kicker',loc('SEASONAL LEVELS')),seasonDip(),welEl('small','set-hint season-hint',''))}});
-      if(christmasOn())out.push({id:'christmas-2026',cls:'christmas',build:card=>{const art=welEl('img','wel-art');art.src='art/seasons/christmas/1/poly-christmas.jpg';art.alt='';
+      if(christmasOn())out.push({id:'christmas-2026',cls:'christmas',build:card=>{const art=welEl('img','wel-art');art.src='cards/hero/poly-christmas.jpg';art.alt='';
         card.append(welEl('span','wel-kicker',loc('CHRISTMAS EVENT')),art,welEl('h3','',loc('Christmas levels until January 6!')),welEl('span','wel-kicker',loc('SEASONAL LEVELS')),seasonDip(),welEl('small','set-hint season-hint',''))}});
       if(!fresh){const lv=progress.level,ch=chapterFor(lv),st=progress.streak,today=st.lastDate===localDate(),n=liveStreak();
         out.push({id:'today',daily:true,build:card=>card.append(welEl('span','wel-kicker',loc('UP NEXT')),welEl('div','wel-big',loc('LEVEL {0}',lv)),welEl('p','',loc(ch.name)),welEl('h3','',n?loc(today?'🔥 {0}-day streak. Today’s done!':'🔥 {0}-day streak. Keep it lit!',n):loc('Clear a level today to start a streak!')))})}

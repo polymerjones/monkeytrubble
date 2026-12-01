@@ -21,5 +21,10 @@ const missing = lines.filter(l => !ES[l]);
 ok(!missing.length, `every What's New line has Spanish (${lines.length} lines)`, missing.slice(0, 3).join(' | '));
 const names = [...html.matchAll(/\{key:'[^']+',img:'[^']+',name:'([^']+)'/g)].map(m => m[1]).filter(n => !ES[n] && !/^Monkey Trubble [IVX]+$/.test(n) && n !== 'Poly Card');
 ok(!names.length, 'every puzzle name has Spanish', names.join(', '));
+// Every literal image path in the page exists (1.1.5 shipped the Christmas What's New card pointing at a file that was never there).
+const assets = [...new Set([...html.matchAll(/['"(]((?:art|cards|icons|symbols|fonts)\/[^'"()`${}\s]+\.(?:jpg|jpeg|png|webp|svg|gif))['")]/g)].map(m => m[1]))];
+const optional = new Set([...html.matchAll(/probe\('([^']+)'/g)].map(m => m[1]));  // probe() paths are optional art by design
+const gone = assets.filter(p => !optional.has(p)).filter(p => { try { readFileSync(join(ROOT, 'web', p)); return false } catch { return true } });
+ok(!gone.length, `every literal image path exists (${assets.length} paths)`, gone.join(', '));
 console.log(fails ? `check-release: ${fails} problem(s)` : 'check-release: all passed');
 process.exit(fails ? 1 : 0);

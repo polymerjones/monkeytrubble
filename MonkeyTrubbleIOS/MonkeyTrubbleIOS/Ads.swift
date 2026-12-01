@@ -19,6 +19,10 @@ final class Ads: NSObject, FullScreenContentDelegate {
     private var loading = false
     private var showing = false
     private var earned = false
+    // Set when the ad actually covers the screen. A present() that silently never happens (seen 2026-12-01) is given up on after
+    // presentTimeout so `showing` can't stick and block every later ad; the page has its own watchdog for its loading cover.
+    private var presented = false
+    private static let presentTimeout = 10.0
     private var showingNonce: String?
     // A tap that arrived while the ad was still loading; it plays once the load finishes or gives up after waitSeconds.
     private var waiting: String?
@@ -126,6 +130,7 @@ final class Ads: NSObject, FullScreenContentDelegate {
         ad = nil
         showing = true
         earned = false
+        presented = false
         showingNonce = nonce
         current.fullScreenContentDelegate = self
         // The game's sound fades out before the ad takes over the audio (a hard cut buzzes); the page's loading cover hides the wait.
@@ -135,11 +140,18 @@ final class Ads: NSObject, FullScreenContentDelegate {
                 self?.earned = true
             }
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.presentTimeout) { [weak self] in
+            guard let self, self.showing, !self.presented, self.showingNonce == nonce else { return }
+            self.finish("failed")
+        }
     }
 
     // The page's loading screen comes down as the ad covers it, so it's gone when the ad closes.
     nonisolated func adWillPresentFullScreenContent(_ ad: FullScreenPresentingAd) {
-        Task { @MainActor in self.webView?.evaluateJavaScript("window.__monkeyAdOpening?.()") }
+        Task { @MainActor in
+            self.presented = true
+            self.webView?.evaluateJavaScript("window.__monkeyAdOpening?.()")
+        }
     }
 
     nonisolated func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {

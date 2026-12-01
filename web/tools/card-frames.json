@@ -280,11 +280,12 @@
    "zoom": 1.1
   },
   "square": {
-   "cx": 0.42,
-   "cy": 0.28,
-   "zoom": 1.6
+   "cx": 0.45,
+   "cy": 0.19,
+   "zoom": 1.15
   },
-  "tuned": "Claude 2026-11-16 (small subject, Paul asked)"
+  "tuned": "Claude 2026-11-16 (small subject, Paul asked)",
+  "squareFix": "Claude 2026-12-01: head/hat was cut off on the board (Paul screenshots)"
  },
  "seasons/christmas/cards/gibbon.jpg": {
   "hero": {
@@ -398,10 +399,11 @@
    "zoom": 1
   },
   "square": {
-   "cx": 0.478,
-   "cy": 0.319,
-   "zoom": 1.045
-  }
+   "cx": 0.5,
+   "cy": 0.25,
+   "zoom": 1
+  },
+  "squareFix": "Claude 2026-12-01: head/hat was cut off on the board (Paul screenshots)"
  },
  "seasons/christmas/cards/japanese-macaque.jpg": {
   "hero": {
@@ -555,9 +557,10 @@
   },
   "square": {
    "cx": 0.5,
-   "cy": 0.333,
+   "cy": 0.26,
    "zoom": 1
-  }
+  },
+  "squareFix": "Claude 2026-12-01: head/hat was cut off on the board (Paul screenshots)"
  },
  "seasons/christmas/cards/parade-patriot.jpg": {
   "auto": "saliency+face",
