@@ -1547,7 +1547,10 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // Halloween is seasonal (Oct 1 to Nov 30, local date; Nov 2 until Paul extended it 2026-10-30): players get regular levels the rest of the year. In dev mode the SEASON
     // switch decides all year, so Halloween can be tested any time (REGULAR shows the off-season game).
     const halloweenSeason=()=>(d=>d>='10-01'&&d<='11-30')(localDate().slice(5));
-    function levelPack(level){if(christmasOn()&&(/^christmas/.test(trial('pack'))||progress.settings.season!=='off'))return'christmas';if(!HALLOWEEN_DECK.length||!devMode&&!halloweenSeason()||chapterFor(level).boss||chapterFor(level).noSeason)return'regular';const pick={only:'halloween',off:'regular'}[progress.settings.season],mode=pick&&trial('pack')===TRIAL_DEFAULTS.pack?pick:trial('pack');if(mode==='halloween'&&pick&&level<=1)return'regular';if(mode==='halloween'||mode==='skin')return'halloween';if(mode==='regular'||level<=1)return'regular';if(mode==='alternate')return level-chapterFor(level).from===2?'halloween':'regular';return mulberry32(level*7919+0x4a11)()<HALLOWEEN_CHANCE?'halloween':'regular'}
+    // Christmas (1.1.6, Paul 2026-12-01: "mixed is supposed to be mixed levels"): ONLY = every level, MIXED = about half (CHRISTMAS_MIX,
+    // seeded by the level so every player gets the same mix and the same boards/records), OFF = none. The dev pack switch still forces it.
+    const CHRISTMAS_MIX=.5,christmasMixed=level=>mulberry32(level*7927+0x5eed)()<CHRISTMAS_MIX;
+    function levelPack(level){if(christmasOn()&&(/^christmas/.test(trial('pack'))||progress.settings.season==='only'||progress.settings.season!=='off'&&christmasMixed(level)))return'christmas';if(!HALLOWEEN_DECK.length||!devMode&&!halloweenSeason()||chapterFor(level).boss||chapterFor(level).noSeason)return'regular';const pick={only:'halloween',off:'regular'}[progress.settings.season],mode=pick&&trial('pack')===TRIAL_DEFAULTS.pack?pick:trial('pack');if(mode==='halloween'&&pick&&level<=1)return'regular';if(mode==='halloween'||mode==='skin')return'halloween';if(mode==='regular'||level<=1)return'regular';if(mode==='alternate')return level-chapterFor(level).from===2?'halloween':'regular';return mulberry32(level*7919+0x4a11)()<HALLOWEEN_CHANCE?'halloween':'regular'}
     // Card groups: a card belongs to group 1 unless it says group:N. A group joins the deal from its unlockLevel once it has cards;
     // Kevin and the Joker belong to every level.
     const CARD_GROUPS={1:{name:'THE ORIGINAL TROOP',unlockLevel:1},2:{name:'GROUP 2',unlockLevel:10}};
@@ -4375,6 +4378,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.6',lines:[
+      'Fixed: Seasonal Levels on MIXED now really mixes, with about half Christmas levels and half classic ones. Pick ONLY for all Christmas.',
       'NEW: a HAPTICS switch in Settings, if you’d rather play without vibration.',
       'Fixed: watching an ad for a reward can no longer get stuck on the GETTING YOUR REWARD screen.',
       'Bigger cards on foldable phones like the iPhone Duo, open or closed, upright or sideways.',
@@ -5452,7 +5456,7 @@ void main() {
     const halloweenLive=()=>HALLOWEEN_DECK.length>0&&halloweenSeason()&&!christmasOn(),seasonLive=()=>christmasLive()||halloweenLive();
     const SEASON_HINTS={only:'Every level is a Halloween level (bosses stay classic).',mixed:'A Halloween level in every chapter.',off:'Classic levels only.'};
     // Christmas has no mixed mode: every level is a Christmas level unless the switch is OFF.
-    const CHRISTMAS_HINTS={only:'Every level is a Christmas level.',mixed:'Every level is a Christmas level.',off:'Classic levels only.'},seasonHint=v=>(christmasLive()?CHRISTMAS_HINTS:SEASON_HINTS)[v];
+    const CHRISTMAS_HINTS={only:'Every level is a Christmas level.',mixed:'About half the levels are Christmas levels.',off:'Classic levels only.'},seasonHint=v=>(christmasLive()?CHRISTMAS_HINTS:SEASON_HINTS)[v];
     const WEL_EASE={out:'cubic-bezier(.2,.8,.2,1)',back:'cubic-bezier(.2,1.25,.35,1)',in:'cubic-bezier(.4,0,.8,.4)'};
     const welcome={cards:[],index:0,fresh:false,lang:null,closing:false};
     function welcomeCards(fresh){const out=[];
