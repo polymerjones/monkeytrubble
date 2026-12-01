@@ -2055,7 +2055,9 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     }
     // Seeded RNG so each level always deals the same board (Retry Level replays it exactly).
     function mulberry32(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-    const KEVIN_WINDOW=[.3,.6];
+    // KEVIN_MAX_OVER (1.1.6, Paul 2026-12-01: not at the bottom of stacks): level deals keep at most this many cards over Kevin, counting
+    // the cards on the cards over him. Deals that already met it are unchanged; the ~30% re-dealt get their own world records (dealFor).
+    const KEVIN_WINDOW=[.3,.6],KEVIN_MAX_OVER=2,KEVIN_CAP_DEAL=7000;
     const isMate=(a,b)=>a!==KEVIN&&b!==KEVIN&&a!==POLY&&b!==POLY&&(a===b||a===JOKER||b===JOKER);
     const shuffleWith=(a,rng)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
     // Deals units ([first, second] symbol pairs; a joker unit is [symbol, JOKER]; [KEVIN] and [POLY] are single cards) onto positions. A random legal removal order is drawn and the
@@ -2069,7 +2071,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // The POLY card is never dealt onto a starting-free card either (it has to be dug out).
     // Kevin is never dealt onto a starting-free card, and lands at a random point in the middle of the removal order (KEVIN_WINDOW,
     // 30-60%), so he surfaces mid-level while his reveal still helps (at 60-90% he was too often the last card left, 2026-10-11). If that can't be dealt, the last attempts drop the window (never the free-card rule).
-    function dealUnits(pos,units,rng,{noFreePair=false,freePairs=[],caged=[],trace=null,maxOpen=2}={}){
+    function dealUnits(pos,units,rng,{noFreePair=false,freePairs=[],caged=[],trace=null,maxOpen=2,kevinCap=null}={}){
       const fp=freePairs.flat(),k2=fp.length;
       const ids=new Set(pos.map(p=>p.id)),freeIn=remaining=>pos.filter(p=>remaining.has(p.id)&&!p.blockers.some(id=>remaining.has(id))),initialFree=freeIn(ids),freeIds=new Set(initialFree.map(p=>p.id));
       const allFree=freeIds.size===pos.length,kevinAt=Math.floor(pos.length*(KEVIN_WINDOW[0]+rng()*(KEVIN_WINDOW[1]-KEVIN_WINDOW[0])));
@@ -2097,6 +2099,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         if(failed)continue;
         const free=initialFree.map(p=>assignments.get(p.id)),bonus=(i,j)=>freePairs.some(pair=>pair.includes(initialFree[i].id)&&pair.includes(initialFree[j].id));
         if(noFreePair&&free.some((a,i)=>free.some((b,j)=>j>i&&isMate(a,b)&&!bonus(i,j))))continue;
+        if(kevinCap&&strictKevin){const k=pos.find(p=>assignments.get(p.id)===KEVIN);if(k&&cardsOver(pos,k.id)>KEVIN_MAX_OVER){kevinCap.redealt=true;continue}}
         if(trace)trace.push(...order.map(p=>p.id));
         return assignments
       }
@@ -2161,9 +2164,14 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     const CHRISTMAS_COLS=4;
     function christmasCells(cells){let c0=1e9,c1=-1e9;for(const [,c] of cells){c0=Math.min(c0,c);c1=Math.max(c1,c)}const mid=(c0+c1)/2,out=cells.filter(([,c])=>Math.abs(c-mid)<=CHRISTMAS_COLS-1);
       if(out.length%2===0){const top=Math.max(...out.map(([l])=>l)),k=out.findIndex(([l])=>l===top);out.splice(k,1)}return out}
+    // How many cards sit over a card, directly or on the cards over it.
+    function cardsOver(pos,id){const by=new Map(pos.map(p=>[p.id,p])),seen=new Set(),walk=i=>{for(const b of by.get(i).blockers)if(!seen.has(b)){seen.add(b);walk(b)}};walk(id);return seen.size}
+    // level:pack -> whether the Kevin cap re-dealt that level's Normal board (see dealFor).
+    const kevinRedealt=new Map();
     function buildLevelBoard(level,easy=false){
       const cells=boardCells(layoutFor(level,easy)),rng=mulberry32(level*9973),pos=dropPolySlot(buildLayout(level>2&&cells.length>=40&&levelPack(level)==='christmas'?christmasCells(cells):cells),level),freePairs=startPairsFor(pos,startPairsAt(level,easy),rng),open=new Set(freePairs.flat());
-      const assignments=dealUnits(pos,levelUnits(rng,level,pos.length),rng,{freePairs,maxOpen:maxOpenAt(level,easy)}),faceDown=pickFaceDown(pos,Math.round(pos.length*(1-faceUpShare(level,easy))),rng,open);
+      const cap={redealt:false},assignments=dealUnits(pos,levelUnits(rng,level,pos.length),rng,{freePairs,maxOpen:maxOpenAt(level,easy),kevinCap:cap});if(!easy)kevinRedealt.set(`${level}:${levelPack(level)}`,cap.redealt);
+      const faceDown=pickFaceDown(pos,Math.round(pos.length*(1-faceUpShare(level,easy))),rng,open);
       return pos.map(p=>({...p,symbol:assignments.get(p.id),active:true,bonus:open.has(p.id),revealed:!faceDown.has(p.id),temporaryReveal:false}))
     }
     // Progress persists through the iOS app's native store (injected as window.__monkeySave) or localStorage in a browser.
@@ -2597,6 +2605,8 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     let boardSize=null;
     // EXPERIMENT (exp/iphone-landscape): on a phone held sideways the board may be drawn turned on its side (rows <-> columns),
     // whichever way gives bigger cards. Only the drawing turns: which card covers which, the deal and the records are unchanged.
+    // 1.1.6: Christmas square-card boards turn too (Paul 2026-12-01, level 221: a 6-wide flat board had small cards on a tall phone).
+    // Extents count every card, cleared or not, so the board never turns mid-level.
     function boardMetrics(){
       const W=FX.renderCache&&boardSize?boardSize.w:board.clientWidth,H=FX.renderCache&&boardSize?boardSize.h:board.clientHeight,tiles=state.tiles;
       const fitFor=tr=>{const C=t=>tr?t.r:t.c,R=t=>tr?t.c:t.r;
@@ -2608,7 +2618,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       let lo=4,hi=Math.max(4,Math.min(W,H/cardRatio()));for(let i=0;i<22;i++){const w=(lo+hi)/2,b=box(w);if(b.x1-b.x0<=W-pad*2&&b.y1-b.y0<=H-pad*2)lo=w;else hi=w}
       const w=lo,h=w*cardRatio(),n=nudge(w),b=box(w),ox=W/2-(b.x0+b.x1)/2,oy=H/2-(b.y0+b.y1)/2;
       return{w,h,x:t=>ox+(C(t)-cc)/2*w-t.layer*n,y:t=>oy+(R(t)-rc)/2*h-t.layer*n}};
-      const m=fitFor(false);if(!document.body.classList.contains('phone-ls'))return m;const t=fitFor(true);return t.w>m.w?t:m
+      const m=fitFor(false);if(!document.body.classList.contains('phone-ls')&&!squareCards())return m;const t=fitFor(true);return t.w>m.w?t:m
     }
     const tileNodes=new Map();
     // FX.renderCache: write a style or attribute only when it changes (each write costs a style pass on 45 cards, several times a tap).
@@ -5539,7 +5549,10 @@ void main() {
     // Halloween moved 1000 -> 1010 on 2026-10-22 (POLY on every Halloween level changed those boards; regular records kept theirs).
     // Levels 1-2 got the small starter boards on 2026-10-24, so they moved to deal +100 (new records; every other level kept its own).
     // Chapter 11 (Ice Age, 2026-10-19) moved every Expedition+ level (51+) onto new boards, so those levels moved to deal +1; 1-50 kept theirs.
-    const dealFor=(pack,level)=>(PACK_DEAL[pack]??0)+DEAL_VERSION+(level>50?1:0)+(level<=2?100:0)+(chapterFor(level).dealBump||0)+(level===POLY_PARTY_LEVEL?300:0),recordKey=(level,pack)=>`${level}:${dealFor(pack,level)}`;
+    // A level the Kevin cap re-dealt (1.1.6) is a new board, so its records start fresh under +KEVIN_CAP_DEAL; every other level keeps
+    // its board and its record. Worked out by building the level's Normal board once (cached by buildLevelBoard).
+    const redealtByCap=(level,pack)=>{const k=`${level}:${pack}`;if(!kevinRedealt.has(k)&&pack===levelPack(level))buildLevelBoard(level,false);return kevinRedealt.get(k)===true};
+    const dealFor=(pack,level)=>(PACK_DEAL[pack]??0)+DEAL_VERSION+(level>50?1:0)+(level<=2?100:0)+(chapterFor(level).dealBump||0)+(level===POLY_PARTY_LEVEL?300:0)+(redealtByCap(level,pack)?KEVIN_CAP_DEAL:0),recordKey=(level,pack)=>`${level}:${dealFor(pack,level)}`;
     const recordLine=rec=>rec?.time_ms?loc('WORLD RECORD {0} · {1}',formatTime(rec.time_ms),rec.holder_id&&rec.holder_id===progress.player?.id?loc('YOU'):rec.holder):loc('WORLD RECORD · UP FOR GRABS');
     function queueRecordTime(level,pack,time){const p=progress.pendingTimes||(progress.pendingTimes={}),k=recordKey(level,pack);if(!(p[k]<=time))p[k]=time;saveProgress()}
     // Resolves to {recordKey: row} for the times that posted.

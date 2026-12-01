@@ -30,10 +30,10 @@ const makeGame=(groups=[[1,deck]])=>new Function(`
   ${line('const POLY_CHANCE=')}
   ${line('const shuffleWith=')}
   ${line('const faceUpShare=')}
-  ${['buildLayout','dropPolySlot','mulberry32','dealUnits','levelUnits','unitsFromSymbols','startPairsFor','cageStep','solveLine'].map(fn).join('\n')}
+  ${['buildLayout','dropPolySlot','mulberry32','dealUnits','cardsOver','levelUnits','unitsFromSymbols','startPairsFor','cageStep','solveLine'].map(fn).join('\n')}
   // Same deal as buildLevelBoard, plus the removal order it was built along and the start pairs.
-  function levelBoard(level,easy=false){const rng=mulberry32(level*9973),pos=dropPolySlot(buildLayout(layoutFor(level,easy).cells),level),freePairs=startPairsFor(pos,startPairsAt(level,easy),rng),trace=[],assignments=dealUnits(pos,levelUnits(rng,level,pos.length),rng,{freePairs,trace,maxOpen:maxOpenAt(level,easy)});return{tiles:pos.map(p=>({...p,symbol:assignments.get(p.id)})),order:trace,freePairs,layout:layoutFor(level,easy).id}}
-  return {dealUnits,unitsFromSymbols,levelBoard,mulberry32,KEVIN_WINDOW,solveLine,startPairsAt};
+  function levelBoard(level,easy=false){const rng=mulberry32(level*9973),pos=dropPolySlot(buildLayout(layoutFor(level,easy).cells),level),freePairs=startPairsFor(pos,startPairsAt(level,easy),rng),trace=[],assignments=dealUnits(pos,levelUnits(rng,level,pos.length),rng,{freePairs,trace,maxOpen:maxOpenAt(level,easy),kevinCap:{}});return{tiles:pos.map(p=>({...p,symbol:assignments.get(p.id)})),order:trace,freePairs,layout:layoutFor(level,easy).id}}
+  return {dealUnits,unitsFromSymbols,levelBoard,mulberry32,KEVIN_WINDOW,KEVIN_MAX_OVER,solveLine,startPairsAt};
 `)();
 const game=makeGame();
 const {JOKER,KEVIN}={JOKER:'JOKER',KEVIN:'KEVIN'};
@@ -60,7 +60,7 @@ for(let run=0;run<levels*2;run++){
   const level=run%levels+1,easy=run>=levels;
   const {tiles,order}=game.levelBoard(level,easy),kevin=tiles.find(t=>t.symbol===KEVIN);kevinSpots.push(order.indexOf(kevin.id)/order.length);
   if(!kevin.blockers.length){problems++;console.log(`${easy?'easy ':''}level ${level}: Kevin is free at the start`)}
-  depths.push(depth(tiles,kevin.id));
+  depths.push(depth(tiles,kevin.id));if(depth(tiles,kevin.id)>game.KEVIN_MAX_OVER){problems++;console.log(`${easy?'easy ':''}level ${level}: ${depth(tiles,kevin.id)} cards over Kevin (max ${game.KEVIN_MAX_OVER})`)}
   const err=replay(tiles,order);if(err){problems++;console.log(`${easy?'easy ':''}level ${level}: ${err}`)}
   // Shuffle from a random mid-level position: play a random legal line, stop with 0-3 cards caged, re-deal the board around the cage.
   const rng=game.mulberry32(level*31),left=new Map(tiles.map(t=>[t.id,{...t}]));let cage=[];
