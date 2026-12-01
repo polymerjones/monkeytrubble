@@ -662,9 +662,10 @@
   },
   "square": {
    "cx": 0.5,
-   "cy": 0.333,
+   "cy": 0.5,
    "zoom": 1
-  }
+  },
+  "tuned": "Paul 2026-12-01: keep the centred crop (tail cut, face bigger)"
  },
  "seasons/christmas/cards/siamang.jpg": {
   "auto": "saliency+face",
