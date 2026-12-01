@@ -2707,7 +2707,8 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // EXPERIMENT (exp/iphone-landscape): phones held sideways get it too, in a compact form (body.phone-ls).
     // 1.1.6: min-width 760 (was 900) so squarer landscape screens (a foldable open sideways, ~867x669 on 2026-12-01) get the 3-column
     // layout instead of the stretched portrait one. Height stays 600: below it the side cage's slots shrink to slivers.
-    const LANDSCAPE=matchMedia('(orientation:landscape) and (min-width:760px) and (min-height:600px)'),PHONE_LS=matchMedia('(orientation:landscape) and (max-height:599px) and (min-aspect-ratio:3/2)');
+    // PHONE_LS aspect 6/5 (was 3/2): the iPhone Duo's outer screen sideways is ~620x466 (aspect ~1.33) and got 14px cards.
+    const LANDSCAPE=matchMedia('(orientation:landscape) and (min-width:760px) and (min-height:600px)'),PHONE_LS=matchMedia('(orientation:landscape) and (max-height:599px) and (min-aspect-ratio:6/5)');
     function applyLandscape(){const phone=PHONE_LS.matches,on=LANDSCAPE.matches||phone;document.body.classList.toggle('phone-ls',phone);if(document.body.classList.contains('landscape')===on)return;document.body.classList.toggle('landscape',on);cancelDragForRotate();measureHud();if(document.body.dataset.cage==='C'&&!on)requestAnimationFrame(buildCageChain);if(state.tiles.length)render()}
     // A card being dragged when the screen turns is dropped back (its ghost was placed for the old layout).
     function cancelDragForRotate(){boardClearLive()}
