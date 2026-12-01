@@ -7,7 +7,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
-## Next: 1.1.6 (iOS 24 / vc 33): fixes from Paul's 2026-12-01 screenshots (1.1.5 live + a player on a "Duo")
+## Next: 1.1.6 (iOS 24 / vc 33). Versions bumped, What's New 1.1.6 (5 lines + Spanish), sw v70, store text docs/release/1.1.6-store-text.md; waiting on Paul's phone check: fixes from Paul's 2026-12-01 screenshots (1.1.5 live + a player on a "Duo")
 | Item | Cause | Status |
 |---|---|---|
 | Watch Ad stuck on GETTING YOUR REWARD…, app restart needed (Duo, streak thaw) | `#adLoading` waited forever for the native side; a silent `present()` failure never answered. Page watchdog 15s → treated as unavailable (free reward, THIS ONE'S ON US), late answers ignored; iOS Ads.swift gives up on a present that never shows after 10s so `showing` can't stick | `[sim]` page watchdog (never-answering ad); iOS part `[code]` |
