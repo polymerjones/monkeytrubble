@@ -10,7 +10,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 ## Release: 1.1.6 (iOS build 24 / Android vc 33), tag `v1.1.6`
 | Channel | Prepared | Uploaded | Submitted | Approved | Live |
 |---|---|---|---|---|---|
-| iOS 1.1.6 (24) | ✓ Archives/2026-12-01, opened in Organizer (no web/dev) | | | | |
+| iOS 1.1.6 (24) | ✓ Archives/2026-12-01, opened in Organizer (no web/dev) | ✓ Paul | ✓ 2026-12-01 | | |
 | Android 1.1.6 (vc 33) | ✓ ~/Desktop/MonkeyTrubble-1.1.6-vc33.aab (same upload key as vc32) | | | | |
 | Website | main not pushed yet: push after approval (Paul) | | | | |
 - Paul checked the debug build on his iPhone 12-01 ("everything looks great"). Store text: docs/release/1.1.6-store-text.md. Next: iOS 25, versionCode 34.
