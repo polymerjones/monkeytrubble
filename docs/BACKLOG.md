@@ -139,7 +139,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 | Shared puzzle may never finish | `duo_place` race | Fixed: SQL run by Paul 2026-11-26 |
 | Christmas Joker isn't Christmas art | no art | Fixed `[sim]`: Christmas Caulin plushie |
 | Tournament: puzzle history counted as tournament points (11-30) | join snapshot took pz totals of 0 before the app had ever sent them | Fixed `[sim]` (client sends totals before join/create; server SQL run 11-30) |
-| Leaderboard score went down (12-03): a player at ~6000 dropped and wanted to uninstall | score was the rating (best 10 of last 20 + streak %), not a total | Fixed: score = grand total (XP), never goes down; rating only sets the tier. SQL `2026-12-03-total-score.sql` run by Paul 12-03, board checked live; app text (level-clear box, board hint, What's New) ships in 1.1.7 |
+| Leaderboard score went down (12-03): a player at ~6000 dropped and wanted to uninstall | score was the rating (best 10 of last 20 + streak %), not a total | Fixed: score = grand total (XP), never goes down; rating only sets the tier. SQL `2026-12-03-total-score.sql` run by Paul 12-03, board checked live; app text (level-clear box, board hint, What's New, commas) on the web 12-03 (push 0efb685, sw v71); phones get it in 1.1.7 |
 
 ## Proposals and next projects (outside 1.1.3)
 1. **Real push notifications:** built on branch push-1.1.4 (see In progress); needs Paul's keys and the go-live steps.
