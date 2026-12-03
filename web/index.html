@@ -455,7 +455,7 @@
     .lb-row{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border:1px solid var(--line-soft);border-left:4px solid var(--tier);border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--tier) 20%,var(--panel-deep)),var(--panel-deep) 65%);color:#fff}
     .lb-rank{width:28px;flex:none;text-align:center;color:var(--text-dim);font:950 .95rem system-ui,sans-serif;font-variant-numeric:tabular-nums}.lb-row.top .lb-rank{display:grid;place-items:center;height:28px;border-radius:50%;background:var(--medal);color:#1a1000;font-size:.8rem}
     .lb-who{flex:1;min-width:0;display:flex;flex-direction:column}.lb-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 .95rem system-ui,sans-serif}.lb-who small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-dim);font:700 .62rem system-ui,sans-serif;letter-spacing:.08em}
-    .lb-score{flex:none;color:var(--amber);font:950 1.1rem system-ui,sans-serif;font-variant-numeric:tabular-nums}.lb-row.me{box-shadow:inset 0 0 0 1px var(--green),0 0 18px #57ff8633}
+    .lb-score{flex:none;color:var(--amber);font:950 1.1rem system-ui,sans-serif;font-variant-numeric:tabular-nums}.lb-score.long{font-size:.95rem;letter-spacing:-.01em}.lb-score.huge{font-size:.85rem;letter-spacing:-.02em}.lb-row.me{box-shadow:inset 0 0 0 1px var(--green),0 0 18px #57ff8633}
     /* Player cards (2026-10-23): avatars on board rows and the Settings chip, the avatar picker, and the stats grid in the lightbox. */
     .lb-avatar{flex:none;width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid var(--tier);background:var(--well)}
     .player-chips{display:flex;gap:10px;align-items:center}.player-chips .name-chip{flex:1;width:auto;min-width:0}
@@ -1167,7 +1167,7 @@
     #winOverlay .win-head{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:#0009;box-shadow:inset 0 0 0 1px #ffcf3a55;text-align:left}#winOverlay .win-head[hidden]{display:none}
     #winOverlay .win-head>span{flex:none}#winOverlay .win-head-mid{flex:1;min-width:0}
     #winOverlay .win-head small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#d3c08a;font:800 .58rem system-ui,sans-serif;letter-spacing:.2em}
-    #winOverlay .win-head-num{display:flex;align-items:baseline;gap:10px}
+    #winOverlay .win-head-num{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}#winOverlay .win-head-num b.long{font-size:1.85rem}#winOverlay .win-head-num b.huge{font-size:1.55rem}body.phone-ls #winOverlay .win-head-num b.long,body.phone-ls #winOverlay .win-head-num b.huge{font-size:1.5rem}
     #winOverlay .win-head-num b{font:400 2.3rem/1.05 var(--display,'Lilita One',system-ui);color:#ffd84d;font-variant-numeric:tabular-nums}
     #winOverlay .win-head-num i{font:900 .95rem system-ui,sans-serif;font-style:normal;color:#8dffb0;white-space:nowrap}#winOverlay .win-head-num i.down{color:#ff9a8a}#winOverlay .win-head-num i.flat{color:#cfd8c8;font-size:.72rem;letter-spacing:.12em}
     #winOverlay .win-rankcol{flex:none;display:flex;flex-direction:column;align-items:center;min-width:64px;padding-left:12px;border-left:1px solid #ffcf3a33}#winOverlay .win-rankcol[hidden]{display:none}
@@ -3676,7 +3676,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       // The box: tier badge, LEADERBOARD SCORE · TIER, the score counting up to the board's number, its change, and your rank.
       // Under it: this level's points (with the chain bonus) and whether they made your best 10, then a quiet streak + Troop line.
       const label=()=>{$('#winHeadLabel').textContent=`${loc('SCORE')} · ${loc(tier.name)}`},rankEl=$('#winRankCol'),delta=$('#winScoreDelta'),d=r.score-r.scoreBefore;
-      $('#winTier').hidden=r.easy;$('#winTierBadge').innerHTML=tierBadge(r.easy?tier:before,34);label();delta.textContent='';delta.className='';
+      {const n=String(Math.max(r.score,r.scoreBefore).toLocaleString()).length;$('#winScoreNow').className=n>9?'huge':n>7?'long':''}$('#winTier').hidden=r.easy;$('#winTierBadge').innerHTML=tierBadge(r.easy?tier:before,34);label();delta.textContent='';delta.className='';
       const setRank=(n,sub,up)=>{$('#winRankNum').replaceChildren(...up?[Object.assign(document.createElement('i'),{textContent:'▲'})]:[],`#${n}`);$('#winRankSub').textContent=sub;rankEl.hidden=false};
       rankEl.hidden=true;if(!r.easy&&progress.rank&&!progress.devReset)setRank(progress.rank,loc('RANK'),false);
       {const n=r.comboBest||0,b=chainBonus(n),pts=loc('THIS LEVEL {0} PTS',r.points),bonus=b?` · ${loc('×{0} CHAIN +{1}%',n,Math.round(b*100))}`:'',line=$('#winLevelLine');
@@ -3684,9 +3684,9 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       {const st=liveStreak(),bits=[];if(st)bits.push(loc(st===1?'🔥 1 DAY':'🔥 {0} DAYS',st));bits.push(loc('TROOP LV {0} · +{1} XP',troopLevel(progress.stats.xp),r.xpGain));$('#winTroop').textContent=bits.join(' · ')}
       for(const el of [$('#winLevelLine'),$('#winTroop')])fitWinLine(el);
       if(show.on)box.style.opacity=1;else box.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-      await new Promise(resolve=>{const t0=performance.now(),tick=now=>{const k=show.on?1:Math.min(1,(now-t0)/700),e=1-Math.pow(1-k,3);$('#winScoreNow').textContent=Math.round(r.scoreBefore+(r.score-r.scoreBefore)*e);if(k<1&&s===state)requestAnimationFrame(tick);else resolve()};requestAnimationFrame(tick)});
+      await new Promise(resolve=>{const t0=performance.now(),tick=now=>{const k=show.on?1:Math.min(1,(now-t0)/700),e=1-Math.pow(1-k,3);$('#winScoreNow').textContent=Math.round(r.scoreBefore+(r.score-r.scoreBefore)*e).toLocaleString();if(k<1&&s===state)requestAnimationFrame(tick);else resolve()};requestAnimationFrame(tick)});
       if(s!==state)return;
-      {delta.textContent=d>0?`▲ +${d}`:d<0?`▼ ${d}`:loc('NO CHANGE');delta.className=d>0?'':d<0?'down':'flat';pop(delta,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],320);if(live())playSound('pickup',{volume:.18,rate:d>0?1.4:1.1})}
+      {delta.textContent=d>0?`▲ +${d.toLocaleString()}`:d<0?`▼ ${d.toLocaleString()}`:loc('NO CHANGE');delta.className=d>0?'':d<0?'down':'flat';pop(delta,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],320);if(live())playSound('pickup',{volume:.18,rate:d>0?1.4:1.1})}
       if(!r.easy&&tier!==before&&TIERS.indexOf(tier)>TIERS.indexOf(before)){await wait(500);if(s!==state)return;$('#winTierBadge').innerHTML=tierBadge(tier,34);$('#winHeadLabel').textContent=loc('PROMOTED TO {0}!',loc(tier.name));if(live()){explode($('#winTierBadge'));playSound('praiseOrEnd',{volume:.75});sayCallout('promoted',{delay:.35,maxWait:2});haptic('pairCleared')}}
       // Climbed the global board (or joined it): say so here; the climb screen itself plays after NEXT LEVEL (prepareClimb).
       const climb=await Promise.race([state.rankSync,new Promise(res=>setTimeout(res,2500))]);if(s!==state)return;s.climbScreen=prepareClimb(r,climb);
@@ -5603,7 +5603,7 @@ void main() {
         line.style.fontSize=`${Math.max(.54,.62*.98*line.clientWidth/line.scrollWidth).toFixed(3)}rem`;if(!over())return;line.textContent=mp+loc('{0} · 🔥 {1} · LV {2}',loc(tier.name),row.streak,troopLevel(row.xp));line.style.fontSize='';
         if(over())line.style.fontSize=`${Math.max(.5,.62*.98*line.clientWidth/line.scrollWidth).toFixed(3)}rem`});
       const av=avatarOk(row.avatar)&&!hidden?Object.assign(document.createElement('img'),{className:'lb-avatar',src:cardImage('thumb',CARD_DATA[row.avatar]),alt:'',loading:'lazy'}):null;
-      li.append(rank,badge.firstChild,...av?[av]:[],who,Object.assign(document.createElement('span'),{className:'lb-score',textContent:row.score}));return li
+      li.append(rank,badge.firstChild,...av?[av]:[],who,Object.assign(document.createElement('span'),(t=>({className:'lb-score'+(t.length>9?' huge':t.length>7?' long':''),textContent:t}))(Number(row.score).toLocaleString())));return li
     }
     function renderLeaders({top=[],me=null,status=''}={}){
       // Dev "Reset to new player" never posts (flushSync), so say so here: a frozen score on the board isn't a bug while it's on.
