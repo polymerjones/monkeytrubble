@@ -3599,19 +3599,20 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     function recordLevelClear(){
       // Dev "instant win" or a level a dev tool helped (Cage 3, Auto pairs): show the real win sequence but save nothing (no best time,
       // streak, XP, score, level or leaderboard), so a dev-assisted clear never becomes a level's record.
-      if(state.devWin||state.devAssisted){const level=state.level,time=Math.round(clockMs()),times=progress[state.easy?'bestTimesEasy':'bestTimes'],rating=ratingOf(progress.stats.scores),points=levelPoints(level,time,0);state.rankSync=null;return{level,time,previous:times[level]??null,newRecord:false,best:times[level]??time,firstToday:false,streak:progress.streak.count,easy:state.easy,reached:true,points,xpGain:0,ratingBefore:rating,rating,dev:true,comboBest:state.chain?.best||0,scoreBefore:boardScore(rating),score:boardScore(rating),counted:false}}
+      if(state.devWin||state.devAssisted){const level=state.level,time=Math.round(clockMs()),times=progress[state.easy?'bestTimesEasy':'bestTimes'],rating=ratingOf(progress.stats.scores),points=levelPoints(level,time,0);state.rankSync=null;return{level,time,previous:times[level]??null,newRecord:false,best:times[level]??time,firstToday:false,streak:progress.streak.count,easy:state.easy,reached:true,points,xpGain:0,ratingBefore:rating,rating,dev:true,comboBest:state.chain?.best||0,scoreBefore:progress.stats.xp,score:progress.stats.xp,counted:false}}
       const level=state.level,time=Math.round(clockMs()),times=progress[state.easy?'bestTimesEasy':'bestTimes'],previous=times[level]??null,newRecord=previous!=null&&Math.floor(time/1000)<Math.floor(previous/1000);
       if(previous==null||newRecord)times[level]=time;
       const streakBefore=liveStreak(),today=localDate(),streak=progress.streak,firstToday=streak.lastDate!==today,frozen=firstToday&&streakThawable()?{count:streak.count,lastDate:streak.lastDate}:null;
       if(firstToday){streak.count=streak.lastDate===localDate(-1)?streak.count+1:1;streak.lastDate=today}
       const assists=(state.easy?UNDOS_PER_LEVEL_EASY:UNDOS_PER_LEVEL)-state.undosLeft+state.shuffles+state.hintsUsed,comboBest=state.chain?.best||0,points=Math.round(levelPoints(level,time,assists)*(1+chainBonus(comboBest))),stats=progress.stats,ratingBefore=ratingOf(stats.scores);
-      const xpGain=points+(firstToday?DAILY_XP:0);stats.xp+=xpGain;if(!state.easy)stats.scores=[...stats.scores,points].slice(-20);
+      const xpGain=points+(firstToday?DAILY_XP:0),totalBefore=stats.xp;stats.xp+=xpGain;if(!state.easy)stats.scores=[...stats.scores,points].slice(-20);
       const reached=progress.level<=level;progress.level=Math.max(progress.level,level+1);saveProgress();renderStreak();if(firstToday)syncReminders();state.rankSync=syncProfile();postGameCenterScores();state.duoFind=state.easy?null:duoTryFind(level,state.rankSync);
       if(!state.easy){const k=recordKey(level,state.pack);queueRecordTime(level,state.pack,time);state.recordSync=state.rankSync.then(()=>flushTimes()).then(out=>out?.[k]??null,()=>null)}else state.recordSync=null;
-      // The leaderboard score before and after (boardScore: rating + 1% a streak day), and whether this clear made the best 10 that rating averages.
+      // The leaderboard score is the grand total (every point earned, = XP; Paul 2026-12-03: a score that went down read as the game
+      // taking points away). Rating (best 10 of the last 20 Normal clears) only sets the tier now. counted: this clear made that best 10.
       const rating=ratingOf(stats.scores),counted=!state.easy&&[...stats.scores].sort((a,b)=>b-a).slice(0,10).includes(points);
       return{level,time,previous,newRecord,best:times[level],firstToday,frozen,streak:streak.count,easy:state.easy,reached,points,xpGain,ratingBefore,rating,comboBest,
-        scoreBefore:Math.round(ratingBefore*(1+Math.min(streakBefore,10)*.01)),score:boardScore(rating),counted}
+        scoreBefore:totalBefore,score:stats.xp,counted}
     }
     // Level complete (mockup D, 2026-10-19): a random monkey from the board on a gold card under a wooden LEVEL N CLEAR! sign, the time
     // big with a NEW BEST! stamp slammed onto it, then points / XP / chain tiles and the rank bar. NEXT LEVEL works from the first frame;
@@ -3679,14 +3680,13 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const setRank=(n,sub,up)=>{$('#winRankNum').replaceChildren(...up?[Object.assign(document.createElement('i'),{textContent:'▲'})]:[],`#${n}`);$('#winRankSub').textContent=sub;rankEl.hidden=false};
       rankEl.hidden=true;if(!r.easy&&progress.rank&&!progress.devReset)setRank(progress.rank,loc('RANK'),false);
       {const n=r.comboBest||0,b=chainBonus(n),pts=loc('THIS LEVEL {0} PTS',r.points),bonus=b?` · ${loc('×{0} CHAIN +{1}%',n,Math.round(b*100))}`:'',line=$('#winLevelLine');
-        // Only the good news is spelled out: a level that didn't make the best 10 already shows NO CHANGE above (Paul 2026-11-18).
-        line.textContent=`${pts}${bonus}`;if(r.easy||r.counted)line.append(' · ',Object.assign(document.createElement('b'),{className:r.easy?'no':'',textContent:r.easy?loc('EASY · NOT RANKED'):loc('✓ IN YOUR BEST 10')}))}
-      {const st=liveStreak(),bits=[];if(!r.easy&&st)bits.push(loc('🔥 {0} DAYS +{1}%',st,Math.min(st,10)));bits.push(loc('TROOP LV {0} · +{1} XP',troopLevel(progress.stats.xp),r.xpGain));$('#winTroop').textContent=bits.join(' · ')}
+        line.textContent=`${pts}${bonus}`;}
+      {const st=liveStreak(),bits=[];if(st)bits.push(loc(st===1?'🔥 1 DAY':'🔥 {0} DAYS',st));bits.push(loc('TROOP LV {0} · +{1} XP',troopLevel(progress.stats.xp),r.xpGain));$('#winTroop').textContent=bits.join(' · ')}
       for(const el of [$('#winLevelLine'),$('#winTroop')])fitWinLine(el);
       if(show.on)box.style.opacity=1;else box.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
       await new Promise(resolve=>{const t0=performance.now(),tick=now=>{const k=show.on?1:Math.min(1,(now-t0)/700),e=1-Math.pow(1-k,3);$('#winScoreNow').textContent=Math.round(r.scoreBefore+(r.score-r.scoreBefore)*e);if(k<1&&s===state)requestAnimationFrame(tick);else resolve()};requestAnimationFrame(tick)});
       if(s!==state)return;
-      if(!r.easy){delta.textContent=d>0?`▲ +${d}`:d<0?`▼ ${d}`:loc('NO CHANGE');delta.className=d>0?'':d<0?'down':'flat';pop(delta,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],320);if(live())playSound('pickup',{volume:.18,rate:d>0?1.4:1.1})}
+      {delta.textContent=d>0?`▲ +${d}`:d<0?`▼ ${d}`:loc('NO CHANGE');delta.className=d>0?'':d<0?'down':'flat';pop(delta,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],320);if(live())playSound('pickup',{volume:.18,rate:d>0?1.4:1.1})}
       if(!r.easy&&tier!==before&&TIERS.indexOf(tier)>TIERS.indexOf(before)){await wait(500);if(s!==state)return;$('#winTierBadge').innerHTML=tierBadge(tier,34);$('#winHeadLabel').textContent=loc('PROMOTED TO {0}!',loc(tier.name));if(live()){explode($('#winTierBadge'));playSound('praiseOrEnd',{volume:.75});sayCallout('promoted',{delay:.35,maxWait:2});haptic('pairCleared')}}
       // Climbed the global board (or joined it): say so here; the climb screen itself plays after NEXT LEVEL (prepareClimb).
       const climb=await Promise.race([state.rankSync,new Promise(res=>setTimeout(res,2500))]);if(s!==state)return;s.climbScreen=prepareClimb(r,climb);
@@ -4378,6 +4378,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.6',lines:[
+      'Your leaderboard score is now your grand total: every point you earn adds to it, and it never goes down. Your tier still comes from your best recent levels.',
       'Fixed: Seasonal Levels on MIXED now really mixes, with about half Christmas levels and half classic ones. Pick ONLY for all Christmas.',
       'NEW: a HAPTICS switch in Settings, if you’d rather play without vibration.',
       'Fixed: watching an ad for a reward can no longer get stuck on the GETTING YOUR REWARD screen.',
@@ -5585,7 +5586,7 @@ void main() {
         catch(e){if(/bad values/.test(e.message)||!deal)delete progress.pendingTimes[k]}}saveProgress();return out})().finally(()=>{timesSyncing=null});return timesSyncing}
     function fetchWorldRecord(level,pack){if(!lbReady)return Promise.resolve(null);const k=recordKey(level,pack);return lbCall('level_record',{p_level:level,p_deal:dealFor(pack,level)}).then(rows=>{const r=rows[0]||{};worldRecords.set(k,r);return r}).catch(()=>worldRecords.get(k)??null)}
     const tierById=id=>TIERS.find(t=>t.id===id)||TIERS[0],MEDALS=['#ffd966','#e6ecf2','#e2a36b'];
-    function localRow(){const rating=ratingOf(progress.stats.scores);return{rank:null,id:progress.player?.id,name:progress.player?.name||loc('You'),score:boardScore(rating),rating,tier:tierFor(rating).id,streak:liveStreak(),xp:progress.stats.xp,level:progress.level,avatar:progress.avatar}}
+    function localRow(){const rating=ratingOf(progress.stats.scores);return{rank:null,id:progress.player?.id,name:progress.player?.name||loc('You'),score:Math.max(progress.stats.xp,progress.lbScore||0),rating,tier:tierFor(rating).id,streak:liveStreak(),xp:progress.stats.xp,level:progress.level,avatar:progress.avatar}}
     // Rows are built with textContent: names come from other players.
     function leaderRow(row){
       const tier=tierById(row.tier),li=document.createElement('li'),me=row.id&&row.id===progress.player?.id,hidden=!me&&progress.hiddenPlayers?.includes(row.id);
@@ -5619,7 +5620,7 @@ void main() {
       if(fr.tab==='friends')return loadFriends();
       if(!lbReady){renderLeaders({status:loc('The online board isn’t connected yet. Your score and tier are saved and will post once it is.')});return}
       $('#leadersRefresh').classList.add('spin');$('#leadersStatus').textContent=loc('Loading the troop…');
-      try{await flushSync();flushTimes();flushAvatar();const [top,me]=await Promise.all([lbCall('top_players',{p_limit:50}),progress.player?lbCall('player_rank',{p_id:progress.player.id}):Promise.resolve([])]);if(!$('#leaders').classList.contains('hidden')&&fr.tab==='global')renderLeaders({top,me:me[0],status:loc(top.length?'Normal clears count toward rank · daily streak adds up to +10%':'No scores yet. Clear a level to claim the top spot!')})}
+      try{await flushSync();flushTimes();flushAvatar();const [top,me]=await Promise.all([lbCall('top_players',{p_limit:50}),progress.player?lbCall('player_rank',{p_id:progress.player.id}):Promise.resolve([])]);if(!$('#leaders').classList.contains('hidden')&&fr.tab==='global')renderLeaders({top,me:me[0],status:loc(top.length?'Score = every point you’ve earned · it never goes down':'No scores yet. Clear a level to claim the top spot!')})}
       catch{if(fr.tab==='global')renderLeaders({status:loc('Can’t reach the leaderboard right now. Pull down to try again.')})}
       finally{$('#leadersRefresh').classList.remove('spin')}
     }

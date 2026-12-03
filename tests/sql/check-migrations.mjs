@@ -114,4 +114,21 @@ await pz('ann',237,19);let a1=await pts('ann');ok(a1.pieces===0&&a1.puzzles===0,
 await pz('ann',240,20);a1=await pts('ann');ok(a1.pieces===3&&a1.puzzles===1&&a1.points===3*3+25,'later pieces and puzzles score',a1);
 await pz('bob',52,4);const b1=await pts('bob');ok(b1.pieces===2&&b1.puzzles===0,'a reported player scores from their join snapshot',b1);
 ok((await one(`select pz_reported r from players where id=$1`,[P.ann.id])).r===true,'report is remembered');
+
+console.log('total score migration (2026-12-03)');
+// Before: score is the rating (Paul posted rating 100, xp 1000). Make one player's score look like an old rating above a tiny XP.
+const TS=async n=>(await one(`select score,xp,prev_score from players where id=$1`,[P[n].id]));
+try{await db.exec(readFileSync(M+'2026-12-03-total-score.sql','utf8'));ok(true,'applies')}catch(e){ok(false,'applies',e.message)}
+try{await db.exec(readFileSync(M+'2026-12-03-total-score.sql','utf8'));ok(true,'safe to run twice')}catch(e){ok(false,'run twice',e.message)}
+let tp=await TS('paul');ok(tp.score===tp.xp&&tp.prev_score===tp.xp,'score and prev_score become the XP total',tp);
+const sub=(n,rating,xp,streak=3,level=40)=>one(`select * from submit_score($1,$2,$3,$4,$5,$6,$7)`,[P[n].id,P[n].sec,n.replace(/^./,c=>c.toUpperCase()),rating,xp,streak,level]);
+await q(`update players set updated_at=now()-interval '1 hour' where id=$1`,[P.paul.id]);
+let r=await sub('paul',90,tp.xp+1200,0);ok(r.score===tp.xp+1200,'a lower rating and a broken streak still add up',r);
+r=await sub('paul',90,tp.xp+500);ok(r.score===tp.xp+1200,'a lower reported total never lowers the score',r);
+const huge=tp.xp+10000000;r=await sub('paul',90,huge);ok(r.score<tp.xp+1200+1300,'a sudden huge total is held to one best clear',r);
+await q(`update players set updated_at=now()-interval '1 day' where id=$1`,[P.paul.id]);
+r=await sub('paul',90,tp.xp+5000);ok(r.score===tp.xp+5000,'after time away, the rest arrives',r);
+const nu={id:crypto.randomUUID(),sec:'secret-secret-newbie-xyz'};P.newbie=nu;
+r=await sub('newbie',50,300,0,3);ok(r.score===300,'a new player posts their total',r);
+r=await one(`select * from top_players(50) where id=$1`,[P.paul.id]);ok(r&&r.score===tp.xp+5000&&r.rating===90,'board shows the total; rating kept',r);
 console.log(fails?`${fails} failure(s)`:'all passed');process.exit(fails?1:0);
