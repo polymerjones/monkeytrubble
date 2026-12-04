@@ -51,3 +51,6 @@ for n in together-1 together-2 together-3 together-4 together-5; do
 done
 # The welcome card's black-and-white painting.
 sips -s format jpeg -s formatOptions 60 -z 640 360 -m "/System/Library/ColorSync/Profiles/Generic Gray Profile.icc" "$SRC/ch1_thebridgebg.png" --out art/puzzles/announce-bw.jpg >/dev/null
+# Gallery thumbnails (ALL PUZZLES, Paul 2026-12-03): 180x320, so the gallery doesn't decode 30 full paintings.
+mkdir -p art/puzzles/thumb
+for f in art/puzzles/*.jpg; do n=$(basename "$f"); [ "$n" = announce-bw.jpg ] && continue; sips -s format jpeg -s formatOptions 62 -z 320 180 "$f" --out "art/puzzles/thumb/$n" >/dev/null; done
