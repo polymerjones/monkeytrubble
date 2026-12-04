@@ -4428,6 +4428,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.6',lines:[
+      'NEW: the Monkey Patriots puzzle series, six new paintings, plus two Christmas patriots for the holidays.',
       'NEW: tap ALL on the puzzle screen to see every puzzle at once, grouped by chapter and season, and jump straight to any of them.',
       'NEW: the level-clear screen shows how many tier points each level earned you and why, and in a Troop Tournament, the tournament points the level won you and your place.',
       'Your leaderboard score is now your grand total: every point you earn adds to it, and it never goes down. Your tier still comes from your best recent levels.',
@@ -4811,7 +4812,10 @@ void main() {
       {key:'expedition-map',img:'expedition-map',name:'The Expedition Map',seed:110},{key:'bgA',img:'bg-A',name:'Monkey Trubble V',seed:111},
       {key:'brand-grab',img:'brand-grab',name:'The Grab',seed:112},{key:'brand-title',img:'brand-title',name:'Monkey Trubble VI',seed:113},
       {key:'poly-christmas',img:'poly-christmas',name:'Poly’s Christmas',seed:106,when:()=>christmasSeason()},
-      {key:'xmas-scene-1',img:'xmas-scene-1',name:'Snowy Jungle',seed:114,when:()=>christmasSeason()},{key:'xmas-scene-2',img:'xmas-scene-2',name:'Frosted Forest',seed:115,when:()=>christmasSeason()}];
+      {key:'xmas-scene-1',img:'xmas-scene-1',name:'Snowy Jungle',seed:114,when:()=>christmasSeason()},{key:'xmas-scene-2',img:'xmas-scene-2',name:'Frosted Forest',seed:115,when:()=>christmasSeason()},
+      // Monkey Patriots (Paul 2026-12-03): the patriot cards as 9:16 portraits (their own gallery section), and their Christmas cards in season.
+      {key:'xmas-patriot-1',img:'xmas-patriot-1',name:'Jolly Patriot',seed:122,when:()=>christmasSeason()},{key:'xmas-patriot-2',img:'xmas-patriot-2',name:'Sweater Patriot',seed:123,when:()=>christmasSeason()},
+      ...[1,2,3,4,5,6].map(i=>({key:`patriot-${i}`,img:`patriot-${i}`,name:`Monkey Patriot ${['I','II','III','IV','V','VI'][i-1]}`,seed:115+i,series:'patriots'}))];
     const puzzleOf=key=>PUZZLES.find(e=>e.key===key||String(e.key)===String(key))||PUZZLES[0];
     // The Lab's sandbox (?puzzlelab, holo-lab/puzzle-feel.html): every piece of every puzzle found, none placed, nothing saved or rewarded.
     let pzLab=null;
@@ -4973,11 +4977,11 @@ void main() {
       const sec=(title,items,note)=>{if(!items.length)return[];const h=document.createElement('div');h.className='pzg-sec';h.append(title);if(note)h.append(Object.assign(document.createElement('small'),{textContent:note}));
         const g=document.createElement('div');g.className='pzg-grid';g.append(...items.map(tile));return[h,g]};
       const shown=PUZZLES.filter(e=>openKeys.has(e.key)||e.chapter),doneN=shown.filter(e=>st(e)==='done').length,cnt=a=>loc('{0} OF {1}',a.filter(e=>st(e)==='done').length,a.length);
-      const prog=open.filter(e=>st(e)==='prog').sort((a,b)=>(b.key===next)-(a.key===next)),chapters=PUZZLES.filter(e=>e.chapter),seasonal=open.filter(e=>!e.chapter&&(e.when||e.seasonal)),special=open.filter(e=>!e.chapter&&!e.when&&!e.seasonal);
+      const prog=open.filter(e=>st(e)==='prog').sort((a,b)=>(b.key===next)-(a.key===next)),chapters=PUZZLES.filter(e=>e.chapter),seasonal=open.filter(e=>!e.chapter&&(e.when||e.seasonal)),special=open.filter(e=>!e.chapter&&!e.when&&!e.seasonal&&!e.series),patriots=open.filter(e=>e.series==='patriots');
       $('#pzGallery h2').textContent=loc('PUZZLES');$('#pzgBack span').textContent=loc('BACK');
       const wait=piecesWaiting();$('#pzgSub').textContent=loc('{0} OF {1} DONE',doneN,shown.length)+(wait?` · ${loc('🧩 {0} TO PLACE',wait)}`:'');
       {const sub=$('#pzgSub');sub.style.fontSize='';requestAnimationFrame(()=>{if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.48,.62*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`})}
-      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY')),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
+      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY')),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('MONKEY PATRIOTS'),patriots,cnt(patriots)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
     function openPzGallery(){pzDragEnd();pzClearLive();renderPzGallery();const g=$('#pzGallery');g.hidden=false;$('#pzgList').scrollTop=0;playSound('pickup',{volume:.18,rate:1.1});if(!reduceMotion.matches)g.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}
     function pzSub(ch,k){const sub=$('#pzSub');sub.textContent=pz.mode==='shared'&&duo.state?.duo?loc('WITH {0} · {1}/{2}',duo.state.duo.partner.name,k,PZ_N):`${loc(ch.name)} · ${k}/${PZ_N}`;sub.style.fontSize='';if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.5,.72*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`}
     // The frame: ghost places for the missing pieces, the placed ones, the full painting (shown when finished) and the finished stamp.

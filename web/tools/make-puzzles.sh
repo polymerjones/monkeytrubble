@@ -38,6 +38,13 @@ cut916 "../source/art/poly/poly-ice.png" poly-ice
 cut916 "../source/art/expedition/map-v3.png" expedition-map
 cut916 "../source/art/seasons/christmas/christmas-1.png" xmas-scene-1
 cut916 "../source/art/seasons/christmas/christmas-2.png" xmas-scene-2
+# Monkey Patriots (Paul 2026-12-03): 9:16 portraits regenerated (Codex, tools/make-patriot-portraits.py) from the raw "monkey patriot N.jpg"
+# cards, since a 9:16 cut of the 3:2 originals lost too much of the faces. Patriot 4 is zoomed in (Paul picked the 78% crop, bottom kept).
+for n in 1 2 3 5 6; do build "$EXTRA/patriot-$n.png" "patriot-$n"; done
+sips -s format jpeg -c 1304 733 --cropOffset 368 151 "$EXTRA/patriot-4.png" --out "$TMP/patriot-4.jpg" >/dev/null; build "$TMP/patriot-4.jpg" patriot-4
+# Their Christmas cards (2:3), as seasonal puzzles.
+cut916 "../source/art/seasons/christmas/cards/monkey-patriot.jpg" xmas-patriot-1
+cut916 "../source/art/seasons/christmas/cards/parade-patriot.jpg" xmas-patriot-2
 build "art/home/bg-A.jpg" bg-A
 build "../source/art/brand/vertical icon B.jpg" brand-grab
 build "../source/art/brand/title option 2.jpg" brand-title
