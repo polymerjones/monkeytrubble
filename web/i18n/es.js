@@ -257,6 +257,7 @@ window.ES_TEXT={
   "WORLD RECORD · UP FOR GRABS":"RÉCORD MUNDIAL · ¡A POR ÉL!",
   "CHAPTER {0}":"CAPÍTULO {0}",
   "NEW CHAPTER · ":"NUEVO CAPÍTULO · ",
+  "NEW CHAPTER {0}":"NUEVO CAPÍTULO {0}",
   "BOSS LEVEL · THE ORIGINAL TROOP":"NIVEL JEFE · LA TROPA ORIGINAL",
   "FEATURED: {0}":"DESTACADOS: {0}",
   "THE EXPEDITION BEGINS":"COMIENZA LA EXPEDICIÓN",
@@ -1140,6 +1141,7 @@ window.ES_TEXT={
   "NEW: Six more puzzles to build, plus two snowy Christmas scenes from December 1.":"NUEVO: Seis puzzles más para armar, y dos escenas navideñas nevadas desde el 1 de diciembre.",
   "A RATE MONKEY TRUBBLE button in Settings, for whenever you feel like it. The game will never ask.":"Un botón CALIFICA MONKEY TRUBBLE en Ajustes, para cuando te apetezca. El juego nunca te lo pedirá.",
   // 1.1.3 tournaments
+  "The level title now shows on the current-card panel, so the board is clear from the start. Tap a card and it steps aside at once.":"El título del nivel ahora aparece en el panel de la carta actual, así el tablero queda libre desde el principio. Toca una carta y se aparta al instante.",
   "NEW: in a Troop Tournament, each new level now earns +5 to +20 by how well you play it. Fast, clean, chained clears earn the most.":"NUEVO: en un Torneo de la Tropa, cada nivel nuevo da de +5 a +20 según lo bien que lo juegues. Los niveles rápidos, limpios y con cadena dan más.",
   "Fixed: tapping Owl Eyes again while a hint is showing no longer spends another one or leaves eyes stuck on the board.":"Arreglado: tocar Ojos de Búho otra vez mientras se ve una pista ya no gasta otro ni deja ojos pegados en el tablero.",
   "+5 to +20 each new level (play well, earn more) · +3 each puzzle piece placed · +25 each puzzle finished":"+5 a +20 por nivel nuevo (juega bien, gana más) · +3 por pieza de puzzle colocada · +25 por puzzle terminado",
