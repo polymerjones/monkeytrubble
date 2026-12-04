@@ -601,7 +601,7 @@
     .leaders-list.friends .lb-who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     @media (max-width:500px){.leaders-list.friends .lb-row>.tier-badge{display:none}.leaders-list.friends .lb-row{gap:8px}.lb-nudge,.lb-req{padding:0 8px;font-size:.6rem;letter-spacing:.04em}}
     .leaders-list.friends .lb-row.pending{opacity:.7}.lb-row.friend .lb-who b::before{content:"★ ";color:var(--amber)}
-    .puzzle-screen{position:fixed;inset:0;z-index:5000;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 30%,#123a1e,#03100a 78%);overflow:hidden;touch-action:none}
+    .puzzle-screen{position:fixed;inset:0;z-index:5000;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 30%,#123a1e,#03100a 78%);overflow:hidden;touch-action:none}
     .puzzle-screen[hidden]{display:none}
     .pz-head{display:grid;grid-template-columns:88px minmax(0,1fr) 88px;align-items:center;height:56px;text-align:center;gap:6px}
     .pz-head h2{margin:0;font:400 1.5rem/1 var(--display,'Lilita One',system-ui);color:#fff;letter-spacing:.04em}
@@ -651,7 +651,7 @@
     .pz-back{justify-self:start;height:40px;padding:0 14px 0 10px;border:1px solid #ffffff33;border-radius:99px;background:#0006;color:#fff;font:800 .8rem system-ui,sans-serif;letter-spacing:.1em;cursor:pointer}
     .pz-arrow{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;border:1px solid #ffffff44;border-radius:50%;background:#000a;color:#fff;font:700 1.5rem/1 system-ui;cursor:pointer}.pz-arrow.prev{left:0}.pz-arrow.next{right:0}.pz-arrow:disabled{opacity:0;pointer-events:none}
     .pz-dots[hidden]{visibility:hidden}
-    .pz-dots{display:flex;justify-content:center;align-items:center;gap:7px;height:10px}.pz-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}.pz-dots i.done{background:#ffd84d88}.pz-dots i.on{background:#fff;transform:scale(1.3)}.pz-dots i.plus{width:auto;height:auto;background:none;color:#ffffffa0;font:900 .8rem/1 system-ui,sans-serif;font-style:normal}
+    .pz-dots{display:flex;justify-content:center;align-items:center;gap:7px;height:10px;min-width:0;max-width:100%;overflow:hidden}.pz-dots i.more{transform:scale(.55);opacity:.7}.pz-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}.pz-dots i.done{background:#ffd84d88}.pz-dots i.on{background:#fff;transform:scale(1.3)}.pz-dots i.plus{width:auto;height:auto;background:none;color:#ffffffa0;font:900 .8rem/1 system-ui,sans-serif;font-style:normal}
     
     .pz-stage{position:relative;display:grid;place-items:center;min-height:0;perspective:900px}
     .pz-board{position:relative;height:calc(100% * var(--pz-scale,.86));max-width:100%;aspect-ratio:9/16;border-radius:10px;background:#000 center/cover;box-shadow:0 0 0 3px #8a5a2b,0 0 0 6px #3b240f,0 16px 40px #000c}
@@ -3296,8 +3296,12 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       return null
     }
     // A tap while a pair is still clearing (or a shuffle is settling) waits for it instead of being dropped.
+    // A hint already on screen: another tap re-blinks its eyes instead of spending an Owl Eyes. Spamming the button used to swap in a
+    // new hint each tap and leave the old hint's eyes stuck on the board (Paul 2026-12-04).
+    const hintShowing=()=>!!state.hintIds?.size||state.hintSlotTile!=null;
+    function pulseHintEyes(){haptic('cardFlip');for(const e of hintEyes.values())e.querySelector('svg')?.animate([{transform:'scaleY(1)'},{transform:'scaleY(.1)',offset:.45},{transform:'scaleY(1)'}],{duration:420,easing:'ease-in-out'})}
     function useHint(tries=0){
-      if(state.hintsLeft<=0||state.over)return;
+      if(state.hintsLeft<=0||state.over)return;if(hintShowing())return pulseHintEyes();
       if(state.locked||state.clearing.size){if(tries<12)setTimeout(()=>useHint(tries+1),100);return}
       const hint=findHint();if(!hint){const kevin=state.tiles.some(t=>t.active&&t.symbol===KEVIN&&isFree(t));setMessage(kevin?loc('No safe match yet — try {0}’s {1}.',visionName(),visionPower()):loc('No safe match from here — try Undo or Shuffle.'));rejectTap($('#hint'));return}
       state.hintsLeft--;state.hintsUsed++;startClock();hint.tiles.forEach(t=>{t.revealed=true});state.hintIds=new Set(hint.tiles.map(t=>t.id));state.hintSlot=hint.slot;render();
@@ -3314,10 +3318,18 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // with its card. syncHints (start of every render) drops hints whose card has left the board and keeps the eyes on their cards.
     function placeHintEyes(eyes,node){const r=node.getBoundingClientRect(),buried=node.classList.contains('blocked');eyes.classList.toggle('buried',buried);eyes.style.left=`${r.left+r.width/2}px`;eyes.style.top=`${r.top+(buried?r.height*.5:Math.min(r.height*.3,40))}px`}
     function fadeHintEyes(key,instant=false){const eyes=hintEyes.get(key);if(!eyes)return;hintEyes.delete(key);eyes.getAnimations().forEach(a=>a.cancel());if(instant){eyes.remove();return}
+      eyes.classList.add('fading');setTimeout(()=>eyes.remove(),900);  // backstop: a fade that never finishes (app backgrounded mid-fade) must not leave eyes behind
       if(reduceMotion.matches){eyes.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=()=>eyes.remove();return}
       const f=getComputedStyle(eyes).filter,base=f&&f!=='none'?f+' ':'';eyes.animate([{opacity:1,filter:`${base}blur(0px)`,scale:1},{opacity:0,filter:`${base}blur(10px)`,scale:1.25}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=()=>eyes.remove()}
     function releaseHint(id){if(!state.hintIds?.has(id))return;state.hintIds.delete(id);fadeHintEyes(id);if(state.hintSlotTile!=null){state.hintSlot=null;state.hintSlotTile=null;fadeHintEyes('slot')}if(!state.hintIds.size)state.hintIds=null}
-    function syncHints(){
+    // Eyes sat where their card USED to be (Paul 2026-12-04, lingering owl eyes): syncHints runs before render moves the cards, so after
+    // the redraw the eyes are placed again on the cards' new spots, and any eyes no hint owns any more are removed.
+    let hintEyesFrame=0;
+    function settleHintEyes(){cancelAnimationFrame(hintEyesFrame);hintEyesFrame=requestAnimationFrame(()=>{const own=new Set(hintEyes.values());
+      document.querySelectorAll('.hint-eyes:not(.fading)').forEach(e=>{if(!own.has(e))e.remove()});
+      for(const [key,e] of hintEyes){const node=key==='slot'?tray.children[state.hintSlot??-1]:board.querySelector(`[data-id="${key}"]`);if(node)placeHintEyes(e,node);else fadeHintEyes(key,true)}})}
+    addEventListener('resize',settleHintEyes);
+    function syncHints(){settleHintEyes();
       if(state.hintIds)for(const id of [...state.hintIds]){const t=state.tiles.find(t=>t.id===id),node=t?.active&&board.querySelector(`[data-id="${id}"]`);if(!node){releaseHint(id);continue}const e=hintEyes.get(id);if(e)placeHintEyes(e,node)}
       if(state.hintSlotTile!=null){const i=state.tray.findIndex(t=>t.id===state.hintSlotTile);if(i<0){state.hintSlot=null;state.hintSlotTile=null;fadeHintEyes('slot')}else{state.hintSlot=i;const e=hintEyes.get('slot');if(e&&tray.children[i])placeHintEyes(e,tray.children[i])}}}
     // NO MOVES, out of shuffles: a watched ad earns a shuffle that re-opens the level and is used at once.
@@ -4428,6 +4440,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.6',lines:[
+      'Fixed: tapping Owl Eyes again while a hint is showing no longer spends another one or leaves eyes stuck on the board.',
       'NEW: the Monkey Patriots puzzle series, six new paintings, plus two Christmas patriots for the holidays.',
       'NEW: tap ALL on the puzzle screen to see every puzzle at once, grouped by chapter and season, and jump straight to any of them.',
       'NEW: the level-clear screen shows how many tier points each level earned you and why, and in a Troop Tournament, the tournament points the level won you and your place.',
@@ -4773,7 +4786,7 @@ void main() {
     }
     // Home waits out a POLY payout (Paul 2026-11-16: the show kept running over the home screen, and its end could pop the win screen there).
     $('#homeBtn').onclick=()=>{if(!document.body.classList.contains('poly-busy'))showHome()};$('#winHome').onclick=async()=>{const s=state,btn=$('#winHome');if(btn.disabled)return;btn.disabled=true;winShow?.skip();await winSettled(s);btn.disabled=false;if(s===state)showHome()};$('#failHome').onclick=()=>{startLevel(state.level,{silent:true});pendingLevelStart=false;showHome()};$('#homePlay').onclick=playFromHome;$('#homeSound').onclick=()=>{$('#sound').click();$('#homeSound').textContent=soundEnabled?'♪':'♩'};
-    $('#shuffle').onclick=()=>{if(state.shufflesLeft<=0&&!bankTake('shuffle'))return offerReward('shuffle');clearHint(true);reshuffle()};$('#hint').onclick=()=>{if(state.hintsLeft<=0&&!bankTake('hint'))return offerReward('hint');useHint()};$('#undo').onclick=()=>{if(state.undosLeft<=0&&!bankTake('undo'))return offerReward('undo');undo()};$('#continueLevel').onclick=()=>{if(!$('#overlay').classList.contains('free-continue'))return requestReward('continue');const tutorial=state.tutorial;if(resumeFromCage()&&!tutorial){progress.freeContinueUsed=true;learnTip('continue')}};$('#overlayUndo').onclick=undo;$('#adShuffle').onclick=()=>requestReward('shuffle').then(({status})=>{if(status==='completed')shuffleAfterStuck()});$('#adUndo').onclick=()=>requestReward('undo').then(({status})=>{if(status==='completed')undo()});$('#winOverlay').addEventListener('pointerdown',e=>{if(!e.target.closest('button'))winShow.skip()});$('#retryLevel').onclick=()=>startLevel(state.level,{retry:true});$('#nextLevel').onclick=async()=>{const s=state,next=s.level+1,btn=$('#nextLevel');if(btn.disabled)return;btn.disabled=true;winShow.skip();await winSettled(s);if(s!==state)return;{const a=chapterFor(s.level),b=chapterFor(next);if(a.number!==b.number&&trial('expedition')!=='off')playExpedition({from:a.number,to:b.number,plus:b.plus,swap:()=>startLevel(next,{silent:true}),prepare:()=>decodeLevelImages(next)});else playLevelTransition(()=>startLevel(next),{prepare:()=>decodeLevelImages(next)})}};$('#sound').onclick=()=>{soundEnabled=!soundEnabled;setTimeout(syncAmbience,0);$('#sound').textContent=soundEnabled?'♪':'♩';$('#sound').title=loc(soundEnabled?'Sound on':'Sound off');$('#sound').setAttribute('aria-label',$('#sound').title);$('#sound').classList.toggle('active',soundEnabled);if(soundEnabled){if(FX.audioIdle&&audioUnlocked)audioContext?.resume().catch(()=>{});if(audioUnlocked)music.play().catch(()=>{});playSound('control',{volume:.4})}else{music.pause();if(FX.audioIdle&&audioContext?.state==='running')audioContext.suspend().catch(()=>{})}};$('#prevVariant').onclick=()=>cycleVariant(-1);$('#nextVariant').onclick=()=>cycleVariant(1);
+    $('#shuffle').onclick=()=>{if(state.shufflesLeft<=0&&!bankTake('shuffle'))return offerReward('shuffle');clearHint(true);reshuffle()};$('#hint').onclick=()=>{if(hintShowing())return pulseHintEyes();if(state.hintsLeft<=0&&!bankTake('hint'))return offerReward('hint');useHint()};$('#undo').onclick=()=>{if(state.undosLeft<=0&&!bankTake('undo'))return offerReward('undo');undo()};$('#continueLevel').onclick=()=>{if(!$('#overlay').classList.contains('free-continue'))return requestReward('continue');const tutorial=state.tutorial;if(resumeFromCage()&&!tutorial){progress.freeContinueUsed=true;learnTip('continue')}};$('#overlayUndo').onclick=undo;$('#adShuffle').onclick=()=>requestReward('shuffle').then(({status})=>{if(status==='completed')shuffleAfterStuck()});$('#adUndo').onclick=()=>requestReward('undo').then(({status})=>{if(status==='completed')undo()});$('#winOverlay').addEventListener('pointerdown',e=>{if(!e.target.closest('button'))winShow.skip()});$('#retryLevel').onclick=()=>startLevel(state.level,{retry:true});$('#nextLevel').onclick=async()=>{const s=state,next=s.level+1,btn=$('#nextLevel');if(btn.disabled)return;btn.disabled=true;winShow.skip();await winSettled(s);if(s!==state)return;{const a=chapterFor(s.level),b=chapterFor(next);if(a.number!==b.number&&trial('expedition')!=='off')playExpedition({from:a.number,to:b.number,plus:b.plus,swap:()=>startLevel(next,{silent:true}),prepare:()=>decodeLevelImages(next)});else playLevelTransition(()=>startLevel(next),{prepare:()=>decodeLevelImages(next)})}};$('#sound').onclick=()=>{soundEnabled=!soundEnabled;setTimeout(syncAmbience,0);$('#sound').textContent=soundEnabled?'♪':'♩';$('#sound').title=loc(soundEnabled?'Sound on':'Sound off');$('#sound').setAttribute('aria-label',$('#sound').title);$('#sound').classList.toggle('active',soundEnabled);if(soundEnabled){if(FX.audioIdle&&audioUnlocked)audioContext?.resume().catch(()=>{});if(audioUnlocked)music.play().catch(()=>{});playSound('control',{volume:.4})}else{music.pause();if(FX.audioIdle&&audioContext?.state==='running')audioContext.suspend().catch(()=>{})}};$('#prevVariant').onclick=()=>cycleVariant(-1);$('#nextVariant').onclick=()=>cycleVariant(1);
     // Player profile: a display name plus a private id/secret (for posting scores later); no account or password.
     // Name filter (App Store guideline 1.2), the same list and look-alike swaps as name_ok in supabase/leaderboard.sql. "nazi" only
     // counts as a whole word, so names like Nazir pass.
@@ -4948,14 +4961,19 @@ void main() {
     function pieceEl(n,i,w,h,W,H){const el=document.createElement('div'),r=Math.floor(i/PZ_COLS),c=i%PZ_COLS,bx=c*w-w*.25,by=r*h-h*.25;el.className='pz-piece';
       Object.assign(el.style,{width:`${w*1.5}px`,height:`${h*1.5}px`,backgroundImage:`url(art/puzzles/${puzzleOf(n).img}.jpg)`,backgroundSize:`${W}px ${H}px`,backgroundPosition:`${-bx}px ${-by}px`,clipPath:`path('${piecePath(n,i,w,h)}')`});
       el.style.webkitClipPath=el.style.clipPath;el.dataset.i=i;return{el,bx,by}}
+    // Dots for 30+ puzzles ran wider than a phone and stretched the whole puzzle screen (ALL button off the edge, Paul 2026-12-04):
+    // show at most PZ_DOTS around the current one; the end dots shrink when more lie beyond them.
+    const PZ_DOTS=13;
+    function pzDotWindow(dots,at){if(dots.length<=PZ_DOTS)return dots;const from=Math.max(0,Math.min(Math.max(at,0)-(PZ_DOTS>>1),dots.length-PZ_DOTS)),win=dots.slice(from,from+PZ_DOTS);
+      if(from>0)win[0].classList.add('more');if(from+PZ_DOTS<dots.length)win[win.length-1].classList.add('more');return win}
     function renderPuzzle(){pzDragEnd();pzClearLive();renderPzMode();$('#pzAll').hidden=pz.mode==='shared'||!!pzLab;$('#pzAll').lastChild.textContent=` ${loc('ALL')}`;if(pz.mode==='shared'&&!sharedReady())return renderSharedPanel();$('#puzzleScreen').classList.remove('picking');$('#pzShared').hidden=true;
       const n=pz.n,p=pzSave(),placed=p.placed[n]||[],ch=puzzleOf(n),open=pz.mode==='shared'?[ch]:puzzlesOpen(),at=open.findIndex(e=>e.key===ch.key);
       $('#pzStage').style.setProperty('--pz-scale',PUZZLE_FEEL.boardScale);
       $('#pzTitle').textContent=loc('PUZZLES');$('#pzBackText').textContent=loc('BACK');pzSub(ch,placed.length);$('#pzPrev').hidden=$('#pzNext').hidden=$('#pzDots').hidden=false;$('#pzNext').setAttribute('aria-label',loc('Next puzzle'));
       if(pz.mode==='shared'){const list=duoList(),k=list.findIndex(d=>d.id===pz.duo);$('#pzPrev').disabled=k<=0;$('#pzNext').disabled=false;if(k>=list.length-1)$('#pzNext').setAttribute('aria-label',loc('INVITE A FRIEND'));
-        $('#pzDots').replaceChildren(...list.map((d,j)=>{const i=document.createElement('i');if(d.status==='done')i.className='done';if(j===k)i.classList.add('on');return i}),Object.assign(document.createElement('i'),{className:'plus',textContent:'+'}))}
+        $('#pzDots').replaceChildren(...pzDotWindow(list.map((d,j)=>{const i=document.createElement('i');if(d.status==='done')i.className='done';if(j===k)i.classList.add('on');return i}),k),Object.assign(document.createElement('i'),{className:'plus',textContent:'+'}))}
       else{$('#pzPrev').disabled=at<=0;$('#pzNext').disabled=at>=open.length-1;
-      $('#pzDots').replaceChildren(...open.map((e,k)=>{const d=document.createElement('i');if(p.done.includes(e.key))d.className='done';if(k===at)d.classList.add('on');return d}))}
+      $('#pzDots').replaceChildren(...pzDotWindow(open.map((e,k)=>{const d=document.createElement('i');if(p.done.includes(e.key))d.className='done';if(k===at)d.classList.add('on');return d}),at))}
       renderPzBoard();renderPzTray();
       // Your partner placed the last piece: the finish show (and your reward) plays when you open it.
       if(pz.mode==='shared'&&duo.state?.duo?.status==='done'&&!duo.state.duo.claimed&&!duo.claiming){duo.claiming=true;setTimeout(()=>{if(pz.mode==='shared'&&!$('#puzzleScreen').hidden)finishPuzzle(pz.n)},500)}}
