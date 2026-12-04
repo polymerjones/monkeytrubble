@@ -243,16 +243,19 @@
       body.landscape.phone-ls[data-cage="C"] .tray-panel.bar .booster-icon{font-size:1rem}
     }
     /* Home on a sideways phone: logo and the monkey ticker on the left, PLAY, best time, the week and the profile on the right. */
-    body.phone-ls .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,300px);grid-template-rows:auto auto auto auto auto minmax(0,1fr);column-gap:24px;row-gap:8px;align-items:center;justify-items:center;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-    body.phone-ls .home-top{grid-column:1/-1;grid-row:1}
-    body.phone-ls .home-logo{grid-column:1;grid-row:2;margin:0;font-size:1.6rem}
-    body.phone-ls .home-byline-row{grid-column:1;grid-row:3}
-    body.phone-ls .home-card{grid-column:1;grid-row:4/7;align-self:stretch;margin:0 -16px 0 0;min-height:0;width:100%}
-    body.phone-ls .home-play{grid-column:2;grid-row:2/4;width:100%}
-    body.phone-ls .home-best{grid-column:2;grid-row:4}
-    body.phone-ls .home-week{grid-column:2;grid-row:5;gap:6px;padding:8px 10px}
-    body.phone-ls .home-profile{grid-column:2;grid-row:6;align-self:start}
-    body.phone-ls .home-tourney{grid-column:2;grid-row:6;align-self:start}body.phone-ls .home-tourney:not([hidden])~.home-profile{margin-top:52px}
+    :is(body.phone-ls,body.ls-short) .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,300px);grid-template-rows:auto auto auto auto auto minmax(0,1fr);column-gap:24px;row-gap:8px;align-items:center;justify-items:center;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+    :is(body.phone-ls,body.ls-short) .home-top{grid-column:1/-1;grid-row:1}
+    :is(body.phone-ls,body.ls-short) .home-logo{grid-column:1;grid-row:2;margin:0;font-size:1.6rem}
+    :is(body.phone-ls,body.ls-short) .home-byline-row{grid-column:1;grid-row:3}
+    :is(body.phone-ls,body.ls-short) .home-card{grid-column:1;grid-row:4/7;align-self:stretch;margin:0 -16px 0 0;min-height:0;width:100%}
+    :is(body.phone-ls,body.ls-short) .home-play{grid-column:2;grid-row:2/4;width:100%}
+    :is(body.phone-ls,body.ls-short) .home-best{grid-column:2;grid-row:4}
+    :is(body.phone-ls,body.ls-short) .home-week{grid-column:2;grid-row:5;gap:6px;padding:8px 10px}
+    :is(body.phone-ls,body.ls-short) .home-profile{grid-column:2;grid-row:6;align-self:start}
+    :is(body.phone-ls,body.ls-short) .home-tourney{grid-column:2;grid-row:6;align-self:start}:is(body.phone-ls,body.ls-short) .home-tourney:not([hidden])~.home-profile{margin-top:52px}
+    /* iPhone Duo inner screen sideways (~820-890 x 626) and other landscape screens under 800pt tall (Paul 2026-12-03: home was cut off):
+       the phone's two-column home and level-clear layouts, a little bigger since there's ~200pt more height. */
+    body.ls-short .home{grid-template-columns:minmax(0,1fr) minmax(280px,340px);row-gap:12px}body.ls-short .home-logo{font-size:2.1rem}
     body.landscape.phone-ls .lightbox-stage{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));gap:18px}
     body.landscape.phone-ls .lightbox-card,body.landscape.phone-ls .lightbox.notes .lightbox-card{--lb-w:min(36vw,calc((100dvh - 40px) * .667))}
     body.landscape.phone-ls .lightbox-info{max-height:calc(100dvh - 40px);overflow:auto}
@@ -273,39 +276,39 @@
     body.phone-ls .settings-scroll>#remindRow{order:9}body.phone-ls .settings-scroll>.set-row:has(.set-credits){order:10}
     body.phone-ls .settings-scroll>.set-row:has(#replayTutorial){order:11}body.phone-ls .settings-scroll>#adPrivacyRow{order:12}
     body.phone-ls .settings-scroll>.dev-only{order:20}
-    body.phone-ls #winOverlay .win-dialog{width:min(800px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;align-content:center;justify-items:center;padding:calc(env(safe-area-inset-top) + 10px) max(24px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(24px,env(safe-area-inset-left))}
-    body.phone-ls #winOverlay .win-dialog>*{grid-column:2}
-    body.phone-ls #winOverlay .win-hero{grid-column:1;grid-row:1;align-self:center;height:min(64dvh,270px);margin:0 30px}
-    body.phone-ls #winOverlay .win-time{margin:0}
-    body.phone-ls #winOverlay .win-time>b{font-size:clamp(52px,16dvh,76px)}
-    body.phone-ls #winOverlay .win-score{margin:8px 0 10px}
-    body.phone-ls #winOverlay .win-head{padding:6px 12px}
-    body.phone-ls #winOverlay #nextLevel{margin-top:0}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-dialog{width:min(800px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;align-content:center;justify-items:center;padding:calc(env(safe-area-inset-top) + 10px) max(24px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(24px,env(safe-area-inset-left))}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-dialog>*{grid-column:2}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-hero{grid-column:1;grid-row:1;align-self:center;height:min(64dvh,270px);margin:0 30px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-time{margin:0}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-time>b{font-size:clamp(52px,16dvh,76px)}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-score{margin:8px 0 10px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-head{padding:6px 12px}
+    :is(body.phone-ls,body.ls-short) #winOverlay #nextLevel{margin-top:0}
     /* Everything in the right column has to fit ~390pt: smaller time, tiles and button, never spilling off the top. */
-    body.phone-ls #winOverlay .win-dialog{align-content:center;align-content:safe center;row-gap:0}
-    body.phone-ls #winOverlay .win-hero{height:min(70dvh,260px)}
-    body.phone-ls #winOverlay .win-time>b{font-size:clamp(40px,12dvh,60px)}
-    body.phone-ls #winOverlay .win-time:has(.win-stamp:not([hidden])){margin-bottom:8px}
-    body.phone-ls #winOverlay .win-stamp{top:60%;scale:.8}
-    body.phone-ls #winOverlay .win-badge:not(.record){margin-top:2px}
-    body.phone-ls #winOverlay .win-world{margin-top:2px}
-    body.phone-ls #winOverlay .win-score{margin:6px 0 8px}
-    body.phone-ls #winOverlay .win-head-num b{font-size:1.8rem}
-    body.phone-ls #winOverlay .win-lines{margin-top:6px}
-    body.phone-ls #winOverlay :is(.win-chapter,.win-unlock,.win-rank){margin-top:6px}
-    body.phone-ls #winOverlay #nextLevel{min-height:48px;font-size:22px}
-    body.phone-ls #winOverlay #winHome{margin-top:4px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-dialog{align-content:center;align-content:safe center;row-gap:0}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-hero{height:min(70dvh,260px)}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-time>b{font-size:clamp(40px,12dvh,60px)}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-time:has(.win-stamp:not([hidden])){margin-bottom:8px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-stamp{top:60%;scale:.8}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-badge:not(.record){margin-top:2px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-world{margin-top:2px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-score{margin:6px 0 8px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-head-num b{font-size:1.8rem}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-lines{margin-top:6px}
+    :is(body.phone-ls,body.ls-short) #winOverlay :is(.win-chapter,.win-unlock,.win-rank){margin-top:6px}
+    :is(body.phone-ls,body.ls-short) #winOverlay #nextLevel{min-height:48px;font-size:22px}
+    :is(body.phone-ls,body.ls-short) #winOverlay #winHome{margin-top:4px}
     /* Sideways (Paul 2026-11-18): the score box at a readable width, not the whole column; room under the time for the NEW BEST! stamp. */
-    body.phone-ls #winOverlay .win-score{width:min(100%,440px)}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-score{width:min(100%,440px)}
     /* Sideways the results are one block centred on the card (Paul 2026-11-18: they sat at the top with a gap under them), and NEXT LEVEL isn't edge to edge. */
     /* Option B (Paul 2026-11-18): the card, and beside it one column (time, score, lines, NEXT LEVEL, Home) sharing the score box's edges. */
-    body.phone-ls #winOverlay .win-dialog{grid-template-columns:auto auto;justify-content:center;column-gap:36px}
-    body.phone-ls #winOverlay .win-hero{align-self:center}
-    body.phone-ls #winOverlay .win-body{display:flex;flex-direction:column;align-items:center;grid-column:2;grid-row:1;align-self:center;width:min(440px,52vw)}
-    body.phone-ls #winOverlay .win-score{width:100%}
-    body.phone-ls #winOverlay .win-time>b{font-size:clamp(42px,12.5dvh,66px)}
-    body.phone-ls #winOverlay .win-body #nextLevel{width:100%;margin-top:12px;min-height:46px}
-    body.phone-ls #winOverlay .win-body #winHome{margin-top:2px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-dialog{grid-template-columns:auto auto;justify-content:center;column-gap:36px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-hero{align-self:center}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-body{display:flex;flex-direction:column;align-items:center;grid-column:2;grid-row:1;align-self:center;width:min(440px,52vw)}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-score{width:100%}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-time>b{font-size:clamp(42px,12.5dvh,66px)}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-body #nextLevel{width:100%;margin-top:12px;min-height:46px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-body #winHome{margin-top:2px}
     /* Short sideways screens (iPhone 14 and smaller): a chapter end with a record has to fit with the buttons now in the column. */
     @media (max-height:400px){body.phone-ls #winOverlay .win-time>b{font-size:clamp(40px,11dvh,60px)}body.phone-ls #winOverlay .win-chapter{padding:5px 12px;margin-top:6px}body.phone-ls #winOverlay .win-chapter em{margin-top:2px}body.phone-ls #winOverlay .win-chapter b{font-size:.95rem}body.phone-ls #winOverlay .win-body #nextLevel{margin-top:8px;min-height:42px}body.phone-ls #winOverlay .win-lines{margin-top:4px}}
     #winOverlay .win-rankcol b{line-height:1.05;padding-top:2px}
@@ -2726,14 +2729,17 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // layout instead of the stretched portrait one. Height stays 600: below it the side cage's slots shrink to slivers.
     // PHONE_LS aspect 6/5 (was 3/2): the iPhone Duo's outer screen sideways is ~620x466 (aspect ~1.33) and got 14px cards.
     const LANDSCAPE=matchMedia('(orientation:landscape) and (min-width:760px) and (min-height:600px)'),PHONE_LS=matchMedia('(orientation:landscape) and (max-height:599px) and (min-aspect-ratio:6/5)');
-    function applyLandscape(){const phone=PHONE_LS.matches,on=LANDSCAPE.matches||phone;document.body.classList.toggle('phone-ls',phone);if(document.body.classList.contains('landscape')===on)return;document.body.classList.toggle('landscape',on);cancelDragForRotate();measureHud();if(document.body.dataset.cage==='C'&&!on)requestAnimationFrame(buildCageChain);if(state.tiles.length)render()}
+    // Landscape screens 600-799pt tall (iPhone Duo inner screen sideways): the game keeps the tablet layout, but home and the level-clear
+    // screen use the phone's two-column layouts (body.ls-short), since their one tall column doesn't fit.
+    const LS_SHORT=matchMedia('(orientation:landscape) and (min-width:760px) and (min-height:600px) and (max-height:799px)');
+    function applyLandscape(){const phone=PHONE_LS.matches,on=LANDSCAPE.matches||phone;document.body.classList.toggle('phone-ls',phone);document.body.classList.toggle('ls-short',LS_SHORT.matches);if(document.body.classList.contains('landscape')===on)return;document.body.classList.toggle('landscape',on);cancelDragForRotate();measureHud();if(document.body.dataset.cage==='C'&&!on)requestAnimationFrame(buildCageChain);if(state.tiles.length)render()}
     // A card being dragged when the screen turns is dropped back (its ghost was placed for the old layout).
     function cancelDragForRotate(){boardClearLive()}
     // Settles every live board drag home (its copy glides back, a drag-revealed card flips back): rotation, the app going to the background
     // or losing focus (Notification Center, Control Center, a call), the puzzles opening. Only lifted cards' own drags, nothing else.
     function boardClearLive(){document.querySelectorAll('.board-tile').forEach(n=>n.peekCancel?.())}
     document.addEventListener('visibilitychange',()=>{if(document.hidden)boardClearLive()});addEventListener('pagehide',boardClearLive);addEventListener('blur',boardClearLive);
-    function setupCageStyle(){applyLandscape();LANDSCAPE.addEventListener?.('change',applyLandscape);PHONE_LS.addEventListener?.('change',applyLandscape);applyCageStyle();addEventListener('resize',()=>{measureHud();if(document.body.dataset.cage==='C')buildCageChain()})}
+    function setupCageStyle(){applyLandscape();LANDSCAPE.addEventListener?.('change',applyLandscape);PHONE_LS.addEventListener?.('change',applyLandscape);LS_SHORT.addEventListener?.('change',applyLandscape);applyCageStyle();addEventListener('resize',()=>{measureHud();if(document.body.dataset.cage==='C')buildCageChain()})}
     // Out of a booster: its badge shows ▶ (tap it to watch an ad for more). With three in the cage and no shuffles left, the shuffle
     // button pulses a few times to point at that.
     function cueAdBooster(id){const b=$(`#${id}`);if(reduceMotion.matches||!b)return;b.getAnimations().forEach(a=>a.cancel());b.animate([{transform:'scale(1)'},{transform:'scale(1.14)',filter:'saturate(1) brightness(1.15)'},{transform:'scale(1)'}],{duration:520,iterations:3,easing:'ease-in-out'})}

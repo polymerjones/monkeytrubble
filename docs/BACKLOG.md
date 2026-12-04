@@ -121,6 +121,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 11. ~~14-day milestone reward~~: approved 11-30; milestones now 3/5/8/10 of each booster + 100/250/500/1000 XP + a guaranteed puzzle piece, praiseSting and a second burst. `[sim]` Make-up chest (STREAK MILESTONE BONUS) pays players who collected at the old amounts the difference once (progress.msTopped). Chest rewards fit Display Zoom 320x693 and 614x320.
 
 ## Testing owed (Paul's iPhone)
+- Level-clear box on the phone: tier line + tournament pill in a real tournament (new level, replay), Spanish; Duo simulator home + clear screen sideways.
 - Dev Tools › REMINDERS › DIAGNOSTICS, OPEN: DUO / OPEN: FRIEND, and TEST NEWS IN 10S, then tap the notification: does the right screen open (app closed, and app open)?
 - Settings › FRIEND NEWS on with REMINDERS off: the hint text, and DIAGNOSTICS shows the "news-only" slots.
 - Shared puzzles → INVITE A FRIEND → SEND AN INVITE IN A MESSAGE; open the link on another device.
@@ -140,6 +141,8 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 | Christmas Joker isn't Christmas art | no art | Fixed `[sim]`: Christmas Caulin plushie |
 | Tournament: puzzle history counted as tournament points (11-30) | join snapshot took pz totals of 0 before the app had ever sent them | Fixed `[sim]` (client sends totals before join/create; server SQL run 11-30) |
 | Leaderboard score went down (12-03): a player at ~6000 dropped and wanted to uninstall | score was the rating (best 10 of last 20 + streak %), not a total | Fixed: score = grand total (XP), never goes down; rating only sets the tier. SQL `2026-12-03-total-score.sql` run by Paul 12-03, board checked live; app text (level-clear box, board hint, What's New, commas) on the web 12-03 (push 0efb685, sw v71); phones get it in 1.1.7 |
+| iPhone Duo inner screen sideways (12-03, player screenshot): home cut off; level-clear NEXT LEVEL/Home cut off too | 600-799pt-tall landscape got the one-column iPad home and clear screen | Fixed `[headless]` (48a6cb2+): body.ls-short gives those two screens the phone two-column layouts; game, settings, What's New, streak, chest checked fine at 820x626. Duo simulator + Paul's phone still owed |
+| Level-clear box lost the small per-level number (12-03, Paul) after the total-score change | the box only showed the total | Fixed `[headless]` 48a6cb2: tier-points line (▲ +34 / NO CHANGE, why, distance to next tier) + Troop Tournament pill (+10 / replays don't score, place); short totals (1.27M) on the clear box only, leaderboard stays full. In 1.1.7 |
 
 ## Proposals and next projects (outside 1.1.3)
 1. **Real push notifications:** built on branch push-1.1.4 (see In progress); needs Paul's keys and the go-live steps.
