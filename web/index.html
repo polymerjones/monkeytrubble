@@ -852,9 +852,11 @@
     .hero-title.up{pointer-events:auto}  /* catches taps while shown, so the hero card under it can't open its (empty) lightbox */
     .hud .featured-card .featured-kicker{z-index:21;white-space:nowrap}
     body.phone-ls .hud .featured-kicker{margin-top:6px}
-    /* Sideways iPhone (Paul 2026-12-04): the ♪ on the hero card sat under the settings gear, so it moves to the top-left row as a
-       twin of the home/puzzle buttons (#lsSound clicks #sound and mirrors it). */
-    .ls-sound{display:none}body.phone-ls .ls-sound{display:block}body.phone-ls .hud #sound{display:none}  /* clears the top bar's stats strip (it overlapped by ~5px sideways, Paul 2026-12-04) */
+    /* Phones, portrait and sideways (Paul 2026-12-04): the ♪ on the hero card sat under the settings gear sideways, so it lives in the
+       top-left row as a twin of the home/puzzle buttons (#lsSound clicks #sound and mirrors it). The big landscape layouts (iPad,
+       Duo inner) keep it on the panel corner, where nothing covers it. */
+    .hud #sound{display:none}body.landscape:not(.phone-ls) .ls-sound{display:none}body.landscape:not(.phone-ls) .hud #sound{display:revert}
+    @media (max-width:350px){body:not(.landscape) .ls-sound{display:none}body:not(.landscape) .hud #sound{display:revert}}  /* 320pt Display Zoom: the row has no room (the gear went off screen) */  /* clears the top bar's stats strip (it overlapped by ~5px sideways, Paul 2026-12-04) */
     .hero-title small{color:var(--ht-c,#7dff9a);font:900 .62em system-ui,sans-serif;letter-spacing:.18em;white-space:nowrap}
     .hero-title .ht-lv{color:#fff;font:400 2.3em/1 var(--display,'Lilita One',system-ui);letter-spacing:.04em;white-space:nowrap;text-shadow:0 3px 0 #0008}
     .hero-title .ht-nm{color:#ffe9a8;font:900 1em/1.1 system-ui,sans-serif;letter-spacing:.1em;white-space:nowrap}
