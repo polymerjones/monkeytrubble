@@ -100,7 +100,9 @@
     const f = m.cur || { level: m.base_level, pz_placed: m.base_placed, pz_done: m.base_done };
     const shared = S.pieces.filter(x => x.placed_by === p.id && x.placed >= m.joined && x.placed <= until).length;
     const levels = Math.max(0, Math.min(f.level - m.base_level, 60 * T_DAYS)), pieces = Math.max(0, f.pz_placed - m.base_placed) + shared, puzzles = Math.max(0, f.pz_done - m.base_done);
-    return { levels, pieces, puzzles, points: levels * PTS.level + pieces * PTS.piece + puzzles * PTS.puzzle };
+    // Quality-scored levels (tourney_levels, 2026-12-04) count their own 5-20 points; any other level (older apps) counts +10.
+    const qn = Math.min(m.lv_n | 0, 300), qp = Math.min(m.lv_pts | 0, 6000);
+    return { levels, pieces, puzzles, points: Math.max(0, levels - qn) * PTS.level + qp + pieces * PTS.piece + puzzles * PTS.puzzle };
   }
   // A player's sync: every live tournament they've joined takes the new totals (never lower). Called by submit_score and
   // submit_puzzle_stats, as the real SQL will.
@@ -122,6 +124,10 @@
   const RPC = {
     submit_score(b) { const p = me(b); Object.assign(p, { name: b.p_name || p.name, rating: b.p_rating, xp: Math.max(p.xp, b.p_xp), streak: b.p_streak, level: Math.max(p.level, b.p_level), tier: tierFor(b.p_rating), last_played: now() });
       const old = p.score; p.score = Math.round(b.p_rating * (1 + Math.min(b.p_streak, 10) / 100)); p.prev = old; tTrack(p.id); return [{ rank: rankOf(p), score: p.score, tier: p.tier }] },
+    tourney_levels(b) { const p = me(b), L = b.p_levels || [], V = b.p_points || []; if (L.length !== V.length || L.length > 60) throw new Error('bad values'); tTrack(p.id);
+      for (const m of S.members.filter(x => x.player === p.id && x.status === 'joined')) { const t = S.tourneys.find(x => x.id === m.t); if (tStatus(t) !== 'live') continue;
+        L.forEach((lv, i) => { if (lv >= m.base_level && lv < p.level && lv > (m.lv_last ?? m.base_level - 1)) { m.lv_n = (m.lv_n | 0) + 1; m.lv_pts = (m.lv_pts | 0) + Math.min(20, Math.max(5, V[i] | 0)); m.lv_last = lv } }) }
+      return true },
     submit_puzzle_stats(b) { const p = me(b); p.pz_placed = Math.max(p.pz_placed, b.p_placed | 0); p.pz_done = Math.max(p.pz_done, b.p_done | 0); tTrack(p.id); return true },
     top_players(b) { return Object.values(S.players).filter(p => p.score > 0).sort((a, c) => c.score - a.score).slice(0, b?.p_limit || 50).map(p => row(p)) },
     player_rank(b) { const p = P(b.p_id); return p ? [row(p)] : [] },

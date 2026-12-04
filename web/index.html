@@ -3619,6 +3619,10 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       {id:'diamond',name:'DIAMOND',min:375,colors:['#f3faff','#78b2ff','#213f94']},{id:'silverback',name:'SILVERBACK',min:450,colors:['#f2f2f2','#8a8a8a','#151515']}
     ],DAILY_XP=25;
     const levelPar=level=>(120+2*level)*1000;
+    // Troop Tournament points for a new level (Paul 2026-12-04, "a level only gives me 10 points"): the clear's points with the level's
+    // size taken out, so every level is on one scale. Par, no assists, no chain = 10; fast, clean and chained up to 20; slow with help 5.
+    // The server (tourney_levels) clamps to 5-20 too; levels it never hears about (older apps, a lost offline report) count +10.
+    const tourneyLevelPts=(level,points)=>Math.max(5,Math.min(20,Math.round(points/(10*(1+level/10)))));
     function levelPoints(level,timeMs,assists){const speed=Math.min(2,Math.max(.5,levelPar(level)/Math.max(1,timeMs)));return Math.round(100*(1+level/10)*speed*Math.max(.5,1-.05*assists))}
     const ratingOf=scores=>Math.round([...scores].sort((a,b)=>b-a).slice(0,10).reduce((a,b)=>a+b,0)/10);
     const liveStreak=()=>{const {count,lastDate}=progress.streak;return lastDate===localDate()||lastDate===localDate(-1)?count:0};
@@ -3651,13 +3655,14 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       if(firstToday){streak.count=streak.lastDate===localDate(-1)?streak.count+1:1;streak.lastDate=today}
       const assists=(state.easy?UNDOS_PER_LEVEL_EASY:UNDOS_PER_LEVEL)-state.undosLeft+state.shuffles+state.hintsUsed,comboBest=state.chain?.best||0,points=Math.round(levelPoints(level,time,assists)*(1+chainBonus(comboBest))),stats=progress.stats,ratingBefore=ratingOf(stats.scores);
       const xpGain=points+(firstToday?DAILY_XP:0),totalBefore=stats.xp;stats.xp+=xpGain;if(!state.easy)stats.scores=[...stats.scores,points].slice(-20);
-      const reached=progress.level<=level;progress.level=Math.max(progress.level,level+1);saveProgress();renderStreak();if(firstToday)syncReminders();state.rankSync=syncProfile();postGameCenterScores();state.duoFind=state.easy?null:duoTryFind(level,state.rankSync);
+      const reached=progress.level<=level,tourneyPts=tourneyLevelPts(level,points);if(reached&&tourneysOn())progress.tourneyLv=[...(progress.tourneyLv||[]),[level,tourneyPts]].slice(-60);
+      progress.level=Math.max(progress.level,level+1);saveProgress();renderStreak();if(firstToday)syncReminders();state.rankSync=syncProfile();postGameCenterScores();state.duoFind=state.easy?null:duoTryFind(level,state.rankSync);
       if(!state.easy){const k=recordKey(level,state.pack);queueRecordTime(level,state.pack,time);state.recordSync=state.rankSync.then(()=>flushTimes()).then(out=>out?.[k]??null,()=>null)}else state.recordSync=null;
       // The leaderboard score is the grand total (every point earned, = XP; Paul 2026-12-03: a score that went down read as the game
       // taking points away). Rating (best 10 of the last 20 Normal clears) only sets the tier now. counted: this clear made that best 10.
       const rating=ratingOf(stats.scores),counted=!state.easy&&[...stats.scores].sort((a,b)=>b-a).slice(0,10).includes(points);
       return{level,time,previous,newRecord,best:times[level],firstToday,frozen,streak:streak.count,easy:state.easy,reached,points,xpGain,ratingBefore,rating,comboBest,
-        scoreBefore:totalBefore,score:stats.xp,counted}
+        scoreBefore:totalBefore,score:stats.xp,counted,tourneyPts}
     }
     // Level complete (mockup D, 2026-10-19): a random monkey from the board on a gold card under a wooden LEVEL N CLEAR! sign, the time
     // big with a NEW BEST! stamp slammed onto it, then points / XP / chain tiles and the rank bar. NEXT LEVEL works from the first frame;
@@ -3723,7 +3728,8 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const label=()=>{$('#winHeadLabel').textContent=`${loc('SCORE')} · ${loc(tier.name)}`},rankEl=$('#winRankCol'),delta=$('#winScoreDelta'),d=r.score-r.scoreBefore;
       {const n=fmtShort(Math.max(r.score,r.scoreBefore)).length;$('#winScoreNow').className=n>9?'huge':n>7?'long':''}$('#winTier').hidden=r.easy;$('#winTierBadge').innerHTML=tierBadge(r.easy?tier:before,34);label();delta.textContent='';delta.className='';
       const tierLine=$('#winTierLine'),tPill=$('#winTourney');tierLine.hidden=tPill.hidden=true;
-      // In a live Troop Tournament you've joined: a new level is +10 tournament points (the server's rule; replays don't score). The place
+      // In a live Troop Tournament you've joined: a new level is +5 to +20 tournament points by how well it went (+10 until the server has
+      // the 2026-12-04 SQL; replays don't score). The place
       // is worked out here from the standings plus this clear, so it shows at once (the server catches up through flushSync).
       const tn=tourneysOn()?tourneyNow():null,inTourney=!!tn&&tn.status==='live'&&tn.my_status==='joined'&&Date.parse(tn.ends_at)>tNow();
       const setRank=(n,sub,up)=>{$('#winRankNum').replaceChildren(...up?[Object.assign(document.createElement('i'),{textContent:'▲'})]:[],`#${n}`);$('#winRankSub').textContent=sub;rankEl.hidden=false};
@@ -3743,7 +3749,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         why.textContent=loc(r.counted?'ONE OF YOUR BEST 10 LEVELS!':'NOT IN YOUR BEST 10');
         tierLine.replaceChildren(b,dr?`${loc('TIER PTS')} · `:'· ',next?loc('{0} TO {1}',next.min-r.rating,loc(next.name)):loc('TOP TIER'),why);tierLine.hidden=false;fitWinLine(tierLine);
         pop(tierLine,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],260)}
-      if(inTourney){const pts=r.reached?10:0,tr2=document.createElement('span');tr2.className='tr';tr2.textContent='🏆';
+      if(inTourney){const pts=r.reached?(progress.tourneyScaled?r.tourneyPts:10):0,tr2=document.createElement('span');tr2.className='tr';tr2.textContent='🏆';
         const st=tn.standings||[],mine=(st.find(x=>x.me)?.points??0)+pts,place=1+st.filter(x=>!x.me&&x.points>mine).length;
         const where=st.length>=2?` · ${loc('{0} OF {1}',ordinal(place).toUpperCase(),st.length)}`:'';
         if(pts){const n=document.createElement('b');n.textContent=`+${pts}`;tPill.replaceChildren(tr2,n,`${loc('TOURNAMENT PTS')}${where}`)}
@@ -4440,6 +4446,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.6',lines:[
+      'NEW: in a Troop Tournament, each new level now earns +5 to +20 by how well you play it. Fast, clean, chained clears earn the most.',
       'Fixed: tapping Owl Eyes again while a hint is showing no longer spends another one or leaves eyes stuck on the board.',
       'NEW: the Monkey Patriots puzzle series, six new paintings, plus two Christmas patriots for the holidays.',
       'NEW: tap ALL on the puzzle screen to see every puzzle at once, grouped by chapter and season, and jump straight to any of them.',
@@ -5280,7 +5287,7 @@ void main() {
     $('#homeTourney').onclick=()=>openTourney();$('#friendTourney').onclick=()=>openTourney();
     // The ticker carries the rules and, while invites are open, who the tournament is still waiting for (Paul 2026-11-30).
     const tTicker=(wait=null)=>{const bar=tEl('div','t-ticker'),track=tEl('div','t-ticker-track');bar.setAttribute('role','note');for(let i=0;i<2;i++){const r=tRules();r.className='t-ticker-run';if(wait){r.prepend(tEl('b','t-ticker-wait',wait),' · ')}if(i)r.setAttribute('aria-hidden','true');track.append(r)}bar.append(track);return bar};
-    const tRules=()=>{const p=tEl('p','t-rules');loc('+10 each new level · +3 each puzzle piece placed · +25 each puzzle finished').split(' · ').forEach((x,i)=>{if(i)p.append(' · ');p.append(tEl('span',null,x))});return p};
+    const tRules=()=>{const p=tEl('p','t-rules');loc(progress.tourneyScaled?'+5 to +20 each new level (play well, earn more) · +3 each puzzle piece placed · +25 each puzzle finished':'+10 each new level · +3 each puzzle piece placed · +25 each puzzle finished').split(' · ').forEach((x,i)=>{if(i)p.append(' · ');p.append(tEl('span',null,x))});return p};
     const tEl=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
     const tAvatar=a=>{const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=cardImage('thumb',CARD_DATA[avatarOk(a)?a:DEFAULT_AVATAR]);return img};
     const tBtn=(text,fn,primary=true)=>{const b=tEl('button',primary?'action primary':'link-btn',text);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){console.warn('[tourney]',e)}b.disabled=false};return b};
@@ -5338,6 +5345,10 @@ void main() {
     // Your own puzzle totals for tournament scoring (pieces placed, puzzles finished); the server keeps the highest it has seen.
     // Sent right before joining or starting a tournament, so the server's join snapshot holds your real puzzle totals (2026-11-30: a
     // player whose totals had never been sent joined with 0, and their whole puzzle history then scored as tournament play).
+    // New levels' tournament points (tourneyLevelPts), sent after submit_score so the server knows the level was reached. Kept until the
+    // server takes them; tourneyScaled notes the server has the 2026-12-04 SQL, so the clear box and rules show 5-20 instead of +10.
+    function sendTourneyLevels(){const q=progress.tourneyLv||[];if(!q.length)return Promise.resolve();
+      return lbCall('tourney_levels',{...lbAuth(),p_levels:q.map(x=>x[0]),p_points:q.map(x=>x[1])}).then(()=>{progress.tourneyLv=(progress.tourneyLv||[]).filter(x=>!q.includes(x));progress.tourneyScaled=true;saveProgress()},()=>{})}
     const sendPuzzleStats=()=>lbCall('submit_puzzle_stats',{...lbAuth(),...tourneyStats()}).catch(()=>{});
     function tourneyStats(){const p=puzzleSave();let placed=0;for(const k in p.placed)placed+=(p.placed[k]||[]).length;return{p_placed:placed,p_done:(p.done||[]).length}}
 
@@ -5665,7 +5676,7 @@ void main() {
       // gen: a change made while this post is in flight (a rename...) has a newer syncGen, so it stays pending and posts right after.
       const gen=progress.syncGen||0;
       lbSyncing=lbCall('submit_score',{p_id:p.id,p_secret:p.secret,p_name:p.name,p_rating:ratingOf(progress.stats.scores),p_xp:progress.stats.xp,p_streak:liveStreak(),p_level:progress.level})
-        .then(rows=>{const before=progress.rank??null,after=rows[0]?.rank??null,oldScore=progress.lbScore??null;if((progress.syncGen||0)===gen)progress.pendingSync=false;else setTimeout(flushSync,0);progress.rank=after;progress.lbScore=rows[0]?.score??oldScore;saveProgress();flushAvatar();if(tourneysOn())lbCall('submit_puzzle_stats',{...lbAuth(),...tourneyStats()}).then(()=>refreshTourneys(true)).catch(()=>{});return{before,after,oldScore}}).catch(e=>{console.warn('[lb] submit_score',e?.message)}).finally(()=>{lbSyncing=null});return lbSyncing
+        .then(rows=>{const before=progress.rank??null,after=rows[0]?.rank??null,oldScore=progress.lbScore??null;if((progress.syncGen||0)===gen)progress.pendingSync=false;else setTimeout(flushSync,0);progress.rank=after;progress.lbScore=rows[0]?.score??oldScore;saveProgress();flushAvatar();if(tourneysOn())sendTourneyLevels().then(()=>lbCall('submit_puzzle_stats',{...lbAuth(),...tourneyStats()})).then(()=>refreshTourneys(true)).catch(()=>{});return{before,after,oldScore}}).catch(e=>{console.warn('[lb] submit_score',e?.message)}).finally(()=>{lbSyncing=null});return lbSyncing
     }
     addEventListener('online',()=>flushSync().then(flushTimes));
     // World records (level_records in supabase/leaderboard.sql): the fastest Normal clear of each level, shared by every player since

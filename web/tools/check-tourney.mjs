@@ -44,6 +44,16 @@ try {
   await b.evaluate(`(progress.level=Math.max(1,progress.level-2),saveProgress(),syncProfile())`); await sleep(500);
   const me3 = await b.evaluate(`refreshTourneys(true).then(()=>JSON.stringify(tourneyNow().standings.find(x=>x.me)))`).then(JSON.parse);
   c.ok(me3.points === me.points, 'replaying older levels adds nothing', me3.points);
+  c.section('level points by how well it went (2026-12-04)');
+  const tp = await b.evaluate(`JSON.stringify({par40:tourneyLevelPts(40,levelPoints(40,levelPar(40),0)),wr327:tourneyLevelPts(327,8088),slow:tourneyLevelPts(100,levelPoints(100,levelPar(100)*3,8))})`).then(JSON.parse);
+  c.ok(tp.par40 === 10 && tp.wr327 === 20 && tp.slow === 5, 'par = 10, Paul\'s 0:36 world record = 20, slow with help = 5', tp);
+  await b.evaluate(`(()=>{progress.level+=2;const L=progress.level;progress.tourneyLv=[[L,20],[L+1,5]];progress.level+=2;saveProgress();return syncProfile()})()`); await sleep(900);
+  const me4 = await b.evaluate(`refreshTourneys(true).then(()=>JSON.stringify({me:tourneyNow().standings.find(x=>x.me),q:progress.tourneyLv.length,on:progress.tourneyScaled}))`).then(JSON.parse);
+  c.ok(me4.me.points === me.points + 25 && me4.me.levels === 5, 'a 20 and a 5 add 25 (not 20)', {before: me.points, after: me4.me.points, levels: me4.me.levels});
+  c.ok(me4.q === 0 && me4.on === true, 'queue sent, app knows the server scores by quality', me4);
+  await b.evaluate(`(()=>{const L=progress.level;progress.tourneyLv=[[L-2,20],[L-1,20],[L,20]];saveProgress();return syncProfile()})()`); await sleep(900);
+  const me5 = await b.evaluate(`refreshTourneys(true).then(()=>JSON.stringify(tourneyNow().standings.find(x=>x.me)))`).then(JSON.parse);
+  c.ok(me5.points === me4.me.points, 'resent or not-yet-reached levels add nothing', {before: me4.me.points, after: me5.points});
   await b.evaluate(`(openTourney(),1)`); await sleep(900); await shot('3-standings');
   await b.evaluate(`(closeTourney(),renderHome(),1)`); await sleep(600);
   const chip = await b.evaluate(`document.querySelector('#homeTourney').hidden?'hidden':document.querySelector('#homeTourney').textContent`);
@@ -71,7 +81,7 @@ try {
   await b.evaluate(`(progress.level+=5,saveProgress(),syncProfile())`); await sleep(700);
   const mine = await b.evaluate(`refreshTourneys(true).then(()=>JSON.stringify(tr.state.tourneys.find(t=>t.host.name==='Paul')))`).then(JSON.parse);
   c.ok(mine.status === 'finished', 'deadline passed: finished');
-  c.ok(mine.standings.find(x => x.me).points === me.points, 'levels after the deadline do not count', mine.standings.find(x => x.me).points);
+  c.ok(mine.standings.find(x => x.me).points === me5.points, 'levels after the deadline do not count', mine.standings.find(x => x.me).points);
   await b.evaluate(`(renderHome(),1)`); await sleep(500);
   const chip2 = await b.evaluate(`document.querySelector('#homeTourney').textContent`);
   c.ok(/over/i.test(chip2), 'home chip says it is over', chip2);
