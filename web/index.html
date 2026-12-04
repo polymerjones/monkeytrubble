@@ -4932,7 +4932,12 @@ void main() {
       pz.inGame=inGame;pz.resume=inGame&&state.clock.startedAt!=null;if(inGame)pauseClock();
       pz.modeBefore=perf.states.mode;perf.state('mode','puzzle');const open=puzzlesOpen(),{got,placed}=puzzleSave(),loose=open.find(e=>(got[e.key]||[]).length>(placed[e.key]||[]).length)?.key,n=loose??currentPuzzle()??[...open].reverse().find(e=>(got[e.key]||[]).length)?.key??open[0].key;pz.n=n;$('#pzGallery').hidden=true;$('#puzzleScreen').hidden=false;syncBoardCovered();gcAccessPoint();renderPuzzle();
       // Smart open (Paul 2026-12-03): pieces waiting to be placed open the puzzle they belong to; nothing to place opens the gallery.
-      if(pz.mode==='mine'&&!pzLab&&!piecesWaiting()){renderPzGallery();$('#pzGallery').hidden=false;$('#pzgList').scrollTop=0}
+      // Shared pieces count too (Paul 2026-12-03: 2 shared pieces waiting, and it opened the gallery): they open SHARED. The shared state
+      // may still be loading, so the gallery shows and gives way to SHARED if pieces turn out to be waiting there.
+      if(pz.mode==='mine'&&!pzLab&&!piecesWaiting()){const toShared=()=>{pz.mode='shared';pz.picking=false;duoUnseen=0;$('#pzGallery').hidden=true;if(duo.view)pz.n=duo.view.key;renderPuzzle()};
+        if(sharedOn()&&sharedWaiting()>0)toShared();
+        else{renderPzGallery();$('#pzGallery').hidden=false;$('#pzgList').scrollTop=0;
+          if(sharedOn())loadDuo().then(()=>{if(!$('#puzzleScreen').hidden&&pz.mode==='mine'&&!$('#pzGallery').hidden&&sharedWaiting()>0)toShared()})}}
       if(!reduceMotion.matches){$('#puzzleScreen').animate([{opacity:0},{opacity:1}],{duration:220});$('#pzBoard').animate([{opacity:0,transform:'translateY(40px) scale(.92)'},{opacity:1,transform:'translateY(-4px) scale(1.01)',offset:.7},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'})}playSound('pickup',{volume:.2,rate:1.2})}
     function closePuzzle(){const el=$('#puzzleScreen');if(el.hidden||pzLab)return;pzDragEnd();pzClearLive();pzSweep();perf.state('mode',pz.modeBefore||'home');
       const done=()=>{el.hidden=true;syncBoardCovered();gcAccessPoint();renderPuzzleBadge();if(pz.inGame&&pz.resume&&$('#home').classList.contains('hidden'))startClock();pz.inGame=pz.resume=false};if(reduceMotion.matches)return done();el.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=done}
@@ -5144,6 +5149,8 @@ void main() {
     const duo={state:null,view:null,loading:null,placing:Promise.resolve(),claiming:false};
     const duoList=()=>(duo.state?.duos||[]).filter(d=>d.status==='active'||d.status==='done');
     function pzSave(){return pz.mode==='shared'&&duo.view?duo.view:puzzleSave()}
+    // Pieces found in the shown shared puzzle (by you or your partner) that aren't placed yet.
+    const sharedWaiting=()=>{const v=duo.view;if(!v||v.done.length)return 0;return Math.max(0,(v.got[v.key]||[]).length-(v.placed[v.key]||[]).length)};
     // A puzzle that's going (or finished, to look at and share), unless the player asked to start a new one.
     const sharedReady=()=>!pz.picking&&['active','done'].includes(duo.state?.duo?.status)&&!!duo.view;
     function duoView(st){const d=st?.duo;if(!d||!['active','done'].includes(d.status))return null;const key=SHARED_ART.some(e=>e.key===d.art)?d.art:SHARED_ART[0].key,ps=st.pieces||[];
