@@ -849,6 +849,7 @@
     .hero-title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 12px;border-radius:inherit;
       background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--ht-c,#7dff9a) 22%,#0b2513),#04130a 80%);box-shadow:inset 0 0 0 2px var(--ht-c,#7dff9a),inset 0 0 28px color-mix(in srgb,var(--ht-c,#7dff9a) 30%,transparent);
       text-align:center;opacity:0;pointer-events:none;overflow:hidden}
+    .hero-title.up{pointer-events:auto}  /* catches taps while shown, so the hero card under it can't open its (empty) lightbox */
     .hud .featured-card .featured-kicker{z-index:21;white-space:nowrap}
     .hero-title small{color:var(--ht-c,#7dff9a);font:900 .62em system-ui,sans-serif;letter-spacing:.18em;white-space:nowrap}
     .hero-title .ht-lv{color:#fff;font:400 2.3em/1 var(--display,'Lilita One',system-ui);letter-spacing:.04em;white-space:nowrap;text-shadow:0 3px 0 #0008}
@@ -2599,13 +2600,14 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       h.style.fontSize=`${16*Math.max(1,Math.min(1.7,card.clientHeight/150,card.clientWidth/260))}px`;
       const cs=getComputedStyle(h),room=h.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-12;for(const t of h.querySelectorAll('small,b')){t.style.fontSize='';for(let i=0;i<5&&t.offsetWidth>room;i++)t.style.fontSize=`${parseFloat(getComputedStyle(t).fontSize)*room/t.offsetWidth*.98}px`}
       const k=heroKicker(),pr=card.getBoundingClientRect();k.style.translate='';const kr=k.getBoundingClientRect();k.style.translate=`${pr.left+pr.width/2-(kr.left+kr.width/2)}px 0`}
-    function heroTitleOn(hold){const h=$('#heroTitle');clearTimeout(heroTitleTimer);h.getAnimations().forEach(a=>a.cancel());heroTitleUp=true;fitHeroTitle();setTimeout(fitHeroTitle,240);
-      h.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:260,delay:250,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
-      heroTitleTimer=setTimeout(()=>heroTitleOff(false),250+hold)}
-    function heroTitleOff(fast){if(!heroTitleUp)return;heroTitleUp=false;clearTimeout(heroTitleTimer);const h=$('#heroTitle'),k=heroKicker(),ms=fast?200:480,cur=+getComputedStyle(h).opacity;h.getAnimations().forEach(a=>a.cancel());
+    function heroTitleOn(hold){const h=$('#heroTitle');clearTimeout(heroTitleTimer);h.getAnimations().forEach(a=>a.cancel());heroTitleUp=true;h.classList.add('up');fitHeroTitle();requestAnimationFrame(fitHeroTitle);setTimeout(fitHeroTitle,240);
+      h.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-out',fill:'both'});
+      heroTitleTimer=setTimeout(()=>heroTitleOff(false),hold+250)}
+    function heroTitleOff(fast){if(!heroTitleUp)return;heroTitleUp=false;clearTimeout(heroTitleTimer);const h=$('#heroTitle'),k=heroKicker(),ms=fast?130:480,cur=+getComputedStyle(h).opacity;h.getAnimations().forEach(a=>a.cancel());
       h.animate([{opacity:cur,filter:'blur(0px)'},{opacity:0,filter:'blur(6px)'}],{duration:ms,easing:'ease-in',fill:'forwards'});
-      k.animate([{opacity:1},{opacity:0,offset:.5},{opacity:1}],{duration:ms*1.4});setTimeout(()=>{if(heroTitleUp)return;if(k.dataset.was!=null)k.textContent=k.dataset.was;delete k.dataset.was;k.style.translate=''},ms*.7)}
-    addEventListener('pointerdown',e=>{if(heroTitleUp&&e.target.closest?.('#board'))heroTitleOff(true)},true);
+      k.animate([{opacity:1},{opacity:0,offset:.5},{opacity:1}],{duration:ms*1.4});setTimeout(()=>{if(!heroTitleUp)h.classList.remove('up')},ms+150);setTimeout(()=>{if(heroTitleUp)return;if(k.dataset.was!=null)k.textContent=k.dataset.was;delete k.dataset.was;k.style.translate=''},ms*.7)}
+    addEventListener('pointerdown',e=>{if(heroTitleUp&&e.target.closest?.('#board,#heroTitle'))heroTitleOff(true)},true);
+    $('#heroTitle').addEventListener('click',e=>{e.stopPropagation();e.preventDefault()});
     addEventListener('resize',()=>requestAnimationFrame(fitHeroTitle));
     function showLevelBanner(){if(!$('#home').classList.contains('hidden')||ex.busy||state.tutorial)return;const lv=state.level,ch=chapterFor(lv),el=$('#levelBanner'),first=lv===ch.from&&lv>1;
       $('#bannerChapter').textContent=`${first&&ex.titled!==lv?loc('NEW CHAPTER · '):''}${loc('CHAPTER {0}',`${ch.number}${ch.plus?'+':''}`)} · ${loc(ch.name)}`;{const f=first&&state.pack!=='halloween'?(ch.featured||[]).filter(id=>CARD_DATA[id]).map(cardName):[],t=ch.boss?loc('BOSS LEVEL · THE ORIGINAL TROOP'):f.length?loc('FEATURED: {0}',f.join(' · ')):'';$('#bannerFeatured').textContent=t;$('#bannerFeatured').hidden=!t}
@@ -4481,6 +4483,7 @@ void main() {
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.6',lines:[
+      'NEW: a new puzzle, Monkey Trubble VII: the glowing MT sign deep in the jungle. Build it on your own or with a friend in Shared Puzzles.',
       'The level title now shows on the current-card panel, so the board is clear from the start. Tap a card and it steps aside at once.',
       'NEW: in a Troop Tournament, each new level now earns +5 to +20 by how well you play it. Fast, clean, chained clears earn the most.',
       'Fixed: tapping Owl Eyes again while a hint is showing no longer spends another one or leaves eyes stuck on the board.',
@@ -4796,7 +4799,7 @@ void main() {
     function showHome(){perf.state('mode','home');syncBylinePoly();setMusicTension(0);comboEdgeOff();setTimeout(syncAmbience,0);playMusic('home');clearDust();closeLightbox({instant:true});$('#homeByline').textContent=loc(BYLINES[rand(BYLINES.length)]);if(state.clock.startedAt!=null){pauseClock();state.clock.resume=true}$('#overlay').classList.remove('show');$('#winOverlay').classList.remove('show');renderHome();pickHomeBg();clearTimeout(homeGoneTimer);document.body.classList.remove('home-gone');$('#home').classList.remove('hidden');syncHomeSnow();syncTheme();gcAccessPoint();buildHomeTicker()}
     function playFromHome({tutorial=false,sim=false}={}){
         // FX.lightPreload: let go of the home ticker's 24 big card images while playing (it is rebuilt, freshly shuffled, on the way home).
-      $('#home').classList.add('hidden');if(FX.lightPreload)$('#homeTicker').replaceChildren();gcAccessPoint();homeStingPending=false;setTimeout(showLevelBanner,250);setTimeout(syncAmbience,300);setTimeout(()=>ambient.wake(),350);unlockAudio();syncTheme();
+      $('#home').classList.add('hidden');if(FX.lightPreload)$('#homeTicker').replaceChildren();gcAccessPoint();homeStingPending=false;showLevelBanner();setTimeout(syncAmbience,300);setTimeout(()=>ambient.wake(),350);unlockAudio();syncTheme();
       // Resume the level in progress; anything finished or behind the saved level starts fresh.
       const resumable=state.tiles.length&&state.level===progress.level&&!state.over&&state.history.length&&!state.tutorial;
       // Anyone who hasn't finished or skipped the tutorial plays it first, once, whatever their level (players who had the game before
@@ -4871,6 +4874,8 @@ void main() {
       {key:'xmas-scene-1',img:'xmas-scene-1',name:'Snowy Jungle',seed:114,when:()=>christmasSeason()},{key:'xmas-scene-2',img:'xmas-scene-2',name:'Frosted Forest',seed:115,when:()=>christmasSeason()},
       // Monkey Patriots (Paul 2026-12-03): the patriot cards as 9:16 portraits (their own gallery section), and their Christmas cards in season.
       {key:'xmas-patriot-1',img:'xmas-patriot-1',name:'Jolly Patriot',seed:122,when:()=>christmasSeason()},{key:'xmas-patriot-2',img:'xmas-patriot-2',name:'Sweater Patriot',seed:123,when:()=>christmasSeason()},
+      // The glowing MT sign in the jungle (Paul 2026-12-04): a Specials puzzle, and also a Shared Puzzles painting (together-6).
+      {key:'mt-glow',img:'mt-glow',name:'Monkey Trubble VII',seed:124},
       ...[1,2,3,4,5,6].map(i=>({key:`patriot-${i}`,img:`patriot-${i}`,name:`Monkey Patriot ${['I','II','III','IV','V','VI'][i-1]}`,seed:115+i,series:'patriots'}))];
     const puzzleOf=key=>PUZZLES.find(e=>e.key===key||String(e.key)===String(key))||PUZZLES[0];
     // The Lab's sandbox (?puzzlelab, holo-lab/puzzle-feel.html): every piece of every puzzle found, none placed, nothing saved or rewarded.
@@ -5207,7 +5212,8 @@ void main() {
     // turns it on for everyone (dev mode always sees it).
     const SHARED_PUZZLES_LIVE=true,SHARED_PIECE_CHANCE=.6;
     // Paul's Together paintings (2026-11-17): the four posters, then the banana-sharing painting.
-    const SHARED_ART=[{key:'together-1',img:'together-1',name:'Banana Giggles',seed:201},{key:'together-2',img:'together-2',name:'Sunset Grooming',seed:202},{key:'together-3',img:'together-3',name:'Best Buds',seed:203},{key:'together-4',img:'together-4',name:'High Five!',seed:204},{key:'together-5',img:'together-5',name:'Sharing Is Caring',seed:205}];
+    const SHARED_ART=[{key:'together-1',img:'together-1',name:'Banana Giggles',seed:201},{key:'together-2',img:'together-2',name:'Sunset Grooming',seed:202},{key:'together-3',img:'together-3',name:'Best Buds',seed:203},{key:'together-4',img:'together-4',name:'High Five!',seed:204},{key:'together-5',img:'together-5',name:'Sharing Is Caring',seed:205},
+      {key:'together-6',img:'mt-glow',name:'Glow Together',seed:206}];  // Paul 2026-12-04: same painting as the mt-glow puzzle, its own cut
     PUZZLES.push(...SHARED_ART.map(e=>({...e,shared:true,when:()=>false})));
     // Several at once (Paul 2026-11-18): up to 5, one per friend. duo.state is the shown puzzle (pz.duo) plus 'duos', the list of all of
     // them; ‹ › step through the list like MINE steps through puzzles, and › after the last one opens the invite page.

@@ -1128,6 +1128,7 @@ window.ES_TEXT={
   "Monkey Trubble V":"Monkey Trubble V",
   "The Grab":"El zarpazo",
   "Monkey Trubble VI":"Monkey Trubble VI",
+  "Monkey Trubble VII":"Monkey Trubble VII",
   "Snowy Jungle":"Selva nevada",
   "Frosted Forest":"Bosque escarchado",
   // 1.1.3 rate
@@ -1141,6 +1142,7 @@ window.ES_TEXT={
   "NEW: Six more puzzles to build, plus two snowy Christmas scenes from December 1.":"NUEVO: Seis puzzles más para armar, y dos escenas navideñas nevadas desde el 1 de diciembre.",
   "A RATE MONKEY TRUBBLE button in Settings, for whenever you feel like it. The game will never ask.":"Un botón CALIFICA MONKEY TRUBBLE en Ajustes, para cuando te apetezca. El juego nunca te lo pedirá.",
   // 1.1.3 tournaments
+  "NEW: a new puzzle, Monkey Trubble VII: the glowing MT sign deep in the jungle. Build it on your own or with a friend in Shared Puzzles.":"NUEVO: un puzle nuevo, Monkey Trubble VII: el letrero MT brillando en lo profundo de la selva. Ármalo tú solo o con un amigo en Puzles compartidos.",
   "The level title now shows on the current-card panel, so the board is clear from the start. Tap a card and it steps aside at once.":"El título del nivel ahora aparece en el panel de la carta actual, así el tablero queda libre desde el principio. Toca una carta y se aparta al instante.",
   "NEW: in a Troop Tournament, each new level now earns +5 to +20 by how well you play it. Fast, clean, chained clears earn the most.":"NUEVO: en un Torneo de la Tropa, cada nivel nuevo da de +5 a +20 según lo bien que lo juegues. Los niveles rápidos, limpios y con cadena dan más.",
   "Fixed: tapping Owl Eyes again while a hint is showing no longer spends another one or leaves eyes stuck on the board.":"Arreglado: tocar Ojos de Búho otra vez mientras se ve una pista ya no gasta otro ni deja ojos pegados en el tablero.",
@@ -1377,6 +1379,7 @@ window.ES_TEXT={
   "Best Buds":"Mejores amigos",
   "High Five!":"¡Choca esos cinco!",
   "Sharing Is Caring":"Compartir es querer",
+  "Glow Together":"Brillamos juntos",
   "🍌 {0} nudged you: “{1}”":"🍌 {0} te ha dado un toque: “{1}”",
   "🐒 {0} wants to be friends!":"🐒 ¡{0} quiere ser tu amigo!",
   "🐒 Someone wants to be your friend!":"🐒 ¡Alguien quiere ser tu amigo!",

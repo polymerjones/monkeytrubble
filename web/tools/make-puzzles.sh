@@ -45,6 +45,8 @@ sips -s format jpeg -c 1304 733 --cropOffset 368 151 "$EXTRA/patriot-4.png" --ou
 # Their Christmas cards (2:3), as seasonal puzzles.
 cut916 "../source/art/seasons/christmas/cards/monkey-patriot.jpg" xmas-patriot-1
 cut916 "../source/art/seasons/christmas/cards/parade-patriot.jpg" xmas-patriot-2
+# The glowing MT sign in the jungle (Paul 2026-12-04, 2:3): a normal puzzle and a Shared Puzzles painting.
+cut916 "$EXTRA/mt-glow.jpg" mt-glow
 build "art/home/bg-A.jpg" bg-A
 build "../source/art/brand/vertical icon B.jpg" brand-grab
 build "../source/art/brand/title option 2.jpg" brand-title
