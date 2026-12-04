@@ -1142,6 +1142,9 @@ window.ES_TEXT={
   "NEW: Six more puzzles to build, plus two snowy Christmas scenes from December 1.":"NUEVO: Seis puzzles más para armar, y dos escenas navideñas nevadas desde el 1 de diciembre.",
   "A RATE MONKEY TRUBBLE button in Settings, for whenever you feel like it. The game will never ask.":"Un botón CALIFICA MONKEY TRUBBLE en Ajustes, para cuando te apetezca. El juego nunca te lo pedirá.",
   // 1.1.3 tournaments
+  "The level-clear screen glides its results in smoothly and fits smaller phones, so NEXT LEVEL is always on screen.":"La pantalla de nivel superado muestra los resultados con suavidad y cabe en teléfonos más pequeños, así SIGUIENTE NIVEL siempre está a la vista.",
+  "The sleigh bells at the start of Christmas levels are quieter.":"Los cascabeles al empezar los niveles de Navidad ahora suenan más suaves.",
+  "The sound button now sits next to the puzzle button at the top, where nothing covers it.":"El botón de sonido ahora está junto al botón de puzles, arriba, donde nada lo tapa.",
   "NEW: a new puzzle, Monkey Trubble VII: the glowing MT sign deep in the jungle. Build it on your own or with a friend in Shared Puzzles.":"NUEVO: un puzle nuevo, Monkey Trubble VII: el letrero MT brillando en lo profundo de la selva. Ármalo tú solo o con un amigo en Puzles compartidos.",
   "The level title now shows on the current-card panel, so the board is clear from the start. Tap a card and it steps aside at once.":"El título del nivel ahora aparece en el panel de la carta actual, así el tablero queda libre desde el principio. Toca una carta y se aparta al instante.",
   "NEW: in a Troop Tournament, each new level now earns +5 to +20 by how well you play it. Fast, clean, chained clears earn the most.":"NUEVO: en un Torneo de la Tropa, cada nivel nuevo da de +5 a +20 según lo bien que lo juegues. Los niveles rápidos, limpios y con cadena dan más.",

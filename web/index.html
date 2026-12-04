@@ -1199,6 +1199,7 @@
     #winOverlay .win-body{display:contents}
     /* The NEW BEST! stamp is slammed on top of everything under the time, the record pill included (Paul 2026-11-18). */
     #winOverlay .win-time{position:relative;z-index:3}
+    #winOverlay :is(.win-hero,#winTime){transition:height .42s cubic-bezier(.22,.8,.24,1),font-size .42s cubic-bezier(.22,.8,.24,1)}  /* winGlide's fit */
     #winOverlay .win-dialog::before,#winOverlay .win-dialog::after,#winOverlay .win-level::before,#winOverlay .win-level::after{display:none}
     #winOverlay .win-hero{position:relative;flex:none;height:min(30vh,252px);aspect-ratio:176/252;margin-top:6px}
     #winOverlay .win-hero-card{position:absolute;inset:0;rotate:-4deg;border-radius:16px;padding:5px;background:linear-gradient(160deg,#fff1a6,#f6c22e 40%,#c98a12);box-shadow:0 18px 36px #000c,0 0 40px #ffcf3a55}
@@ -3713,6 +3714,31 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     let winShow={skip(){}};
     // Leaving the win screen waits for the show to end (so the climb plays first), but at most ~3s for a slow leaderboard; a climb already on screen is always seen out.
     async function winSettled(s){await Promise.race([s.winDone,new Promise(res=>setTimeout(res,3000))]);if(s.climbShown)await s.winDone;s.winLeft=true}
+    // Level clear, busy screens (Paul 2026-12-04): rows appear one by one in a centred stack, so each new row used to shove the rest
+    // up in one frame. While the screen is up, rows that move glide to their new place, and when everything won't fit (iPhone 14 and
+    // smaller with world record + tournament + chapter rows) the card art, then the big time, shrink smoothly, and sideways the whole
+    // results column zooms down, so NEXT LEVEL is always on screen without scrolling. It only ever shrinks during one show.
+    const WIN_GLIDE='.win-hero,.win-time,#winBadge,#winWorld,.win-head,#winTourney,.win-lines,#winStreak,#winChapter,#winUnlock,#winRank,#nextLevel,#winHome';
+    function winGlide(s){
+      const dlg=$('.win-dialog'),hero=$('#winHero'),time=$('#winTime'),body=$('.win-body'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for(const e of [hero,time,body])e.style.removeProperty(e===hero?'height':e===time?'font-size':'zoom');
+      const heroH=hero.offsetHeight,timeF=parseFloat(getComputedStyle(time).fontSize),last=new Map(),until=performance.now()+30000;let busy=0,hf=1,tf=1,zf=1;
+      const fit=over=>{const side=getComputedStyle(hero).gridColumnStart==='1'&&getComputedStyle(dlg).display==='grid';
+        if(!side&&hf>.45){hf=Math.max(.45,(heroH*hf-over-6)/heroH);hero.style.height=`${(heroH*hf).toFixed(1)}px`;return true}
+        if(tf>.7){tf=Math.max(.7,tf-Math.max(.06,(over+6)/timeF*1.4));time.style.fontSize=`${(timeF*tf).toFixed(1)}px`;return true}
+        if(side&&zf>.8){zf=Math.max(.8,zf*(dlg.clientHeight-8)/(dlg.clientHeight+over));body.style.zoom=zf.toFixed(3);return true}
+        return false};
+      const tick=now=>{  // while a fit eases sizes, rows creep a few px a frame on their own: only real jumps (>10px) glide then
+        if(s!==state||!$('#winOverlay').classList.contains('show')||now>until)return;
+        // Overflow from layout boxes (offsetTop/Height ignore the glides' translate, which would otherwise read as overflow and loop).
+        // Upright, NEXT LEVEL's auto top margin soaks up spare room, so that gap (beyond 14px) is room too, not content.
+        let top=1e9,bot=-1e9,above=-1e9;const nx=$('#nextLevel');for(const e of dlg.querySelectorAll(WIN_GLIDE)){if(e.hidden||!e.offsetParent)continue;const b=e.offsetTop+e.offsetHeight;top=Math.min(top,e.offsetTop);bot=Math.max(bot,b);if(e!==nx&&e.id!=='winHome')above=Math.max(above,b)}
+        const cs=getComputedStyle(dlg),gap=Math.max(0,nx.offsetTop-above-14),over=(bot-top-gap)*zf+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)-dlg.clientHeight;if(now>busy&&over>1&&fit(over))busy=now+460;
+        for(const e of dlg.querySelectorAll(WIN_GLIDE)){if(e.hidden||!e.offsetParent){last.delete(e);continue}
+          const y=e.offsetTop*zf,p=last.get(e);last.set(e,y);
+          if(p!=null&&!calm&&Math.abs(y-p)>(now>busy?1:10))e.animate([{translate:`0 ${(p-y).toFixed(1)}px`},{translate:'0 0'}],{duration:440,easing:'cubic-bezier(.22,.8,.24,1)',composite:'add'})}
+        requestAnimationFrame(tick)};
+      requestAnimationFrame(tick)}
     async function showLevelComplete(r){
       const s=state,overlay=$('#winOverlay'),steps=[...overlay.querySelectorAll('.win-step')],badge=$('#winBadge'),show={on:false,waits:new Set()};
       show.skip=()=>{if(show.on)return;show.on=true;for(const w of show.waits)w();show.waits.clear();overlay.getAnimations({subtree:true}).forEach(a=>{if(a.effect?.getTiming().iterations!==Infinity&&a.animationName!=='raysTurn')a.finish()});steps.forEach(n=>{if(!n.hidden)n.style.opacity=1})};winShow=show;
@@ -3724,7 +3750,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       $('#levelBanner').getAnimations().forEach(a=>a.cancel());heroTitleOff(true);
       $('#winLevel').textContent=loc('LEVEL {0} CLEAR!',r.level);$('#winTime').textContent='0:00';badge.className='win-badge win-step';badge.replaceChildren();badge.style.display='';$('#winStamp').hidden=true;$('#winStreak').hidden=!r.firstToday;$('#nextLevel').disabled=false;
       {const syms=[...new Set(s.tiles.map(t=>t.symbol))].filter(x=>x!==JOKER&&x!==KEVIN&&x!==POLY),card=$('#winHeroCard');card.replaceChildren();if(syms.length)setSymbolContent(card,syms[rand(syms.length)],'hero')}
-      overlay.classList.add('show');overlay.scrollTop=0;$('.win-dialog').scrollTop=0;await wait(120);if(s!==state)return;
+      overlay.classList.add('show');overlay.scrollTop=0;$('.win-dialog').scrollTop=0;winGlide(s);await wait(120);if(s!==state)return;
       // The card drops in and lands; the sign stamps on.
       if(!show.on){$('#winHero').style.opacity=1;$('#winHero').animate([{opacity:0,transform:'translateY(-70px) rotate(-10deg) scale(.9)'},{opacity:1,transform:'translateY(6px) rotate(1deg) scale(1.02)',offset:.7},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'});await wait(260);stamp($('#winLevel'));explode($('#winLevel'));haptic('pairCleared')}else $('#winHero').style.opacity=1;
       await wait(400);if(s!==state)return;
@@ -4488,7 +4514,10 @@ void main() {
         holoBaseFor(HERO_IMAGES[KEVIN])},{timeout:2000})}
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
-    const RELEASE_NOTES={version:'1.1.6',lines:[
+    const RELEASE_NOTES={version:'1.1.7',lines:[
+      'The sound button now sits next to the puzzle button at the top, where nothing covers it.',
+      'The level-clear screen glides its results in smoothly and fits smaller phones, so NEXT LEVEL is always on screen.',
+      'The sleigh bells at the start of Christmas levels are quieter.',
       'NEW: a new puzzle, Monkey Trubble VII: the glowing MT sign deep in the jungle. Build it on your own or with a friend in Shared Puzzles.',
       'The level title now shows on the current-card panel, so the board is clear from the start. Tap a card and it steps aside at once.',
       'NEW: in a Troop Tournament, each new level now earns +5 to +20 by how well you play it. Fast, clean, chained clears earn the most.',
