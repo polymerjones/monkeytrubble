@@ -165,6 +165,7 @@ window.ES_TEXT={
   "ALL":"TODOS",
   "MONKEY PATRIOTS":"MONOS PATRIOTAS",
   "MILITANT MONKEYS":"MONOS MILITARES",
+  "The ENGLISH | ESPAÑOL switch on the welcome screen now shows only on your first visit; change the language any time in Settings.":"El selector ENGLISH | ESPAÑOL de la pantalla de bienvenida ahora solo aparece en tu primera visita; cambia el idioma cuando quieras en Ajustes.",
   "NEW: the Militant Monkeys puzzle series, sixteen new paintings, plus five more for Shared Puzzles.":"NUEVO: la serie de puzles Monos Militares, dieciséis cuadros nuevos, y cinco más para los Puzles Compartidos.",
   "Militant Monkey I":"Mono militar I",
   "Militant Monkey II":"Mono militar II",

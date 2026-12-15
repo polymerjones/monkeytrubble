@@ -495,7 +495,7 @@
     .ss-scrim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#1f4a1cf2,#061308fa 70%)}
     /* Reward chest (Paul's After Effects chest, 2026-10-24): one canvas flipbook over a scrim, rewards fan out below. */
     .chest-scene{position:fixed;inset:0;z-index:5300;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none}
-    .chest-scene[hidden]{display:none}
+    .chest-scene[hidden]{display:none}.chest-scene.cs-warm{opacity:.001;pointer-events:none}
     .cs-scrim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#2c4a1c,#061308 70%)}
     .cs-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
     .cs-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(420px,100%);text-align:center}
@@ -1362,7 +1362,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // card's back face (with a holo band 4 cards wide) only exists while the card is turned past edge-on.
     // streakLite (2026-10-24, Paul saw a low frame rate on the streak scene): the rays are a baked bitmap that only rotates, the flame
     // licks are HTML layers, and the climax shake moves the stage with transform (off: the conic gradient under a mask).
-    const FX={shineSleep:true,tiltLite:true,driftLiteral:true,cageShineOnce:true,glowOpacity:true,owlSlow:true,waterSleep:true,audioSleep:true,lightPreload:true,renderCache:true,clockSleep:true,bakedField:true,canvasBurst:true,clearLite:true,edgeLite:true,overlayLite:true,instantFlip:true,flipTurn:true,flipPop:true,polyLite:true,sceneClock:true,idleRest:true,lighterLayers:true,owlOnce:true,motionGate:true,audioIdle:true,restGuard:true,holoCard:true,tutLite:true,streakLite:true,lightboxLite:true,halloweenLite:true,avatarLite:true,raysLite:true,homeRest:true,lightboxRest:true,sceneShared:true,memLite:true,settingsWarm:true,clearSmooth:true,chainLite:true,holoWarm:true,chestWarm:true,streakWarm:true};
+    const FX={shineSleep:true,tiltLite:true,driftLiteral:true,cageShineOnce:true,glowOpacity:true,owlSlow:true,waterSleep:true,audioSleep:true,lightPreload:true,renderCache:true,clockSleep:true,bakedField:true,canvasBurst:true,clearLite:true,edgeLite:true,overlayLite:true,instantFlip:true,flipTurn:true,flipPop:true,polyLite:true,sceneClock:true,idleRest:true,lighterLayers:true,owlOnce:true,motionGate:true,audioIdle:true,restGuard:true,holoCard:true,tutLite:true,streakLite:true,lightboxLite:true,halloweenLite:true,avatarLite:true,raysLite:true,homeRest:true,lightboxRest:true,sceneShared:true,memLite:true,settingsWarm:true,clearSmooth:true,chainLite:true,holoWarm:true,chestWarm:true,streakWarm:true,swapSettle:true};
     // Dev tools can flip any switch for A/B testing on the phone (saved, applied on reload).
     try{const saved=JSON.parse(localStorage.getItem('monkeyFX')||'{}');for(const k in FX)if(typeof saved[k]==='boolean')FX[k]=saved[k]}catch{}
     // Older-device pass (Paul 2026-12-15, iPad 10th gen bench): chainLite: the chain ring drains from a 10/s timer instead of animating
@@ -1401,7 +1401,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     showWinScore=perf.wrap('winScore',showWinScore);startLevel=perf.wrap('startLevel',startLevel,{frame:true});shuffleFx=perf.wrap('shuffle',shuffleFx,{frame:true});
     openSettings=perf.wrap('openSettings',openSettings,{frame:true});openLightbox=perf.wrap('openLightbox',openLightbox,{frame:true});handleTile=perf.wrap('tap',handleTile,{frame:true});  // tap: card tap to its first painted frame (iPad perf pass 2026-11-16)
     // Bench only: per-function JS time on the device (sync part, inclusive), and the calls that ran just before each long frame.
-    const benchT={},benchCalls=[];function benchWrap(name,fn){return function(...a){const t=performance.now();try{return fn.apply(this,a)}finally{const e=performance.now(),o=benchT[name]??={ms:0,n:0};o.ms+=e-t;o.n++;benchCalls.push({name,end:e,ms:e-t});if(benchCalls.length>300)benchCalls.shift()}}}
+    const benchT={},benchCalls=[],benchMarks=[],benchMark=name=>{if(BENCH)benchMarks.push({name,at:performance.now()})};function benchWrap(name,fn){return function(...a){const t=performance.now();try{return fn.apply(this,a)}finally{const e=performance.now(),o=benchT[name]??={ms:0,n:0};o.ms+=e-t;o.n++;benchCalls.push({name,end:e,ms:e-t});if(benchCalls.length>300)benchCalls.shift()}}}
     if(BENCH){render=benchWrap('render',render);instantFlip=benchWrap('instantFlip',instantFlip);turnAway=benchWrap('turnAway',turnAway);flyToTray=benchWrap('flyToTray',flyToTray);clearPair=benchWrap('clearPair',clearPair);
       explode=benchWrap('explode',explode);renderFeatured=benchWrap('renderFeatured',renderFeatured);playSound=benchWrap('playSound',playSound);bumpChain=benchWrap('bumpChain',bumpChain);setSymbolContent=benchWrap('setSymbolContent',setSymbolContent);
       faceReady=benchWrap('faceReady',faceReady);renderClock=benchWrap('renderClock',renderClock);showGoodEye=benchWrap('showGoodEye',showGoodEye);syncAmbience=benchWrap('syncAmbience',syncAmbience);setMusicTension=benchWrap('setMusicTension',setMusicTension);handleTile=benchWrap('handleTile',handleTile);
@@ -3820,8 +3820,8 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       }
       // Reward chest: after the climb and the streak, before the buttons (which wait behind it). The results stay up on their own for
       // at least CHEST_PAUSE_MS after the score lands, so the chest never covers them straight away (Paul 1.1.8).
-      {const due=s===state&&!s.winLeft?chestDue(r):null;if(!due&&chestPrefetch)(chestLoading||Promise.resolve()).then(()=>{if($('#chestScene').hidden)releaseChestFrames()});if(due&&s===state){s.climbShown=true;const winButtons=[$('#nextLevel'),$('#winHome')];winButtons.forEach(b=>b.style.visibility='hidden');
-        const left=CHEST_PAUSE_MS-(performance.now()-(s.scoreShownAt||0));if(left>0)await new Promise(res=>setTimeout(res,left));if(s!==state){winButtons.forEach(b=>b.style.visibility='');return}await playChestScene(due);winButtons.forEach(b=>b.style.visibility='')}}
+      {const due=s===state&&!s.winLeft?chestDue(r):null;if(!due&&chestPrefetch)(chestLoading||Promise.resolve()).then(coolChest);if(due&&s===state){s.climbShown=true;const winButtons=[$('#nextLevel'),$('#winHome')];winButtons.forEach(b=>b.style.visibility='hidden');
+        const left=CHEST_PAUSE_MS-(performance.now()-(s.scoreShownAt||0));if(left>0)await new Promise(res=>setTimeout(res,left));if(s!==state){coolChest();winButtons.forEach(b=>b.style.visibility='');return}await playChestScene(due);winButtons.forEach(b=>b.style.visibility='')}}
       // New avatar monkeys (first clear of a chapter's last level): after the chest, before the buttons (which wait behind it).
       {const due=s===state&&!s.winLeft?avatarUnlockDue(r):null;if(due){s.climbShown=true;const winButtons=[$('#nextLevel'),$('#winHome')];winButtons.forEach(b=>b.style.visibility='hidden');await playAvatarUnlock(due);winButtons.forEach(b=>b.style.visibility='')}}
     }
@@ -3914,7 +3914,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     function devUndoReset(){const saved=devBackup();try{localStorage.removeItem(BACKUP_KEY)}catch{}
       if(saved)replaceProgress(saved);else if(progress.devReset){const {devReset,devBackup:_,...rest}=progress;replaceProgress(rest)}}
     // What each perf switch does, in plain words, for the dev menu.
-    const FX_LABELS={chainLite:'Chain ring drains 10x a second, not every frame',holoWarm:'Holo shader compiles under the loader',chestWarm:'Chest frames load when the results start',streakWarm:'Streak rays bake when the results start',clearSmooth:'Smoother clears, continue burst and POLY start',settingsWarm:'Settings keeps its layout while closed',memLite:'Hidden screens let go of their drawing',raysLite:'Rays as a small rotating image',homeRest:'Home animations rest when idle or covered',lightboxRest:'Card view rests after 8s',sceneShared:'Scenery shares one 30fps tick',shineSleep:'Card shine sleeps when idle',tiltLite:'Lighter tilt',driftLiteral:'Simpler scenery drift',cageShineOnce:'Cage shine plays once',glowOpacity:'Glows fade instead of re-shadowing',owlSlow:'Owl blinks less',waterSleep:'Water stops when idle',audioSleep:'Sound sleeps when the app is hidden',lightPreload:'Load only this chapter’s art',renderCache:'Board redraw cache',clockSleep:'Timer redraws only on change',bakedField:'Halloween background drawn once',canvasBurst:'Clear bursts on the sparkle canvas',clearLite:'Lighter pair clear',edgeLite:'Lighter combo edge glow',overlayLite:'No blur behind dialogs',instantFlip:'Flips never lock the board',flipTurn:'Flips turn the old side away first',flipPop:'Bigger, slower card flip (a look)',polyLite:'Lighter POLY payout (fixed glow, shake on one layer)',sceneClock:'Scenery at 30fps',idleRest:'Scenery rests when idle',lighterLayers:'Fewer 3D layers on cards',owlOnce:'Owl blink on a timer',motionGate:'Tilt sensor only when needed',audioIdle:'Sound engine off when muted',restGuard:'A long press isn’t a tap',holoCard:'Holo foil on special cards (a look)',tutLite:'Lighter tutorial',streakLite:'Lighter streak scene',lightboxLite:'Lighter card / player card fly',halloweenLite:'Lighter Halloween levels',avatarLite:'Lighter Pick Your Monkey'};
+    const FX_LABELS={swapSettle:'Level swap settles under the card pile before the fling-out',chainLite:'Chain ring drains 10x a second, not every frame',holoWarm:'Holo shader compiles under the loader',chestWarm:'Chest frames load when the results start',streakWarm:'Streak rays bake when the results start',clearSmooth:'Smoother clears, continue burst and POLY start',settingsWarm:'Settings keeps its layout while closed',memLite:'Hidden screens let go of their drawing',raysLite:'Rays as a small rotating image',homeRest:'Home animations rest when idle or covered',lightboxRest:'Card view rests after 8s',sceneShared:'Scenery shares one 30fps tick',shineSleep:'Card shine sleeps when idle',tiltLite:'Lighter tilt',driftLiteral:'Simpler scenery drift',cageShineOnce:'Cage shine plays once',glowOpacity:'Glows fade instead of re-shadowing',owlSlow:'Owl blinks less',waterSleep:'Water stops when idle',audioSleep:'Sound sleeps when the app is hidden',lightPreload:'Load only this chapter’s art',renderCache:'Board redraw cache',clockSleep:'Timer redraws only on change',bakedField:'Halloween background drawn once',canvasBurst:'Clear bursts on the sparkle canvas',clearLite:'Lighter pair clear',edgeLite:'Lighter combo edge glow',overlayLite:'No blur behind dialogs',instantFlip:'Flips never lock the board',flipTurn:'Flips turn the old side away first',flipPop:'Bigger, slower card flip (a look)',polyLite:'Lighter POLY payout (fixed glow, shake on one layer)',sceneClock:'Scenery at 30fps',idleRest:'Scenery rests when idle',lighterLayers:'Fewer 3D layers on cards',owlOnce:'Owl blink on a timer',motionGate:'Tilt sensor only when needed',audioIdle:'Sound engine off when muted',restGuard:'A long press isn’t a tap',holoCard:'Holo foil on special cards (a look)',tutLite:'Lighter tutorial',streakLite:'Lighter streak scene',lightboxLite:'Lighter card / player card fly',halloweenLite:'Lighter Halloween levels',avatarLite:'Lighter Pick Your Monkey'};
     // Dev Tools layout (Paul 2026-11-26: "I shouldn't have to scroll through dozens of unrelated controls"). The existing sections are
     // moved, with their wiring, into collapsed categories; a 1.1.4 RELEASE TESTING block on top runs the checks for the release.
     function organizeDevTools(){try{
@@ -4025,10 +4025,10 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const until=async(f,ms=30000)=>{const end=performance.now()+ms;while(performance.now()<end){try{if(f())return true}catch{}await sleep(100)}return false};
       const banner=t=>{let b=$('#benchBanner');if(!b){b=document.createElement('div');b.id='benchBanner';b.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 4px);z-index:99999;padding:3px 8px;border-radius:6px;background:#000a;color:#0f0;font:700 12px ui-monospace,monospace;pointer-events:none';document.body.append(b)}b.textContent=t};
       // Every rAF gap while recording; the summary is fps (frames per second of wall time), frame-time percentiles and missed frames.
-      const record=async(ms,during)=>{const f=[],long=[];let last=0,on=true;for(const k in benchT)delete benchT[k];const tick=t=>{if(last){f.push(t-last);if(t-last>40&&long.length<12){const calls={};for(const c of benchCalls)if(c.end>=last-2&&c.end<=t)calls[c.name]=Math.round(((calls[c.name]||0)+c.ms)*10)/10;long.push({ms:Math.round(t-last),calls})}}last=t;if(on)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+      const record=async(ms,during)=>{const f=[],long=[],t0r=performance.now();let last=0,on=true;benchMarks.length=0;for(const k in benchT)delete benchT[k];const tick=t=>{if(last){f.push(t-last);if(t-last>40&&long.length<12){const at0=t-t0r;const calls={};for(const c of benchCalls)if(c.end>=last-2&&c.end<=t)calls[c.name]=Math.round(((calls[c.name]||0)+c.ms)*10)/10;long.push({ms:Math.round(t-last),at:Math.round(at0),calls})}}last=t;if(on)requestAnimationFrame(tick)};requestAnimationFrame(tick);
         const t0=performance.now();perf.log.length=0;await Promise.all([sleep(ms),during?.()]);on=false;const wall=performance.now()-t0,s=[...f].sort((a,b)=>a-b),q=p=>s.length?+s[Math.min(s.length-1,Math.floor(p*s.length))].toFixed(1):0;
         const sig={};for(const e of perf.log)sig[e.name]=Math.round((sig[e.name]||0)+e.ms);
-        const js=Object.fromEntries(Object.entries(benchT).map(([k,v])=>[k,[Math.round(v.ms),v.n]]));return{fps:+(f.length/(wall/1000)).toFixed(1),p50:q(.5),p95:q(.95),max:q(1),over20:f.filter(x=>x>20).length,over50:f.filter(x=>x>50).length,frames:f.length,sig,js,long}};
+        const marks=benchMarks.map(m=>({[m.name]:Math.round(m.at-t0r)}));const js=Object.fromEntries(Object.entries(benchT).map(([k,v])=>[k,[Math.round(v.ms),v.n]]));return{fps:+(f.length/(wall/1000)).toFixed(1),p50:q(.5),p95:q(.95),max:q(1),over20:f.filter(x=>x>20).length,over50:f.filter(x=>x>50).length,frames:f.length,sig,js,long,marks}};
       const freeTiles=()=>state.tiles.filter(t=>t.active&&isFree(t)&&![KEVIN,JOKER,POLY].includes(t.symbol));
       const nodeOf=t=>$('#board').querySelector(`[data-id="${t.id}"]`);
       const move=()=>{const free=freeTiles();if(!free.length)return;const caged=new Set((state.tray||[]).map(x=>x.symbol));
@@ -4148,7 +4148,10 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         const at=(a,rr,deg,sc)=>`translate(-50%,-50%) translate3d(${(Math.cos(a)*rr).toFixed(1)}px,${(Math.sin(a)*rr).toFixed(1)}px,0) rotate(${deg.toFixed(1)}deg) scale(${sc})`;
         c.animate([{transform:at(a0,R,a0*180/Math.PI,.7)},{transform:at(a1,r,rot,1.05)}],{duration:IN,delay:i*STAG,easing:'cubic-bezier(.25,.6,.3,1)',fill:'both'});cards.push({c,a1,r,rot,at})
         if(i%6===0)setTimeout(()=>playSound('pickup',{volume:.09,rate:.9+i*.025}),i*STAG)}
-      Promise.all([new Promise(r=>setTimeout(r,IN+N*STAG+90)),ready]).then(()=>{swap();playSound('dragDrop',{volume:.5,rate:.8});
+      Promise.all([new Promise(r=>setTimeout(r,IN+N*STAG+90)),ready]).then(async()=>{swap();playSound('dragDrop',{volume:.5,rate:.8});
+        // swapSettle: the new board's first style/layout/paint lands while the pile still covers the screen (two frames), not in the
+        // fling-out's first frames (Low Power Mode iPad bench: a 110-170ms frame there).
+        benchMark('swap');if(FX.swapSettle)await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));benchMark('fling');
         scrim.animate([{opacity:1},{opacity:0}],{duration:OUT,easing:'ease-out',fill:'forwards'});
         cards.forEach(({c,a1,r,rot,at},i)=>c.animate([{transform:at(a1,r,rot,1.05),opacity:1},{transform:at(a1+Math.PI*.5,R,rot+120,.6),opacity:.2}],{duration:OUT,delay:(N-i)*6,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}));
         setTimeout(finish,OUT+N*6+40)})}
@@ -4618,6 +4621,7 @@ void main() {
       'NEW: the New Year’s Tournament! From December 25 to New Year’s Eve every player competes, and 1st place wins the New Year’s Champion monkey. You can leave or rejoin any time in Settings.',
       'NEW: the Militant Monkeys puzzle series, sixteen new paintings, plus five more for Shared Puzzles.',
       'NEW: Shared Puzzles split the reward by who did the work: the more pieces you place, the more XP you get, and placing the last piece earns a bonus.',
+      'The ENGLISH | ESPAÑOL switch on the welcome screen now shows only on your first visit; change the language any time in Settings.',
       'Christmas card backs keep the same wrapping paper all level instead of changing every time you clear a pair.',
       'After your daily streak, CONTINUE takes you back to your level results instead of skipping straight to the next level.',
       'Level results show up faster, and a treasure chest waits until you’ve had a moment to see them.',
@@ -5674,8 +5678,15 @@ void main() {
         .then(f=>{chestFrames=f;chestLoading=null;return f},()=>{chestLoading=null;return null})}
     // chestWarm: load the frames and draw each once onto the hidden chest canvas (4 a frame), so they're decoded and on the GPU before
     // the chest opens (Low Power Mode iPad bench: the first chest frames took 282ms and 136ms when drawn cold).
-    function warmChestFrames(){return loadChestFrames().then(f=>{const scene=$('#chestScene'),cv=$('#csCanvas');if(!f||!scene.hidden)return;cv.width=CHEST.w;cv.height=CHEST.h;const cx=cv.getContext('2d');let i=0;
-      const step=()=>{if(!scene.hidden||chestFrames!==f)return;for(let k=0;k<4&&i<f.length;k++,i++)cx.drawImage(f[i],0,0,CHEST.w,CHEST.h);if(i<f.length)requestAnimationFrame(step);else cx.clearRect(0,0,CHEST.w,CHEST.h)};requestAnimationFrame(step)})}
+    // The scene itself is put up too, almost transparent and untouchable (cs-warm), with its rays showing, so its big layers (full-screen
+    // scrim, the 230% rays, the canvas) are built before it fades in; coolChest takes it down if no chest comes (or after 20s).
+    let chestShowing=false,chestWarmTimer=0;
+    function warmChestFrames(){return loadChestFrames().then(f=>{const scene=$('#chestScene'),cv=$('#csCanvas');if(!f||chestShowing||!scene.hidden&&!scene.classList.contains('cs-warm'))return;
+      bakeRays();const rays=$('#csRays');if(RAY_IMAGES.win&&rays.getAttribute('src')!==RAY_IMAGES.win)rays.src=RAY_IMAGES.win;rays.style.opacity=1;
+      scene.classList.add('cs-warm');scene.hidden=false;clearTimeout(chestWarmTimer);chestWarmTimer=setTimeout(coolChest,20000);
+      cv.width=CHEST.w;cv.height=CHEST.h;const cx=cv.getContext('2d');let i=0;
+      const step=()=>{if(chestShowing||chestFrames!==f)return;for(let k=0;k<4&&i<f.length;k++,i++)cx.drawImage(f[i],0,0,CHEST.w,CHEST.h);if(i<f.length)requestAnimationFrame(step);else cx.clearRect(0,0,CHEST.w,CHEST.h)};requestAnimationFrame(step)})}
+    function coolChest(){clearTimeout(chestWarmTimer);if(chestShowing)return;const scene=$('#chestScene');if(!scene.classList.contains('cs-warm'))return;scene.classList.remove('cs-warm');scene.hidden=true;$('#csRays').style.opacity=0;releaseChestFrames()}
     function releaseChestFrames(){chestFrames?.forEach(b=>b.close?.());chestFrames=null}
     // Contents: 1 booster (sometimes 2; 2-3 for the 7th streak day), weighted toward what the player has least of in the bank, and
     // about 1 chest in 2 holds a puzzle piece while a puzzle is unfinished (1 in 3 until 2026-10-30, raised with PIECE_CHANCE).
@@ -5700,19 +5711,19 @@ void main() {
       {const tu=topupsDue();if(tu.length)return{big:true,topup:tu}}
       if(r.firstToday&&r.streak%7===0)return{big:true};if(!c.first&&r.level>=2){c.first=true;saveProgress();return{}}return c.wins%2===0?{}:null}
     function playChestScene({big=false,preview=false,milestones=null,kicker=null,topup=null}={}){return new Promise(async resolve=>{
-      const frames=await loadChestFrames();if(!frames){resolve();return}const modeBefore=perf.states.mode;perf.state('mode','chest');
+      chestShowing=true;clearTimeout(chestWarmTimer);const frames=await loadChestFrames();if(!frames){chestShowing=false;coolChest();resolve();return}const modeBefore=perf.states.mode;perf.state('mode','chest');
       const scene=$('#chestScene'),cv=$('#csCanvas'),wrap=$('#csWrap'),hint=$('#csHint'),title=$('#csTitle'),still=reduceMotion.matches,roll=rollChest(big),dust=dustCanvas();if(milestones)for(const m of milestones)for(const k of BOOSTERS)if(m.each)roll.boosters[k]=(roll.boosters[k]||0)+m.each;let msXp=(milestones||[]).reduce((a,m)=>a+m.xp,0);if(milestones&&currentPuzzle()!=null)roll.piece=true;
       if(topup){const ms=topup.map(d=>[STREAK_MILESTONES.find(m=>m.days===d),MS_OLD[d]]).filter(([m,o])=>m&&o);roll.boosters={};for(const [m,o] of ms)for(const k of BOOSTERS)roll.boosters[k]=(roll.boosters[k]||0)+Math.max(0,m.each-o.each);msXp=ms.reduce((a,[m,o])=>a+Math.max(0,m.xp-o.xp),0);roll.piece=currentPuzzle()!=null}
       cv.width=CHEST.w;cv.height=CHEST.h;const cx=cv.getContext('2d');let shown=-1;const draw=i=>{i=Math.max(0,Math.min(CHEST.frames-1,i));if(i===shown)return;shown=i;cx.clearRect(0,0,CHEST.w,CHEST.h);cx.drawImage(frames[i],0,0,CHEST.w,CHEST.h)};draw(0);
       $('#csKicker').textContent=topup?loc('🔥 STREAK MILESTONE BONUS'):milestones?loc('🔥 {0}-DAY STREAK MILESTONE',milestones.at(-1).days):kicker?loc(kicker):loc(big?'STREAK CHEST':'TREASURE CHEST');title.textContent=loc('Tap the chest!');hint.textContent=loc('TAP!');hint.classList.add('pulse');$('#csRewards').replaceChildren();$('#csActions').replaceChildren();$('#csNote').textContent='';
       bakeRays();const rays=$('#csRays');if(RAY_IMAGES.win)rays.src=RAY_IMAGES.win;rays.style.opacity=0;
-      scene.hidden=false;gcAccessPoint();dust.style.zIndex=5400;
+      scene.classList.remove('cs-warm');scene.hidden=false;gcAccessPoint();dust.style.zIndex=5400;
       const center=()=>{const b=wrap.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height*.55]};
       // Some chests are more stubborn (Paul 2026-10-31): 3 taps most often, up to 6.
       const need=[3,3,3,4,4,5,6][rand(7)];let taps=0,opened=false,rewardsShown=false;const timers=[],later=(fn,ms)=>timers.push(setTimeout(fn,ms));
       const done=()=>{scene.onpointerdown=null;timers.forEach(clearTimeout);dust.style.zIndex='';// The fade-out holds its end (fill) until the scene is hidden, and is cancelled in the same step, before hiding: it used to snap
         // back to full for a frame, and cancelled under `hidden` Android's WebView kept the stale opacity (Paul 2026-10-30).
-        const end=()=>{perf.state('mode',modeBefore);scene.getAnimations({subtree:true}).forEach(a=>a.cancel());scene.hidden=true;cx.clearRect(0,0,CHEST.w,CHEST.h);releaseChestFrames();gcAccessPoint();resolve()};
+        const end=()=>{perf.state('mode',modeBefore);scene.getAnimations({subtree:true}).forEach(a=>a.cancel());scene.hidden=true;chestShowing=false;cx.clearRect(0,0,CHEST.w,CHEST.h);releaseChestFrames();gcAccessPoint();resolve()};
         if(still){end();return}scene.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'}).onfinish=end};
       // The fall: a swoosh as it drops, a thud as it lands (synthesized stand-ins, playSwoosh/playThump, until Paul's recordings).
       if(!still){scene.querySelector('.cs-scrim').animate([{opacity:0},{opacity:1}],{duration:240});later(()=>playSwoosh(340,1),60);
@@ -5834,7 +5845,7 @@ void main() {
         await nap(250);if(next){const go=btn(loc('CONTINUE'));actions.append(go);cta(go);go.onclick=()=>done();return}
         const ok=btn(loc('OK'));actions.append(ok);cta(ok);ok.onclick=()=>done()})()})}
     // Welcome screen (launch): greets the player by name with their monkey, then news cards that swipe sideways, LET'S GO, and a
-    // big ENGLISH | ESPAÑOL switch pinned to the bottom so new players see the game is bilingual. A new player gets it right after
+    // big ENGLISH | ESPAÑOL switch pinned to the bottom (new players only) so they see the game is bilingual. A new player gets it right after
     // picking a name; everyone else on the first launch of each day, or when there's a card they haven't seen (progress.annSeen).
     // Motion is transform/opacity only (WAAPI); reduced motion gets plain fades.
     const avatarsOpen=()=>progress.level>1;
@@ -5888,7 +5899,9 @@ void main() {
       const end=e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,fast=Math.abs(dx)/(performance.now()-drag.t)>.5,moved=drag.moving;drag=null;if(!moved)return;welcomeGo(welcome.index+((Math.abs(dx)>box.clientWidth*.18||fast&&Math.abs(dx)>20)?(dx<0?1:-1):0))};
       box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
     function openWelcome({fresh=false}={}){const w=$('#welcome');if(!w.hidden)return;welcome.fresh=fresh;welcome.index=0;welcome.closing=false;welcome.lang=lang;renderWelcome();w.hidden=false;gcAccessPoint();
-      const panel=$('#welPanel'),kids=[...panel.children],bar=$('#welLang');
+      // The ENGLISH | ESPAÑOL switch is for first-time players only (Paul 2026-12-15, a player: "every boot has the language switch");
+      // everyone else has already chosen, and Settings > LANGUAGE changes it.
+      const panel=$('#welPanel'),kids=[...panel.children],bar=$('#welLang');bar.style.display=fresh?'':'none';
       if(reduceMotion.matches){w.animate([{opacity:0},{opacity:1}],{duration:220});return}
       $('.wel-scrim').animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
       panel.animate([{opacity:0,transform:'translateY(70px) scale(.9)'},{opacity:1,transform:'translateY(-6px) scale(1.02)',offset:.7},{opacity:1,transform:'none'}],{duration:520,delay:60,easing:WEL_EASE.out,fill:'backwards'});
