@@ -339,7 +339,7 @@ function footer(x, W, H, d, sq, L, {accent, text, bar, inset = 0, fh}) {
   const qs = fh - (sq ? 28 : 36), qx = W - qs - (sq ? 40 : 60) - inset, qy = fy + (fh - qs) / 2 + 3;
   qr(x, d.url, qx, qy, qs);
   const tx = (sq ? 50 : 70) + inset, mw = qx - tx - 30;
-  if (sq) { txt(x, t.playFree, tx, fy + fh * .42, {size: 44, maxW: mw, align: 'left', fill: accent}); txt(x, d.shortUrl, tx, fy + fh * .85, {size: 60, maxW: mw, align: 'left', fill: text}); }
+  if (sq) { txt(x, t.playFree, tx, fy + fh * .36, {size: 44, maxW: mw, align: 'left', fill: accent}); txt(x, d.shortUrl, tx, fy + fh * .74, {size: 60, maxW: mw, align: 'left', fill: text}); }
   else { txt(x, t.playFree, tx, fy + fh * .38, {size: 70, maxW: mw, align: 'left', fill: accent}); txt(x, d.shortUrl, tx, fy + fh * .68, {size: 76, maxW: mw, align: 'left', fill: text});
          txt(x, t.where, tx, fy + fh * .87, {size: 38, maxW: mw, align: 'left', fill: 'rgba(233,245,234,.75)'}); }
 }

@@ -4199,7 +4199,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       return v}
     // a card prints DEC 25 – DEC 31; a message reads better as Dec 25 – Dec 31 / 25 dic – 31 dic
     const soft=t=>t.replace(/\b([A-ZÁÉÍÓÚ])([A-ZÁÉÍÓÚ]{2})\b(?![\w])/g,(m,a,b)=>/^(AM|PM)$/.test(m)?m:a+b.toLowerCase()).replace(/\b(\d+) ([A-Z][a-z]{2})\b/g,(m,n,mo)=>`${n} ${mo.toLowerCase()}`);
-    function shareMessage(type,d){const es=d.lang==='es',SC=window.ShareCard,link=d.url.replace('https://',''),pts=SC.fmt(d.score,d.lang),days=soft(SC.dateRange(d.startsAt,d.endsAt,d.tz,d.lang)),
+    function shareMessage(type,d){const es=d.lang==='es',SC=window.ShareCard,link='https://monkeytrubble.app',pts=SC.fmt(d.score,d.lang),days=soft(SC.dateRange(d.startsAt,d.endsAt,d.tz,d.lang)),
         left=SC.span(Math.max(0,d.endsAt-d.now),d.lang).toLowerCase(),end=soft(SC.endStamp(d.endsAt,d.tz,d.lang)),tn=es?'el Torneo de Año Nuevo de Monkey Trubble':'the Monkey Trubble New Year’s Tournament',
         tnAl=es?'al Torneo de Año Nuevo de Monkey Trubble':tn,tnDel=es?'del Torneo de Año Nuevo de Monkey Trubble':tn;
       const M={score:[`I just scored ${pts} points in Monkey Trubble! Think you can beat me? Play free at ${link}`,`¡Tengo ${pts} puntos en Monkey Trubble! ¿Puedes superarme? Juega gratis en ${link}`],
@@ -4254,7 +4254,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
       $('#shShare').onclick=()=>send(false);$('#shSave').onclick=()=>send(true);
       $('#shCopy').onclick=()=>{const done=()=>{$('#shCopy').textContent=T.copied;setTimeout(()=>$('#shCopy').textContent=T.copy,1500)};
-        if(navigator.clipboard?.writeText)navigator.clipboard.writeText(data.url).then(done,()=>{});else{const t=document.createElement('textarea');t.value=data.url;document.body.append(t);t.select();document.execCommand('copy');t.remove();done()}};
+        if(navigator.clipboard?.writeText)navigator.clipboard.writeText('https://monkeytrubble.app').then(done,()=>{});else{const t=document.createElement('textarea');t.value='https://monkeytrubble.app';document.body.append(t);t.select();document.execCommand('copy');t.remove();done()}};
       // keyboard: while the message is being typed the sheet sits above the keyboard and shows only the message and the buttons
       const vv=window.visualViewport,fit=()=>{const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;sh.style.setProperty('--kb',kb+'px');sh.classList.toggle('kb',kb>80||document.activeElement===msg&&!!vv&&kb>0)};
       msg.onfocus=msg.onblur=()=>setTimeout(fit,60);vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
