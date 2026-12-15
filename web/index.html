@@ -107,11 +107,13 @@
     body.pack-halloween .board-wrap{background:radial-gradient(ellipse at 50% 110%,#ff7a1a33 0,transparent 55%),radial-gradient(ellipse at 50% -10%,#7a2cff40 0,transparent 60%),#07030c!important;border-color:#ff7a1a99!important;box-shadow:inset 0 0 90px #2a0b3dcc,0 0 28px #ff7a1a33,0 20px 70px #000!important}
     body.pack-halloween .tile.face-down{background:radial-gradient(circle at 50% 50%,#ff7a1a2a 0 16%,#0000 17%),repeating-linear-gradient(135deg,#140820 0 7px,#2a1240 8px 10px,#10061a 11px 17px)!important}
     /* Christmas card backs (Paul 2026-10-30): wrapping paper (midnight blue, green stripes, cream; red was too clashy), alternating across the board, a gold ribbon cross, and the
-       monkey-head emblem where the ribbon crosses, like the bow on a present. Gradients only: drawn once per card, nothing animates. */
+       monkey-head emblem where the ribbon crosses, like the bow on a present. Gradients only: drawn once per card, nothing animates.
+       Each card keeps its paper for the whole level (data-paper, set from the tile id in render()); it used to follow :nth-child, so every
+       cleared pair re-papered the cards after it (1.1.8 report: "the wrapping paper keeps changing"). */
     body.pack-christmas .tile.face-down{--ribbon:linear-gradient(90deg,#0000 43%,#7a5410 43% 44%,#f1cf6b 44% 56%,#7a5410 56% 57%,#0000 57%),linear-gradient(0deg,#0000 43%,#7a5410 43% 44%,#f1cf6b 44% 56%,#7a5410 56% 57%,#0000 57%);
       background:var(--ribbon),radial-gradient(circle,#dfe8f5 0 2px,#0000 2.6px) 0 0/13px 13px,radial-gradient(circle,#dfe8f5aa 0 1.3px,#0000 1.9px) 6.5px 6.5px/13px 13px,#1c2f57!important;border-color:#f1cf6b!important}
-    body.pack-christmas .tile.face-down:nth-child(3n+1){background:var(--ribbon),repeating-linear-gradient(135deg,#1d6b3a 0 9px,#c4182f 9px 11px,#1d6b3a 11px 18px,#f1cf6b 18px 19px),#1d6b3a!important}
-    body.pack-christmas .tile.face-down:nth-child(3n+2){background:var(--ribbon),radial-gradient(circle,#b8323f 0 2.2px,#0000 2.8px) 0 0/14px 14px,radial-gradient(circle,#1d6b3a 0 1.6px,#0000 2.2px) 7px 7px/14px 14px,#f4eee2!important}
+    body.pack-christmas .tile.face-down[data-paper="1"]{background:var(--ribbon),repeating-linear-gradient(135deg,#1d6b3a 0 9px,#c4182f 9px 11px,#1d6b3a 11px 18px,#f1cf6b 18px 19px),#1d6b3a!important}
+    body.pack-christmas .tile.face-down[data-paper="2"]{background:var(--ribbon),radial-gradient(circle,#b8323f 0 2.2px,#0000 2.8px) 0 0/14px 14px,radial-gradient(circle,#1d6b3a 0 1.6px,#0000 2.2px) 7px 7px/14px 14px,#f4eee2!important}
     body.pack-christmas .tile.face-down::after{opacity:.95;background-size:46% auto}
     /* Square cards (Christmas, from level 3) use the framed square art (cards/square, holo-lab/framing.html); a card without one
        is centre-cropped. !important beats per-card PHOTO_POSITIONS. */
@@ -705,6 +707,7 @@
     html .welcome .wel-panel h2.wel-title{margin:2px 0 0;padding:6px 12px 7px;font:400 clamp(1.1rem,5.4vw,1.5rem)/1.1 var(--display,'Lilita One',system-ui);letter-spacing:.02em;overflow-wrap:break-word;hyphens:none}
     .wel-title b{color:var(--accent-light,#ffd84d);font-weight:inherit}
     .wel-edit{margin-left:4px;padding:2px 8px;border:0;border-radius:8px;background:#ffffff1c;color:#fff;font:700 .9rem system-ui;vertical-align:middle;cursor:pointer}
+    /* .wel-art leaves room for the notch and home bar too (1.1.8: on a Display Zoom iPhone 14, 320x693, the season switch was cut off). */
     .wel-cards{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-radius:14px;touch-action:pan-y}
     .wel-track{display:flex;height:100%;will-change:auto}
     .wel-card{flex:0 0 100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 12px;border-radius:14px;background:#0006;box-shadow:inset 0 0 0 1px #ffffff1a;text-align:center;min-height:0}
@@ -717,7 +720,7 @@
     .wel-card.puzzle{background:linear-gradient(#0a1a0fcc,#0a1a0fe6 55%,#050d07f2),url('art/puzzles/announce-bw.jpg') center/cover}.wel-card.puzzle p{color:#e3eee6}
     .wel-card.christmas{background:radial-gradient(120% 90% at 50% 0%,#1f5a3acc,#2a0c10ee);box-shadow:inset 0 0 0 1px #ff8a8a55}
     .wel-card.christmas .wel-kicker{color:#ff6b6b}
-    .wel-art{flex:none;height:clamp(64px,calc(100dvh - 560px),190px);width:auto;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 10px 24px #000b;transform:rotate(3deg)}
+    .wel-art{flex:none;height:clamp(64px,calc(100dvh - 560px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),190px);width:auto;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 10px 24px #000b;transform:rotate(3deg)}
     .wel-thumbs{display:flex;justify-content:center;gap:6px}
     .wel-thumbs img{width:clamp(38px,11vw,52px);aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 4px 10px #0009}
     .wel-thumbs img:first-child{box-shadow:0 0 0 2px var(--accent-light,#ffd84d),0 4px 10px #0009}
@@ -889,6 +892,11 @@
     .holo-base{position:absolute;inset:0;width:100%;height:100%}
     .lightbox-scrim::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 40%,#0000 0,#0006 60%,#000c 100%),linear-gradient(#0000 55%,#000a)}
     .lightbox-motes{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mote-canvas{position:absolute;inset:0;width:100%;height:100%}.mote{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c) 45%,transparent 72%);box-shadow:0 0 12px 2px var(--c);mix-blend-mode:screen;will-change:transform,opacity}.mote.star{background:none;box-shadow:none;color:var(--c);text-shadow:0 0 8px var(--c);line-height:1}
+    /* The player card never runs wider than the screen (1.1.8, Display Zoom iPhone 14 at 320 wide: the stats and friend buttons ran off
+       the right edge). The grid's one column is pinned to the screen; the stat columns may shrink below their numbers' width. */
+    .lightbox{grid-template-columns:minmax(0,1fr)}.lightbox-stage{min-width:0}.lightbox-stats{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.lightbox-stats.nine{grid-template-columns:repeat(3,minmax(0,1fr))}.lightbox-stats div{min-width:0}
+    @media (max-width:374px){.lightbox-stage{padding-left:12px;padding-right:12px}.lightbox-info{padding-left:12px;padding-right:12px}.lightbox-stats{gap:5px}.lightbox-stats b{font-size:.8rem}.lightbox-stats small{font-size:.44rem;letter-spacing:.06em}
+      .lightbox-friend{gap:6px}.lightbox-friend .action{padding:0 7px;font-size:.7rem}.lightbox-friend .card-pz{width:44px;font-size:1.1rem}}
     .lightbox-stage{position:relative;width:100%;max-height:100dvh;padding:calc(56px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px}
     /* The release notes (.notes) take a smaller card so more of the text shows; the Game Center button hides while it's open (gcAccessPoint). */
     .lightbox.notes .lightbox-card{--lb-w:min(60vw,calc((100dvh - 420px) * .667),300px)}
@@ -1238,7 +1246,7 @@
 .home-tourney[hidden]{display:none}.home-tourney .ht-trophy{font-size:1.6rem;line-height:1;filter:drop-shadow(0 0 6px #ffcf3a99)}.home-tourney small{display:block;color:#ffd97acc;font:800 .62rem system-ui,sans-serif;letter-spacing:.08em}
 .home-tourney.call{animation:htPulse 2.2s ease-in-out infinite}@keyframes htPulse{50%{box-shadow:0 0 30px #ffcf3a88}}
 .tourney-dialog{max-height:min(86vh,760px);overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;padding:22px 18px 18px;text-align:center;border-color:#ffcf3a}
-.tourney-dialog h2{margin:2px auto 14px;color:#ffe08a;max-width:calc(100% - 64px)}.tourney-dialog .t-host{margin-top:-2px}.tourney-dialog .name-intro{margin-top:0}.t-rules span,.t-win .t-prize span{white-space:nowrap}.tourney-dialog .t-host{color:#ffffffaa;font:700 .72rem system-ui,sans-serif}
+.tourney-dialog h2{margin:2px auto 14px;color:#ffe08a;max-width:calc(100% - 64px)}.tourney-dialog .t-host{margin-top:-2px}.tourney-dialog .name-intro{margin-top:0}.t-rules span,.t-win .t-prize span{white-space:nowrap}@media (max-width:374px){.t-rules span{white-space:normal}}.tourney-dialog .t-host{color:#ffffffaa;font:700 .72rem system-ui,sans-serif}
 .t-clock{margin:12px auto 10px;display:inline-flex;flex-direction:column;align-items:center;padding:8px 18px;border-radius:14px;background:#000a;border:1px solid #ffcf3a55}
 .t-clock b{font:900 1.5rem/1 system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}.t-clock small{font:800 .58rem system-ui,sans-serif;letter-spacing:.14em;color:#ffcf3acc;margin-top:4px}
 .t-list{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px;text-align:left}
@@ -2022,7 +2030,9 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     function setMusicLevel(level,smoothing){if(musicGain)musicGain.gain.setTargetAtTime(level,audioContext.currentTime,smoothing);else music.volume=level}
     // Music dip: fast attack, held for about the length of the sound that caused it, then a short release so the music is back as the sound ends.
     const DUCK_ATTACK_S=.02,DUCK_RELEASE_S=.06;
-    function duckMusic(duration=1500){clearTimeout(musicDuckTimer);setMusicLevel(musicLevel()*MUSIC_DUCK,DUCK_ATTACK_S);musicDuckTimer=setTimeout(()=>setMusicLevel(musicLevel(),DUCK_RELEASE_S),duration)}
+    // No ducking once the player has turned the sound effects below the default 80% (Paul 1.1.8: at 20% SFX the quiet effects still
+    // pulled the music down).
+    function duckMusic(duration=1500){if((progress?.settings?.sfxVol??80)<80)return;clearTimeout(musicDuckTimer);setMusicLevel(musicLevel()*MUSIC_DUCK,DUCK_ATTACK_S);musicDuckTimer=setTimeout(()=>setMusicLevel(musicLevel(),DUCK_RELEASE_S),duration)}
     // Hold time for a sound: release starts at 80% of its length (at the playback rate), plus any start delay.
     const duckFor=(name,{rate=1,delay=0}={})=>Math.max(300,soundLengthMs(name,1500)/rate*.8+delay*1000);
         // echo: how many 1-second repeats follow (true = 1), each quieter and a touch lower. praise: the voiceover effect (see playPraise).
@@ -2707,7 +2717,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       activeTiles.forEach(tile=>{
         const free=isFree(tile,activeIds),up=shownFace(tile),hasPhoto=up&&Boolean(SYMBOL_IMAGES[tile.symbol]),renderKey=`${tile.symbol}|${up}`;
         let node=FX.renderCache?tileNodes.get(tile.id):null;if(node?.parentNode!==board)node=board.querySelector(`[data-id="${tile.id}"]`);
-        if(!node){node=document.createElement('button');node.dataset.id=tile.id;node.dataset.code=`L${tile.layer}`;board.append(node)}tileNodes.set(tile.id,node);
+        if(!node){node=document.createElement('button');node.dataset.id=tile.id;node.dataset.paper=String((parseInt(String(tile.id).replace(/\D/g,''))||0)%3);node.dataset.code=`L${tile.layer}`;board.append(node)}tileNodes.set(tile.id,node);
         setIf(node,'left',`${m.x(tile)}px`);setIf(node,'top',`${m.y(tile)}px`);setIf(node,'zIndex',String(tile.layer*100+tile.r+(up&&free?1000:0)));const cls=`tile board-tile ${free?'free':'blocked'} ${up?'revealed':'face-down'} ${hasPhoto?'has-photo':''} ${tile.temporaryReveal?'on-top':''} ${up&&(tile.symbol===JOKER||tile.symbol===KEVIN||tile.symbol===POLY)?'joker-card':''} ${tile.symbol===JOKER?'joker-thick':''} ${tile.symbol===POLY?`poly-thick${state.platinum?' poly-platinum':polyIce()?' poly-ice':''}`:''} ${state.hintIds?.has(tile.id)?'hinted':''}${['lifted','drop-match','drop-reveal','peek-show'].filter(c=>node.classList.contains(c)).map(c=>' '+c).join('')}`;if(!FX.renderCache||node.className!==cls)node.className=cls;
         if(node.dataset.renderKey!==renderKey){node.getAnimations().forEach(animation=>animation.cancel());node.replaceChildren();if(up){setSymbolContent(node,tile.symbol,'board',tile.id===asyncFace?'async':'sync');if(tile.symbol===KEVIN||tile.symbol===JOKER||tile.symbol===POLY)node.append(Object.assign(document.createElement('i'),{className:'special-star',textContent:'★'}))}node.dataset.renderKey=renderKey}
         node.setAttribute('aria-disabled',String(!free||state.locked));node.onclick=e=>{if(performance.now()-(Number(node.dataset.tapAt)||0)<700)return;handleTile(tile,e.currentTarget,e.timeStamp)};
@@ -3066,9 +3076,12 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
           // Safety: if the card left the board mid-drag (paired by another finger, undo, a new level), drop the copy instead of freezing it.
           if(!node.isConnected||!tileOf(node)||!node.peekBound){if(settling?.st===st)settling=null;g.remove();node.classList.remove('lifted');if(anim===st)anim=null;if(ghost===g)ghost=null;peekDragging=false;document.body.classList.remove('peek-drag');dragging=false;markWouldFree(node.dataset.id,false);showDropTarget(null);return}
           const dt=Math.min(.032,(now-st.last)/1000);st.last=now;
-          // Position: tight follow while dragging, a springy glide home after release.
-          const k=st.home?260:900,d=st.home?24:58;for(const [p,v,t] of [['x','vx','tx'],['y','vy','ty']]){st[v]+=((st[t]-st[p])*k-st[v]*d)*dt;st[p]+=st[v]*dt}
-          st.vs+=((st.ts-st.s)*(st.home?420:300)-st.vs*(st.home?18:16))*dt;st.s+=st.vs*dt;
+          // Position: tight follow while dragging, a springy glide home after release. Integrated in steps of at most 8ms: one 32ms step
+          // of the tight spring is unstable (at 30fps, e.g. iPhone Low Power Mode, the card overshot further each frame and jittered
+          // around the finger; 1.1.8 report from an iPhone 15).
+          const k=st.home?260:900,d=st.home?24:58,ks=st.home?420:300,ds=st.home?18:16,n=Math.ceil(dt/.008),h=dt/n;
+          for(let i=0;i<n;i++){for(const [p,v,t] of [['x','vx','tx'],['y','vy','ty']]){st[v]+=((st[t]-st[p])*k-st[v]*d)*h;st[p]+=st[v]*h}
+            st.vs+=((st.ts-st.s)*ks-st.vs*ds)*h;st.s+=st.vs*h}
           st.r+=(Math.max(-10,Math.min(10,st.vx*.012))-st.r)*Math.min(1,dt*14);
           g.style.transform=`translate(-50%,-50%) translate3d(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px,0) rotate(${st.r.toFixed(2)}deg) scale(${st.s.toFixed(3)})`;
           // Fairy dust trails the held card: one sparkle per 8px of travel, at most one every 35ms; none once it's let go.
@@ -3750,45 +3763,47 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       $('#levelBanner').getAnimations().forEach(a=>a.cancel());heroTitleOff(true);
       $('#winLevel').textContent=loc('LEVEL {0} CLEAR!',r.level);$('#winTime').textContent='0:00';badge.className='win-badge win-step';badge.replaceChildren();badge.style.display='';$('#winStamp').hidden=true;$('#winStreak').hidden=!r.firstToday;$('#nextLevel').disabled=false;
       {const syms=[...new Set(s.tiles.map(t=>t.symbol))].filter(x=>x!==JOKER&&x!==KEVIN&&x!==POLY),card=$('#winHeroCard');card.replaceChildren();if(syms.length)setSymbolContent(card,syms[rand(syms.length)],'hero')}
-      overlay.classList.add('show');overlay.scrollTop=0;$('.win-dialog').scrollTop=0;winGlide(s);await wait(120);if(s!==state)return;
+      overlay.classList.add('show');overlay.scrollTop=0;$('.win-dialog').scrollTop=0;winGlide(s);await wait(80);if(s!==state)return;
       // The card drops in and lands; the sign stamps on.
-      if(!show.on){$('#winHero').style.opacity=1;$('#winHero').animate([{opacity:0,transform:'translateY(-70px) rotate(-10deg) scale(.9)'},{opacity:1,transform:'translateY(6px) rotate(1deg) scale(1.02)',offset:.7},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'});await wait(260);stamp($('#winLevel'));explode($('#winLevel'));haptic('pairCleared')}else $('#winHero').style.opacity=1;
-      await wait(400);if(s!==state)return;
-      fadeUp($('#winTimeBox'));await countUp(700,e=>{$('#winTime').textContent=formatTime(r.time*e)});
-      $('#winTime').textContent=formatTime(r.time);await wait(200);if(s!==state)return;
+      if(!show.on){$('#winHero').style.opacity=1;$('#winHero').animate([{opacity:0,transform:'translateY(-70px) rotate(-10deg) scale(.9)'},{opacity:1,transform:'translateY(6px) rotate(1deg) scale(1.02)',offset:.7},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'});await wait(200);stamp($('#winLevel'));explode($('#winLevel'));haptic('pairCleared')}else $('#winHero').style.opacity=1;
+      // Faster to the score (Paul 1.1.8: the results took too long and the chest came before anyone saw them).
+      await wait(220);if(s!==state)return;
+      fadeUp($('#winTimeBox'));await countUp(450,e=>{$('#winTime').textContent=formatTime(r.time*e)});
+      $('#winTime').textContent=formatTime(r.time);await wait(100);if(s!==state)return;
       // A new best slams a stamp onto the time: squash on impact, the screen jolts, the howler (the undo call) and a heavy haptic.
       if(r.newRecord){const st=$('#winStamp');$('#winStampSub').textContent=r.previous==null?'':loc('WAS {0}',formatTime(r.previous));st.hidden=false;
         if(live()){st.animate([{opacity:0,transform:'scale(2.4)'},{opacity:1,transform:'scale(.9)',offset:.62},{transform:'scale(1.05)',offset:.8},{transform:'scale(1)'}],{duration:400,easing:'cubic-bezier(.5,0,.75,0)'});await wait(250);if(live()){playSound('undo',{volume:1});haptic('jokerSlam');explode(st);$('.win-dialog').animate([{translate:'0 0'},{translate:'0 9px',offset:.25},{translate:'0 -4px',offset:.55},{translate:'0 2px',offset:.8},{translate:'0 0'}],{duration:340,easing:'ease-out'})}}}
       else{badge.textContent=r.previous==null?loc('BEST TIME SET'):loc('BEST {0}',formatTime(r.best));fadeUp(badge)}
-      await wait(r.newRecord?600:360);if(s!==state)return;
+      await wait(r.newRecord?500:200);if(s!==state)return;
       // World record: the posted result if it lands within a moment, otherwise the cached record (never for Easy or dev clears).
       {const w=$('#winWorld');w.hidden=true;w.className='win-badge win-world win-step';w.replaceChildren();
-        if(!r.easy&&!r.dev&&lbReady){const rec=await Promise.race([s.recordSync||Promise.resolve(null),wait(1500).then(()=>null)])||worldRecords.get(recordKey(r.level,s.pack));if(s!==state)return;
+        if(!r.easy&&!r.dev&&lbReady){const rec=await Promise.race([s.recordSync||Promise.resolve(null),wait(700).then(()=>null)])||worldRecords.get(recordKey(r.level,s.pack));if(s!==state)return;
           if(rec?.beat&&rec.holder_id===progress.player?.id){w.hidden=false;w.classList.add('record');w.append(loc('NEW WORLD RECORD!'));if(!r.newRecord&&badge.textContent)badge.style.display='none';if(rec.previous_ms)w.append(Object.assign(document.createElement('s'),{textContent:loc('was {0} · {1}',formatTime(rec.previous_ms),rec.previous_holder)}));stamp(w);if(live()){explode(w);const b=w.getBoundingClientRect();fairyDust(b.left+b.width/2,b.top+b.height/2);playSound('comboSting',{volume:.6});haptic('pairCleared')}await wait(900);if(s!==state)return}
           else if(rec){w.hidden=false;w.textContent=recordLine(rec);fadeUp(w);await wait(300);if(s!==state)return}}}
       await showWinScore(r,show);if(s!==state)return;
       // The streak sits at the end of the rank row: flame and day count.
       if(r.firstToday){const count=$('#winStreakCount');$('#winStreakLabel').innerHTML=loc(r.streak===1?'STREAK<br>STARTED':'DAY<br>STREAK');count.textContent=r.streak;$('#winStreak').title=$('#winStreakLabel').textContent;stamp($('#winStreak'));if(live()){$('#winStreak .flame').animate([{transform:'scale(1)'},{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:520});playSound('pickup',{volume:.2,rate:1.3});haptic('cardCaged')}}
-      // The leaderboard climb is part of the win: it plays here, before Next Level or Home, so nobody misses it. Its button is NEXT LEVEL
-      // and goes straight on (after the streak scene and chest, if due); the win screen's buttons stay hidden (Paul 2026-10-30).
+      // The leaderboard climb is part of the win: it plays here, before Next Level or Home, so nobody misses it. Its button is CONTINUE,
+      // back to the results (after the streak scene and chest, if due); the win screen's buttons are hidden behind it meanwhile (Paul 1.1.8).
       {const c=await Promise.race([s.climbScreen,new Promise(res=>setTimeout(res,1500))]);if(s!==state)return;if(c&&!s.climbShown&&!s.winLeft){s.climbShown=true;
-        [$('#nextLevel'),$('#winHome')].forEach(b=>b.style.visibility='hidden');await showClimb(c);s.climbNext=true}}
+        [$('#nextLevel'),$('#winHome')].forEach(b=>b.style.visibility='hidden');await showClimb(c);[$('#nextLevel'),$('#winHome')].forEach(b=>b.style.visibility='')}}
       // First clear of the day: the streak scene (and a thaw offer if the streak had frozen).
-      // Its button goes straight on (NEXT LEVEL or Home); the win screen's own buttons are hidden behind it meanwhile.
+      // Its button (CONTINUE) returns to the results; the win screen's own buttons are hidden behind it meanwhile.
       if(r.firstToday&&s===state&&!s.winLeft){s.climbShown=true;const winButtons=[$('#nextLevel'),$('#winHome')];winButtons.forEach(b=>b.style.visibility='hidden');
-        const choice=await playStreakScene({from:r.frozen?null:r.streak-1,to:r.streak,frozen:r.frozen,next:true});winButtons.forEach(b=>b.style.visibility='');
+        await playStreakScene({from:r.frozen?null:r.streak-1,to:r.streak,frozen:r.frozen,next:true});winButtons.forEach(b=>b.style.visibility='');
         const n=progress.streak.count;if(n!==r.streak){$('#winStreakCount').textContent=n;$('#winStreakLabel').innerHTML=loc('DAY<br>STREAK')}
-        s.streakChoice=choice}
-      // Reward chest: after the climb and the streak, before the buttons (which wait behind it).
-      {const due=s===state&&!s.winLeft?chestDue(r):null;if(due&&s===state){s.climbShown=true;const winButtons=[$('#nextLevel'),$('#winHome')];winButtons.forEach(b=>b.style.visibility='hidden');await playChestScene(due);winButtons.forEach(b=>b.style.visibility='')}}
+      }
+      // Reward chest: after the climb and the streak, before the buttons (which wait behind it). The results stay up on their own for
+      // at least CHEST_PAUSE_MS after the score lands, so the chest never covers them straight away (Paul 1.1.8).
+      {const due=s===state&&!s.winLeft?chestDue(r):null;if(due&&s===state){s.climbShown=true;const winButtons=[$('#nextLevel'),$('#winHome')];winButtons.forEach(b=>b.style.visibility='hidden');
+        const left=CHEST_PAUSE_MS-(performance.now()-(s.scoreShownAt||0));if(left>0)await new Promise(res=>setTimeout(res,left));if(s!==state){winButtons.forEach(b=>b.style.visibility='');return}await playChestScene(due);winButtons.forEach(b=>b.style.visibility='')}}
       // New avatar monkeys (first clear of a chapter's last level): after the chest, before the buttons (which wait behind it).
       {const due=s===state&&!s.winLeft?avatarUnlockDue(r):null;if(due){s.climbShown=true;const winButtons=[$('#nextLevel'),$('#winHome')];winButtons.forEach(b=>b.style.visibility='hidden');await playAvatarUnlock(due);winButtons.forEach(b=>b.style.visibility='')}}
-      if(s.climbNext&&s===state)s.streakChoice||='next';
-      if(s.streakChoice&&s===state)setTimeout(()=>{$(s.streakChoice==='next'?'#nextLevel':'#winHome').click();[$('#nextLevel'),$('#winHome')].forEach(b=>b.style.visibility='')},0)
     }
     // A win-screen line stays on one line: tighter letter spacing, then smaller (to ~80%).
     function fitWinLine(el){el.style.letterSpacing=el.style.fontSize='';requestAnimationFrame(()=>{if(el.scrollWidth<=el.clientWidth)return;el.style.letterSpacing='.02em';if(el.scrollWidth<=el.clientWidth)return;
       const base=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=`${Math.max(base*.78,base*.98*el.clientWidth/el.scrollWidth).toFixed(2)}px`})}
+    const CHEST_PAUSE_MS=1500;
     async function showWinScore(r,show){setTimeout(()=>{try{refreshNews()}catch{}},2500);
       const s=state,live=()=>s===state&&!show.on,wait=ms=>show.on?Promise.resolve():new Promise(res=>{const done=()=>{clearTimeout(t);show.waits.delete(done);res()},t=setTimeout(done,ms);show.waits.add(done)}),box=$('#winScore'),tier=tierFor(r.rating),before=tierFor(r.ratingBefore);
       const pop=(node,frames,ms)=>{if(!show.on)node.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.2,1)'})};
@@ -3808,8 +3823,8 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       {const st=liveStreak(),bits=[];if(st)bits.push(loc(st===1?'🔥 1 DAY':'🔥 {0} DAYS',st));bits.push(loc('TROOP LV {0} · +{1} XP',troopLevel(progress.stats.xp),r.xpGain));$('#winTroop').textContent=bits.join(' · ')}
       for(const el of [$('#winLevelLine'),$('#winTroop')])fitWinLine(el);
       if(show.on)box.style.opacity=1;else box.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-      await new Promise(resolve=>{const t0=performance.now(),tick=now=>{const k=show.on?1:Math.min(1,(now-t0)/700),e=1-Math.pow(1-k,3);$('#winScoreNow').textContent=fmtShort(Math.round(r.scoreBefore+(r.score-r.scoreBefore)*e));if(k<1&&s===state)requestAnimationFrame(tick);else resolve()};requestAnimationFrame(tick)});
-      if(s!==state)return;
+      await new Promise(resolve=>{const t0=performance.now(),tick=now=>{const k=show.on?1:Math.min(1,(now-t0)/550),e=1-Math.pow(1-k,3);$('#winScoreNow').textContent=fmtShort(Math.round(r.scoreBefore+(r.score-r.scoreBefore)*e));if(k<1&&s===state)requestAnimationFrame(tick);else resolve()};requestAnimationFrame(tick)});
+      if(s!==state)return;s.scoreShownAt=performance.now();
       {delta.textContent=d>0?`▲ +${fmtShort(d)}`:d<0?`▼ ${fmtShort(d)}`:loc('NO CHANGE');delta.className=d>0?'':d<0?'down':'flat';pop(delta,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],320);if(live())playSound('pickup',{volume:.18,rate:d>0?1.4:1.1})}
       // The tier line (Paul 2026-12-03): how this clear moved your tier points (rating: best 10 of your last 20 Normal levels) and why,
       // in words, since a bare RATING number didn't read as a measure of how well you play. Easy isn't ranked, so it has no line.
@@ -5641,8 +5656,9 @@ void main() {
           anim(week,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});await nap(380);
           const dot=today.querySelector('i');dot.textContent='🍌';anim(dot,[{transform:'translateY(-70px) rotateY(0deg) scale(1.3)',opacity:0},{transform:'translateY(-30px) rotateY(540deg) scale(1.2)',opacity:1,offset:.5},{transform:'none'}],{duration:620,easing:'cubic-bezier(.3,.8,.3,1)'});
           await nap(600);today.classList.add('done');dot.textContent=to%7===0?'':'🔥';if(to%7===0)dot.append(chestIcon());anim(today.querySelector('.ring'),[{opacity:1,transform:'scale(.8)'},{opacity:0,transform:'scale(1.8)'}],{duration:480,easing:'ease-out'});playSound('pickup',{volume:.22,rate:1.5});haptic('pairCleared')}
-        // next (inside the win, Paul 2026-10-24): the scene's own button is NEXT LEVEL (and a Home link), since the win screen's are behind it.
-        await nap(250);if(next){const go=btn(loc('NEXT LEVEL')),home=btn(loc('Home'),'link-btn');actions.append(go,home);cta(go);go.onclick=()=>done('next');home.onclick=()=>done('home');return}
+        // next (inside the win): one CONTINUE back to the level-clear results; the player presses NEXT LEVEL there (Paul 1.1.8: the old
+        // NEXT LEVEL button here skipped the results screen).
+        await nap(250);if(next){const go=btn(loc('CONTINUE'));actions.append(go);cta(go);go.onclick=()=>done();return}
         const ok=btn(loc('OK'));actions.append(ok);cta(ok);ok.onclick=()=>done()})()})}
     // Welcome screen (launch): greets the player by name with their monkey, then news cards that swipe sideways, LET'S GO, and a
     // big ENGLISH | ESPAÑOL switch pinned to the bottom so new players see the game is bilingual. A new player gets it right after
@@ -6074,7 +6090,7 @@ void main() {
       // Before: the passed players hold the places just above the player (nearest at the bottom of the list).
       const els=rows.map((row,i)=>{const el=leaderRow({...row,rank:climb.after+i});if(fr.ids.has(row.id))el.classList.add('friend');return el}),me=leaderRow({...localRow(),rank:climb.before??climb.after+k}),rankOf=el=>el.querySelector('.lb-rank');
       list.replaceChildren(...els,me);$('#climbSub').textContent=total===1?loc('▲ 1 PLACE'):loc('▲ {0} PLACES',total);$('#climbMore').hidden=total<=k;$('#climbMore').textContent=loc('…and {0} more',total-k);
-      $('#climbContinue').textContent=loc('NEXT LEVEL');$('#climbContinue').disabled=true;$('#climbOverlay').classList.add('show');list.scrollTop=list.scrollHeight;
+      $('#climbContinue').textContent=loc('CONTINUE');$('#climbContinue').disabled=true;$('#climbOverlay').classList.add('show');list.scrollTop=list.scrollHeight;
       // The landing: the lifted plaque slams down into its new place (squash, rebound), the dialog jolts, and the howler (the undo call) hits.
       const finish=()=>{$('#climbSub').textContent=total===1?loc('▲ 1 PLACE · NOW #{0}',climb.after):loc('▲ {0} PLACES · NOW #{1}',total,climb.after);rankOf(me).textContent=climb.after;me.classList.add('flash');
         if(!reduceMotion.matches){me.classList.remove('climb-lift');setTimeout(()=>$('.climb-dialog').classList.remove('climb-lifting'),360);me.animate([{scale:'1.12'},{scale:'.94',offset:.35},{scale:'1.03',offset:.7},{scale:'1'}],{duration:320,easing:'ease-out'});$('.climb-dialog').animate([{translate:'0 0'},{translate:'0 7px',offset:.3},{translate:'0 -3px',offset:.6},{translate:'0 0'}],{duration:280,delay:90,easing:'ease-out'})}

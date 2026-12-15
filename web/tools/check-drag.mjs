@@ -44,6 +44,17 @@ try {
   for (let r = 0; r < 6; r++) { await T('touchStart', [{x: p.x, y: p.y, id: 10 + r}]); for (let k = 1; k <= 4; k++) { await T('touchMove', [{x: p.x + k * 6, y: p.y + k * 6, id: 10 + r}]); await sleep(16) } await T('touchEnd', []); await sleep(30) }
   await sleep(1800); clean(await snap(), 'rapid repeated drags', before);
 
+  // 30fps (iPhone Low Power Mode): the follow spring used to blow up at 33ms frames, so the lifted card jittered around a still finger
+  // (1.1.8 report, iPhone 15). Hold the finger still after a drag and watch the card's centre: it must settle, not shake.
+  c.section('drag at 30fps');
+  await b.evaluate(`(window.__raf=window.requestAnimationFrame,window.requestAnimationFrame=f=>setTimeout(()=>window.__raf(f),33),1)`);
+  p = await freeCard(); before = await snap(); await drag(p, 50, 50, 70, 8); await sleep(400);
+  const xs = []; for (let k = 0; k < 15; k++) { xs.push(await b.evaluate(`(()=>{const g=document.querySelector('#dragLayer .drag-ghost');if(!g)return 'null';const r=g.getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()`).then(JSON.parse)); await sleep(40) }
+  const got = xs.filter(Boolean), spread = got.length ? Math.max(...['0', '1'].map(i => Math.max(...got.map(q => q[i])) - Math.min(...got.map(q => q[i])))) : Infinity;
+  c.ok(got.length === xs.length && spread < 2, 'the lifted card holds still under a still finger at 30fps', {samples: got.length, spread: Math.round(spread)});
+  await T('touchEnd', []); await sleep(1800); await b.evaluate(`(window.requestAnimationFrame=window.__raf,1)`);
+  clean(await snap(), 'drag at 30fps', before);
+
   c.section('normal play still works');
   const pair = await b.evaluate(`(()=>{const isFree=t=>t&&t.active&&t.revealed&&![KEVIN,JOKER,POLY].includes(t.symbol)&&!(t.blockers||[]).some(b=>state.tiles.find(x=>x.id===b)?.active);const f=[...document.querySelectorAll('#board .board-tile')].map(n=>tileOf(n)).filter(isFree);const by={};for(const t of f)(by[t.symbol]??=[]).push(t.id);return JSON.stringify(Object.values(by).find(a=>a.length>=2)||null)})()`).then(JSON.parse);
   if (pair) { const pos = id => b.evaluate(`(()=>{const r=document.querySelector('#board [data-id="${id}"]').getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`).then(JSON.parse);
