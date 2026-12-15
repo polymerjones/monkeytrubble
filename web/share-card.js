@@ -31,7 +31,7 @@ const STR = {
     startsIn: 'STARTS IN {0}', left: '{0} LEFT', remaining: '{0} REMAINING', ends: 'ENDS {0}', prizes: 'FREE · PRIZES FOR THE TOP {0}', free: 'FREE TO PLAY',
     winMonkey: 'WIN THE CHAMPION MONKEY!', playWithMe: 'COME PLAY WITH ME!', whoCrown: 'WHO WILL TAKE THE CROWN?', joinMe: 'JOIN ME · PLAY FREE',
     crown: 'CAN YOU TAKE THE CROWN?', congrats: 'CONGRATULATIONS!', nextTime: 'SEE YOU AT THE NEXT ONE!', pts: '{0} PTS', official: 'OFFICIAL TOURNAMENT',
-    winAvatar: 'WIN THE CHAMPION AVATAR', extras: '+ XP, CHESTS & MEDALS', playFree: 'PLAY FREE', where: 'iPhone · Android · in your browser',
+    winAvatar: 'WIN THE CHAMPION AVATAR', extras: '+ XP, CHESTS & MEDALS', playFree: 'PLAY FREE', where: 'iPhone · Android',
     sample: 'TEST DATA', day: ['DAY', 'DAYS'], hour: ['HOUR', 'HOURS'], minute: ['MINUTE', 'MINUTES']},
   es: {points: 'PUNTOS', finalScore: 'PUNTUACIÓN FINAL', bestTime: 'MEJOR TIEMPO', was: 'ANTES {0}', newBest: 'NUEVO RÉCORD PERSONAL', beatMe: '¿PUEDES SUPERARME?',
     beatTitle: '¡SUPERA MI PUNTUACIÓN!', yourTurn: '¡TE TOCA!', currentRank: 'PUESTO ACTUAL #{0}', finalRank: 'PUESTO FINAL #{0}', lbRank: 'CLASIFICACIÓN #{0}',
@@ -41,7 +41,7 @@ const STR = {
     startsIn: 'EMPIEZA EN {0}', left: 'QUEDAN {0}', remaining: 'QUEDAN {0}', ends: 'TERMINA {0}', prizes: 'GRATIS · PREMIOS PARA EL TOP {0}', free: 'GRATIS',
     winMonkey: '¡GANA EL MONO CAMPEÓN!', playWithMe: '¡VEN A JUGAR CONMIGO!', whoCrown: '¿QUIÉN SE LLEVARÁ LA CORONA?', joinMe: 'ÚNETE · JUEGA GRATIS',
     crown: '¿PUEDES LLEVARTE LA CORONA?', congrats: '¡FELICIDADES!', nextTime: '¡NOS VEMOS EN EL PRÓXIMO!', pts: '{0} PTS', official: 'TORNEO OFICIAL',
-    winAvatar: 'GANA EL AVATAR DE CAMPEÓN', extras: '+ XP, COFRES Y MEDALLAS', playFree: 'JUEGA GRATIS', where: 'iPhone · Android · en tu navegador',
+    winAvatar: 'GANA EL AVATAR DE CAMPEÓN', extras: '+ XP, COFRES Y MEDALLAS', playFree: 'JUEGA GRATIS', where: 'iPhone · Android',
     sample: 'DATOS DE PRUEBA', day: ['DÍA', 'DÍAS'], hour: ['HORA', 'HORAS'], minute: ['MINUTO', 'MINUTOS']},
 };
 const T = d => STR[d.lang === 'es' ? 'es' : 'en'];

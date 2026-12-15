@@ -4176,7 +4176,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // Real data only: your avatar, name, score and best times; tournament rank/points only from tourney_state (standings .me); dates
     // from the official row (or OFFICIAL, the same times). ctx.sim = simulated tournament state from dev tools: stamped TEST DATA.
     let lastWinR=null;
-    const SHARE_LINK=type=>`https://monkeytrubble.app/?from=share&c=${type}`; // /t/ny2027 isn't deployed yet: never send people to a 404
+    const SHARE_LINK=()=>'https://www.paulfishermedia.com/games'; // Paul 12-15: the games page (App Store + Google Play), not the web game
     const SHARE_PRIZE_TOP=()=>{let n=1;while(n<99&&officialPrize(n+1)!==T_OFFICIAL_TAKE_PART)n++;return n}; // from the prize table: 10
     const SHARE_V={score:['SHARE MY SCORE','MI PUNTUACIÓN'],best:['PERSONAL BEST','RÉCORD PERSONAL'],beat:['BEAT MY SCORE','SUPERA MI PUNTUACIÓN'],
       challenge:['MY TOURNAMENT RANK','MI PUESTO EN EL TORNEO'],victory:['MY FINAL RESULT','MI RESULTADO FINAL'],savedate:['SAVE THE DATE','RESERVA LA FECHA'],
@@ -4199,7 +4199,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       return v}
     // a card prints DEC 25 – DEC 31; a message reads better as Dec 25 – Dec 31 / 25 dic – 31 dic
     const soft=t=>t.replace(/\b([A-ZÁÉÍÓÚ])([A-ZÁÉÍÓÚ]{2})\b(?![\w])/g,(m,a,b)=>/^(AM|PM)$/.test(m)?m:a+b.toLowerCase()).replace(/\b(\d+) ([A-Z][a-z]{2})\b/g,(m,n,mo)=>`${n} ${mo.toLowerCase()}`);
-    function shareMessage(type,d){const es=d.lang==='es',SC=window.ShareCard,link='https://monkeytrubble.app',pts=SC.fmt(d.score,d.lang),days=soft(SC.dateRange(d.startsAt,d.endsAt,d.tz,d.lang)),
+    function shareMessage(type,d){const es=d.lang==='es',SC=window.ShareCard,link='https://www.paulfishermedia.com/games',pts=SC.fmt(d.score,d.lang),days=soft(SC.dateRange(d.startsAt,d.endsAt,d.tz,d.lang)),
         left=SC.span(Math.max(0,d.endsAt-d.now),d.lang).toLowerCase(),end=soft(SC.endStamp(d.endsAt,d.tz,d.lang)),tn=es?'el Torneo de Año Nuevo de Monkey Trubble':'the Monkey Trubble New Year’s Tournament',
         tnAl=es?'al Torneo de Año Nuevo de Monkey Trubble':tn,tnDel=es?'del Torneo de Año Nuevo de Monkey Trubble':tn;
       const M={score:[`I just scored ${pts} points in Monkey Trubble! Think you can beat me? Play free at ${link}`,`¡Tengo ${pts} puntos en Monkey Trubble! ¿Puedes superarme? Juega gratis en ${link}`],
@@ -4225,7 +4225,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       let type=vars.includes(ctx.prefer)?ctx.prefer:ctx.from==='mine'?vars[0]:st.status==='live'&&vars.includes('lastchance')?'lastchance':st.status==='soon'?'join':st.status==='finished'&&st.me?.place===1?'champion':vars[0];
       const r=ctx.r||lastWinR,av=avatarOk(progress.avatar)?progress.avatar:DEFAULT_AVATAR,level=r?.level??progress.level;
       const base={lang:es?'es':'en',name:progress.player?.name||(es?'Yo':'Me'),tourney:loc('NEW YEAR’S TOURNAMENT'),startsAt:st.startsAt,endsAt:st.endsAt,now:st.now,
-        tz:Intl.DateTimeFormat().resolvedOptions().timeZone,prizeTop:SHARE_PRIZE_TOP(),top:st.standings.slice(0,3),champion:st.standings[0]||null,shortUrl:'monkeytrubble.app',sample:st.sim};
+        tz:Intl.DateTimeFormat().resolvedOptions().timeZone,prizeTop:SHARE_PRIZE_TOP(),top:st.standings.slice(0,3),champion:st.standings[0]||null,shortUrl:'paulfishermedia.com/games',sample:st.sim};
       const dataFor=t=>({...base,type:t,url:SHARE_LINK(t),mode:es?`NIVEL ${level}`:`LEVEL ${level}`,lbRank:ctx.row?.rank??null,
         score:t==='challenge'||t==='victory'?st.me?.points??0:Math.max(progress.stats.xp||0,r?.score||0),rank:t==='challenge'?st.me?.place??null:null,rankFinal:t==='victory'?st.me?.place??null:null,
         bestMs:t==='best'?r?.time:null,prevMs:t==='best'?r?.previous:null});
@@ -4254,7 +4254,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
       $('#shShare').onclick=()=>send(false);$('#shSave').onclick=()=>send(true);
       $('#shCopy').onclick=()=>{const done=()=>{$('#shCopy').textContent=T.copied;setTimeout(()=>$('#shCopy').textContent=T.copy,1500)};
-        if(navigator.clipboard?.writeText)navigator.clipboard.writeText('https://monkeytrubble.app').then(done,()=>{});else{const t=document.createElement('textarea');t.value='https://monkeytrubble.app';document.body.append(t);t.select();document.execCommand('copy');t.remove();done()}};
+        if(navigator.clipboard?.writeText)navigator.clipboard.writeText('https://www.paulfishermedia.com/games').then(done,()=>{});else{const t=document.createElement('textarea');t.value='https://www.paulfishermedia.com/games';document.body.append(t);t.select();document.execCommand('copy');t.remove();done()}};
       // keyboard: while the message is being typed the sheet sits above the keyboard and shows only the message and the buttons
       const vv=window.visualViewport,fit=()=>{const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;sh.style.setProperty('--kb',kb+'px');sh.classList.toggle('kb',kb>80||document.activeElement===msg&&!!vv&&kb>0)};
       msg.onfocus=msg.onblur=()=>setTimeout(fit,60);vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
