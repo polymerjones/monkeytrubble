@@ -7,7 +7,11 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
-## Release: 1.1.8 (iOS build 26 / Android vc 35): IN PROGRESS, submit by ~Dec 20 (the New Year's Tournament starts Dec 25 08:00Z)
+## Release: 1.1.8 (iOS build 26 / Android vc 35): PREPARED 2026-12-15, submit by ~Dec 20 (the New Year's Tournament starts Dec 25 08:00Z)
+
+**PREPARED 12-15 (tag v1.1.8 = a5fe043, local, not pushed):** iOS 1.1.8 build 26 archive in Archives/2026-12-15, opened in Organizer; Android vc35 AAB at ~/Desktop/MonkeyTrubble-1.1.8-vc35.aab (jar verified). Store text `docs/release/1.1.8-store-text.md`. Suite `[sim]`: every check-*.mjs passes (deals: the known 24, unchanged), check-migrations passes.
+- Needs Paul: device check on the Debug 1.1.8 build (on iPhone + iPad); run SQL `2026-12-15-official-tourney.sql` + `2026-12-15-duo-share.sql` (additive, safe for 1.1.7 players; before Dec 25); upload + submit both stores; OK to push main (pushing updates the website).
+- Then: 1.1.9 = SHARE MY SCORE, submitted right after 1.1.8 (Paul 12-15). Next numbers: iOS 27 / vc36.
 | Item | Cause / change | Status |
 |---|---|---|
 | Christmas card backs change constantly (iPhone 15 player) | paper picked by `:nth-child`; every cleared pair shifted the cards after it | Fixed `[sim]`: `data-paper` from the tile id; 0 of 17 backs changed through a clear |
@@ -173,7 +177,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 3. **Staging Supabase project:** real two-client concurrency tests (duo_place race, tournament syncs).
 4. **Long-term puzzle progression:** a new painting per lap, seasonal sets, "golden" re-builds of finished puzzles for small XP. More puzzle paintings wanted.
 5. **Streak badge on the friend card** (highest milestone): needs a server field; deferred from 1.1.3.
-6. **SHARE MY SCORE + tournament invitations (1.1.9 candidate; Paul 12-15):** proposal + mockups await Paul's creative pick. Report `docs/proposals/share-my-score.md`; 57 PNGs in `docs/proposals/share-my-score/png/` (styles A Competitive / B Jungle Arcade / C Premium; player cards score/best/challenge/victory + tournament cards SAVE THE DATE / JOIN / IS ON / LAST CHANCE; square + portrait). Includes SHARE TOURNAMENT on the official sheet (upcoming + live), status-aware editable message, `/t/<slug>` page (slugs, not sequential ids), ~5 days. Analytics schema `docs/proposals/share-my-score-analytics.sql` `[pglite]`, not run; needs privacy policy ("no analytics" line) + store privacy answers first. Not in 1.1.8.
+6. **SHARE MY SCORE + tournament invitations (1.1.9, right after 1.1.8; Paul 12-15):** in-app preview on branch `share-my-score-preview` (worktree ../monkeytrubble-share-preview), Paul approved the look 12-15: players pick Green/Jungle/Gold, no glow; all links → https://www.paulfishermedia.com/games. Report `docs/proposals/share-my-score.md`; 57 PNGs in `docs/proposals/share-my-score/png/` (styles A Competitive / B Jungle Arcade / C Premium; player cards score/best/challenge/victory + tournament cards SAVE THE DATE / JOIN / IS ON / LAST CHANCE; square + portrait). Includes SHARE TOURNAMENT on the official sheet (upcoming + live), status-aware editable message, `/t/<slug>` page (slugs, not sequential ids), ~5 days. Analytics schema `docs/proposals/share-my-score-analytics.sql` `[pglite]`, not run; needs privacy policy ("no analytics" line) + store privacy answers first. Not in 1.1.8.
 7. **ADD TO CALENDAR for upcoming tournaments (proposed):** static `/t/<slug>.ics` per official tournament (+ Google Calendar link on the web); no server code, no notifications. ~0.5 day, web deploy.
 8. **Marketing Studio (future, dev-only):** same renderer; pick a tournament → GENERATE MARKETING PACK: upcoming, starts today, 24 h left, top five, champion, new version, Beat the Developer, monthly recap, seasonal. Preview: `zstudio-promo-*.png`.
 
