@@ -4630,6 +4630,7 @@ void main() {
     const RELEASE_NOTES={version:'1.1.8',lines:[
       'NEW: the New Year’s Tournament! From December 25 to New Year’s Eve every player competes, and 1st place wins the New Year’s Champion monkey. You can leave or rejoin any time in Settings.',
       'NEW: the Militant Monkeys puzzle series, sixteen new paintings, plus five more for Shared Puzzles.',
+      'Smoother play on older phones and tablets: card flips, screen shakes, treasure chests and the first POLY card.',
       'NEW: Shared Puzzles split the reward by who did the work: the more pieces you place, the more XP you get, and placing the last piece earns a bonus.',
       'The ENGLISH | ESPAÑOL switch on the welcome screen now shows only on your first visit; change the language any time in Settings.',
       'Christmas card backs keep the same wrapping paper all level instead of changing every time you clear a pair.',
@@ -4953,7 +4954,7 @@ void main() {
     // The home byline picks one of these at random on each visit.
     const BYLINES=['A GAME BY POLYMER JONES','DEVELOPED BY POLYMER JONES'];
     // The byline's POLY card wears its Christmas look when Christmas is on (Paul 2026-10-30).
-    function syncBylinePoly(){const img=$('.byline-poly'),src=`cards/thumb/${christmasOn()?'poly-christmas':'poly'}.jpg`;if(img&&img.getAttribute('src')!==src)img.src=src}
+    function syncBylinePoly(){const img=$('.byline-poly'),src=`cards/thumb/${christmasOn()&&progress.settings.season!=='off'?'poly-christmas':'poly'}.jpg`; /* Paul 12-15: Christmas OFF = the normal POLY card */if(img&&img.getAttribute('src')!==src)img.src=src}
     function showHome(){perf.state('mode','home');syncBylinePoly();setMusicTension(0);comboEdgeOff();setTimeout(syncAmbience,0);playMusic('home');clearDust();closeLightbox({instant:true});$('#homeByline').textContent=loc(BYLINES[rand(BYLINES.length)]);if(state.clock.startedAt!=null){pauseClock();state.clock.resume=true}$('#overlay').classList.remove('show');$('#winOverlay').classList.remove('show');renderHome();pickHomeBg();clearTimeout(homeGoneTimer);document.body.classList.remove('home-gone');$('#home').classList.remove('hidden');syncHomeSnow();syncTheme();gcAccessPoint();buildHomeTicker()}
     function playFromHome({tutorial=false,sim=false}={}){
         // FX.lightPreload: let go of the home ticker's 24 big card images while playing (it is rebuilt, freshly shuffled, on the way home).
@@ -6506,7 +6507,7 @@ void main() {
       if(key==='sound'){if((value==='on')!==soundEnabled){$('#sound').click();$('#homeSound').textContent=soundEnabled?'♪':'♩'}}
       else if(key==='reminders'){const on=value==='on';if(on===remind.on)return;remind.denied=false;if(on)syncReminders(true);else{remind.on=false;syncReminders()}renderSettings()}
       else if(key==='social'){const on=value==='on';if(on===remind.social)return;remind.denied=false;if(on)syncReminders('social');else{remind.social=false;syncReminders()}renderSettings()}
-      else{if(progress.settings[key]===value)return;progress.settings[key]=value;saveProgress();if(key==='music'&&$('#home').classList.contains('hidden'))playMusic(levelMusic());if(key==='difficulty')renderHome();if(key==='cage')applyCageStyle();if(key==='lang'){setLanguage(value);playSound('callHuhu',{volume:.8})}if(key==='season')renderHome();if(key==='official')officialSync(true)}
+      else{if(progress.settings[key]===value)return;progress.settings[key]=value;saveProgress();if(key==='music'&&$('#home').classList.contains('hidden'))playMusic(levelMusic());if(key==='difficulty')renderHome();if(key==='season')syncBylinePoly();if(key==='cage')applyCageStyle();if(key==='lang'){setLanguage(value);playSound('callHuhu',{volume:.8})}if(key==='season')renderHome();if(key==='official')officialSync(true)}
       playSound('pickup',{volume:.16,rate:value==='on'||value==='competitive'||value==='normal'?1.2:.95});haptic('cardCaged');renderSettings()
     }
     document.querySelectorAll('.dip').forEach(dip=>dip.onclick=dipClick);

@@ -1088,6 +1088,7 @@ window.ES_TEXT={
   "POLY says ¡HOLA! ¿QUÉ TAL? in Spanish. Zombie POLY shows up in the POLY payout on Halloween levels, and Santa POLY has a new hat.":"POLY dice ¡HOLA! ¿QUÉ TAL? en español. Zombie POLY aparece en el premio de POLY en los niveles de Halloween, y Santa POLY tiene gorro nuevo.",
   "Card backs and card art are ready before a level starts, so no more blank cards.":"Los reversos y el arte de las cartas están listos antes de empezar el nivel: se acabaron las cartas en blanco.",
   "Found a puzzle piece? It now gets its own moment in the middle of the screen.":"¿Encontraste una pieza del rompecabezas? Ahora tiene su propio momento en el centro de la pantalla.",
+  "Smoother play on older phones and tablets: card flips, screen shakes, treasure chests and the first POLY card.":"Juego más fluido en teléfonos y tabletas antiguos: volteo de cartas, sacudidas de pantalla, cofres y la primera carta POLY.",
   "Smoother pair clears, CAGE FULL resumes and POLY payouts on older phones.":"Parejas, reanudaciones de JAULA LLENA y premios POLY más fluidos en teléfonos antiguos.",
   "When the game lags, a repeated tap no longer sends the card underneath to the cage by mistake.":"Si el juego va lento, un toque repetido ya no manda por error a la jaula la carta de abajo.",
   "The volume sliders only move when you drag the knob, so scrolling Settings won’t change them.":"Los controles de volumen solo se mueven al arrastrar el botón, así que desplazarte por Ajustes ya no los cambia.",
