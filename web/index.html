@@ -1297,12 +1297,20 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     #shareSheet .sh-box{position:absolute;inset:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 8px);
       display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--green);border-radius:18px;background:var(--panel-deep);box-shadow:0 0 60px #1eff6840;max-width:560px;margin:0 auto;color:var(--text-pale)}
     #shareSheet .sh-head{display:flex;align-items:center;gap:8px;min-height:40px}
-    #shareSheet .sh-head h2{flex:1;margin:0;font:400 clamp(1.15rem,5.2vw,1.5rem) var(--display,'Lilita One',system-ui);letter-spacing:.04em;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #shareSheet .sh-head h2{flex:1;min-width:0;margin:0;font:400 clamp(1rem,4.6vw,1.5rem)/1 var(--display,'Lilita One',system-ui);letter-spacing:.03em;color:var(--green);text-wrap:balance}
     #shareSheet .sh-close{font:400 .95rem var(--display,'Lilita One',system-ui);letter-spacing:.05em;color:var(--text-dim);background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px}
     #shareSheet .sh-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
     #shareSheet .sh-seg button{font:400 1rem var(--display,'Lilita One',system-ui);letter-spacing:.05em;color:var(--text-dim);background:none;border:0;border-radius:999px;min-height:36px;padding:0 8px}
     #shareSheet .sh-seg button[aria-pressed=true]{background:var(--accent-glow);color:#03200d}
-    #shareSheet .sh-styles button{min-height:30px;font-size:.85rem}
+    #shareSheet .sh-styles{flex:none;padding:2px}#shareSheet .sh-styles button{min-height:32px;min-width:32px;padding:0 6px;font-size:.85rem}
+    #shareSheet .sh-sim{margin:0;padding:6px 10px;border-radius:10px;background:#ff3c6433;border:1px solid #ff5577;color:#ffb3c2;font:600 .8rem system-ui;text-align:center}
+    #shareSheet .sh-label{display:block;font:400 .8rem var(--display,'Lilita One',system-ui);letter-spacing:.06em;color:var(--text-dim);margin:0 0 4px 2px}
+    #shareSheet .sh-pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px}
+    #shareSheet .sh-pick::-webkit-scrollbar{display:none}
+    #shareSheet .sh-pick button{flex:none;font:400 .9rem var(--display,'Lilita One',system-ui);letter-spacing:.04em;color:var(--text-dim);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 14px;white-space:nowrap}
+    #shareSheet .sh-pick button[aria-pressed=true]{color:#03200d;background:var(--amber);border-color:#ffe7a3}
+    #shareSheet.kb .sh-box{bottom:calc(var(--kb,0px) + 8px)}
+    #shareSheet.kb :is(.sh-preview,.sh-seg,.sh-pickbox,.sh-sim){display:none}
     #shareSheet .sh-preview{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden}
     #shareSheet .sh-preview canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:12px;box-shadow:0 8px 30px #000a}
     #shareSheet label{display:block;font:400 .8rem var(--display,'Lilita One',system-ui);letter-spacing:.06em;color:var(--text-dim)}
@@ -1311,15 +1319,32 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     #shareSheet .sh-act button{font:400 clamp(.85rem,3.9vw,1.05rem) var(--display,'Lilita One',system-ui);letter-spacing:.05em;color:var(--green);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:6px 8px;line-height:1.05;text-wrap:balance;margin:0;width:auto}
     #shareSheet .sh-act .sh-share{grid-column:1/-1;min-height:54px;font-size:1.35rem;color:#03200d;background:linear-gradient(#8dffb0,#32ff6d);border-color:#baffca}
     @media (min-aspect-ratio:6/5){
-      #shareSheet .sh-box{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,1fr);grid-template-rows:auto auto auto 1fr auto auto;column-gap:14px;row-gap:8px;max-width:980px}
+      #shareSheet .sh-box{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;column-gap:14px;row-gap:8px;max-width:980px}
       #shareSheet .sh-preview{grid-column:1;grid-row:1/-1;min-height:0}
-      #shareSheet .sh-head,#shareSheet .sh-seg,#shareSheet .sh-msg,#shareSheet .sh-act{grid-column:2}
+      #shareSheet .sh-head,#shareSheet .sh-seg,#shareSheet .sh-msg,#shareSheet .sh-act,#shareSheet .sh-sim,#shareSheet .sh-pickbox{grid-column:2}
+      #shareSheet .sh-head .sh-seg{grid-column:auto;grid-row:auto}
+      #shareSheet .sh-head{grid-row:1}#shareSheet .sh-sim{grid-row:2}#shareSheet #shShape{grid-row:3}#shareSheet .sh-pickbox{grid-row:4}#shareSheet .sh-msg{grid-row:5}#shareSheet .sh-act{grid-row:6}
+      #shareSheet .sh-pickbox{min-height:0;overflow:auto}
+      #shareSheet .sh-pick{flex-direction:column;overflow:visible}
+      #shareSheet .sh-pick button{min-height:34px;text-align:left;white-space:normal;border-radius:10px}
       #shareSheet .sh-msg{align-self:end}
       #shareSheet .sh-head h2{white-space:normal;line-height:1;font-size:clamp(1rem,2.6vw,1.35rem)}
     }
     @media (max-height:700px) and (max-aspect-ratio:6/5){#shareSheet .sh-box{gap:8px;padding:10px}#shareSheet textarea{--lines:2}#shareSheet .sh-act button{min-height:42px}#shareSheet .sh-act .sh-share{min-height:48px}}
     @media (max-height:480px){#shareSheet .sh-head{min-height:34px}#shareSheet .sh-close{min-height:34px;padding:4px 12px}#shareSheet .sh-seg button{min-height:30px}#shareSheet .sh-act button{min-height:38px;font-size:.95rem}#shareSheet .sh-act .sh-share{min-height:42px;font-size:1.15rem}#shareSheet textarea{--lines:2;font-size:14px}}
     @media (min-aspect-ratio:6/5) and (min-height:560px){#shareSheet textarea{--lines:5}}
+    @media (min-aspect-ratio:6/5) and (max-height:480px){
+      #shareSheet .sh-box{grid-template-columns:minmax(0,1fr) minmax(300px,1.25fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;row-gap:6px;padding:8px 10px}
+      #shareSheet .sh-label,#shareSheet .sh-msg label{display:none}
+      #shareSheet .sh-pick{flex-direction:row;overflow-x:auto}#shareSheet .sh-pick button{min-height:30px;white-space:nowrap;border-radius:999px;font-size:.8rem;padding:0 10px}
+      #shareSheet .sh-pickbox{overflow:visible}
+      #shareSheet .sh-sim{padding:2px 8px;font-size:.7rem}
+      #shareSheet .sh-act{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px}#shareSheet .sh-act .sh-share{grid-column:auto;min-height:40px;font-size:1.05rem}#shareSheet .sh-act button{min-height:40px;font-size:.85rem}
+      #shareSheet .sh-msg{align-self:stretch;display:flex;flex-direction:column;min-height:0}#shareSheet textarea{--lines:2;flex:1;min-height:calc(2 * 1.3em + 10px)}
+    }
+    #shareSheet.kb .sh-box{display:flex}
+    #shareSheet.kb .sh-msg label{display:none}
+    #shareSheet.kb .sh-act{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}#shareSheet.kb .sh-act .sh-share{grid-column:auto;min-height:42px;font-size:1.05rem}#shareSheet.kb .sh-act button{min-height:42px}
 </style>
 </head>
 <body>
@@ -1337,9 +1362,10 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
   <div class="overlay" id="climbOverlay"><div class="dialog climb-dialog" role="dialog" aria-modal="true" aria-labelledby="climbTitle"><h2 id="climbTitle">CLIMBING!</h2><p class="climb-sub" id="climbSub"></p><ol class="climb-list" id="climbList"></ol><p class="climb-more" id="climbMore" hidden></p><button class="action primary" id="climbContinue">CONTINUE</button></div></div>
   <div class="overlay" id="winOverlay"><img class="win-rays" alt="" aria-hidden="true"><div class="dialog win-dialog"><div class="win-hero win-step" id="winHero"><div class="win-hero-card" id="winHeroCard"></div><div class="win-level" id="winLevel">LEVEL 1 CLEAR!</div></div><div class="win-body"><div class="win-time win-step" id="winTimeBox"><small>YOUR TIME</small><b id="winTime">0:00</b><div class="win-stamp" id="winStamp" hidden><b>NEW BEST!</b><small id="winStampSub"></small></div></div><div class="win-badge win-step" id="winBadge"></div><div class="win-badge win-world win-step" id="winWorld" hidden></div><div class="win-score win-step" id="winScore"><div class="win-head" id="winTier"><span id="winTierBadge"></span><div class="win-head-mid"><small id="winHeadLabel">LEADERBOARD SCORE</small><div class="win-head-num"><b id="winScoreNow">0</b><i id="winScoreDelta"></i></div><div class="win-tierline" id="winTierLine" hidden></div></div><div class="win-rankcol" id="winRankCol" hidden><b id="winRankNum"></b><small id="winRankSub">RANK</small></div></div><div class="win-tpill" id="winTourney" hidden></div><div class="win-lines"><div id="winLevelLine"></div><div class="dim" id="winTroop"></div></div><div class="win-streak win-step" id="winStreak" hidden><span class="flame" aria-hidden="true">🔥</span><b id="winStreakCount">1</b><small id="winStreakLabel" data-loc-html="DAY<br>STREAK">DAY<br>STREAK</small></div></div><div class="win-chapter" id="winChapter" hidden><small><span id="winChapterDone">CHAPTER COMPLETE</span><i id="winChapterPiece" hidden></i></small><em id="winChapterNext">UP NEXT</em><b id="winChapterName"></b></div><div class="win-unlock" id="winUnlock" hidden><small>NEW CARDS UNLOCKED</small><b id="winUnlockName"></b></div><div class="win-rank" id="winRank" hidden><b id="winRankText"></b></div></div><button class="action primary" id="nextLevel">NEXT LEVEL</button><button class="link-btn" id="winShare">SHARE MY SCORE</button><button class="link-btn" id="winHome">Home</button></div></div></div>
   <div id="shareSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="sh-scrim"></div><div class="sh-box">
-    <div class="sh-head"><h2 id="shTitle"></h2><button class="sh-close" id="shClose"></button></div>
+    <div class="sh-head"><h2 id="shTitle"></h2><div class="sh-seg sh-styles" id="shStyle" title="Preview only: the look Paul picks"><button data-v="A">A</button><button data-v="B">B</button><button data-v="C">C</button></div><button class="sh-close" id="shClose"></button></div>
+    <p class="sh-sim" id="shSim" hidden></p>
     <div class="sh-seg" id="shShape"><button data-v="story"></button><button data-v="square"></button></div>
-    <div class="sh-seg sh-styles" id="shStyle"><button data-v="A">A</button><button data-v="B">B</button><button data-v="C">C</button></div>
+    <div class="sh-pickbox"><span class="sh-label" id="shPickLabel"></span><div class="sh-pick" id="shPick"></div></div>
     <div class="sh-preview" id="shPreview"></div>
     <div class="sh-msg"><label for="shMsg" id="shMsgLabel"></label><textarea id="shMsg"></textarea></div>
     <div class="sh-act"><button class="sh-share" id="shShare"></button><button id="shSave"></button><button id="shCopy"></button></div>
@@ -1352,7 +1378,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
   <div class="overlay" id="rewardPrompt"><div class="dialog reward-dialog" role="dialog" aria-modal="true" aria-labelledby="rewardTitle"><h2 id="rewardTitle"></h2><p id="rewardText"></p><button class="action primary" id="rewardWatch">WATCH AD</button><button class="link-btn" id="rewardLater">NOT NOW</button></div></div>
   <div class="overlay" id="adLoading" role="status" aria-live="polite"><div class="ad-loading"><div class="ad-ring"><div class="ad-card"><span class="ad-face"></span><span class="ad-back"></span></div></div><b>GETTING YOUR REWARD…</b><div class="ad-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
   <div class="overlay" id="rewardSim"><div class="dialog reward-sim" role="dialog" aria-modal="true" aria-labelledby="rewardSimTitle"><h2 id="rewardSimTitle">YOUR AD HERE</h2><p>Ad placeholder. Pick how the ad ends.</p><p class="reward-sim-type" id="rewardSimType"></p><div class="reward-sim-grid"><button class="action primary" data-outcome="completed">COMPLETE</button><button class="action" data-outcome="skipped">SKIP</button><button class="action" data-outcome="unavailable">UNAVAILABLE</button><button class="action" data-outcome="failed">FAIL</button><button class="action" data-outcome="twice">FIRE TWICE</button></div></div></div>
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxName" hidden><div class="lightbox-scrim" id="lightboxScrim"><canvas class="holo-base" id="holoBase" width="36" height="54"></canvas></div><div class="lightbox-motes" id="lightboxMotes" aria-hidden="true"></div><div class="lightbox-stage" id="lightboxStage"><div class="lightbox-card" id="lightboxCard"><div class="featured-art lightbox-back" aria-hidden="true"><div class="back-holo"></div><img class="back-emblem" src="art/card-back-emblem.png" alt=""><img class="back-logo" src="art/home/logo.png" alt=""></div><div class="featured-art has-gloss lightbox-face" id="lightboxArt"></div></div><div class="lightbox-info" id="lightboxInfo"><div class="featured-kicker">CURRENT CARD</div><h2 class="lightbox-name" id="lightboxName"></h2><div class="lightbox-latin" id="lightboxLatin"></div><ul class="lightbox-facts" id="lightboxFacts"></ul><div class="lightbox-stats" id="lightboxStats" hidden></div><div class="lightbox-friend" id="lightboxFriend" hidden><button class="action primary" id="cardFriend"></button><button class="action" id="cardNudge" hidden></button><button class="action card-pz" id="cardPuzzle" hidden aria-label="Shared puzzle">🧩</button></div><button class="card-share" id="cardShare" hidden>SHARE</button><button class="link-btn card-remove" id="cardRemove" hidden>Remove friend</button><button class="link-btn lightbox-action" id="lightboxAction" hidden></button></div></div><button class="settings-close lightbox-close" id="lightboxClose" aria-label="Close">×</button></div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxName" hidden><div class="lightbox-scrim" id="lightboxScrim"><canvas class="holo-base" id="holoBase" width="36" height="54"></canvas></div><div class="lightbox-motes" id="lightboxMotes" aria-hidden="true"></div><div class="lightbox-stage" id="lightboxStage"><div class="lightbox-card" id="lightboxCard"><div class="featured-art lightbox-back" aria-hidden="true"><div class="back-holo"></div><img class="back-emblem" src="art/card-back-emblem.png" alt=""><img class="back-logo" src="art/home/logo.png" alt=""></div><div class="featured-art has-gloss lightbox-face" id="lightboxArt"></div></div><div class="lightbox-info" id="lightboxInfo"><div class="featured-kicker">CURRENT CARD</div><h2 class="lightbox-name" id="lightboxName"></h2><div class="lightbox-latin" id="lightboxLatin"></div><ul class="lightbox-facts" id="lightboxFacts"></ul><div class="lightbox-stats" id="lightboxStats" hidden></div><div class="lightbox-friend" id="lightboxFriend" hidden><button class="action primary" id="cardFriend"></button><button class="action" id="cardNudge" hidden></button><button class="action card-pz" id="cardPuzzle" hidden aria-label="Shared puzzle">🧩</button></div><button class="card-share" id="cardShare" hidden>SHARE</button><button class="link-btn lightbox-action" id="cardShareScore" hidden></button><button class="link-btn card-remove" id="cardRemove" hidden>Remove friend</button><button class="link-btn lightbox-action" id="lightboxAction" hidden></button></div></div><button class="settings-close lightbox-close" id="lightboxClose" aria-label="Close">×</button></div>
   <div class="streak-scene" id="streakScene" hidden role="dialog" aria-modal="true" aria-labelledby="ssTitle"><div class="ss-scrim"></div><div class="ss-flash" id="ssFlash"></div><div class="ss-stage" id="ssStage"><small class="ss-kicker" id="ssKicker"></small><div class="ss-emblem-wrap"><div class="ss-rays" id="ssRays"></div><div class="ss-emblem" id="ssEmblem"><div class="ss-glow" id="ssGlow"></div><span class="ss-flame" id="ssFlame" aria-hidden="true"><span class="fl cold-l"><svg viewBox="0 0 60 80"><path d="M30 2C34 18 50 26 50 48a20 20 0 0 1-40 0C10 34 20 28 22 16c4 8 8 10 8 10S28 12 30 2z" fill="#8c8c8c"/><path d="M30 34c3 8 10 12 10 22a10 10 0 0 1-20 0c0-7 5-10 6-16 2 4 4 5 4 5z" fill="#b5b5b5"/></svg></span><span class="fl lit-l"><span class="fl lick"><svg viewBox="0 0 60 80"><path d="M30 2C34 18 50 26 50 48a20 20 0 0 1-40 0C10 34 20 28 22 16c4 8 8 10 8 10S28 12 30 2z" fill="#ff7a1a"/></svg></span><span class="fl lick b"><svg viewBox="0 0 60 80"><path d="M30 22c4 10 14 16 14 30a14 14 0 0 1-28 0c0-9 7-13 8-21 3 5 6 7 6 7z" fill="#ffb12e"/></svg></span><span class="fl lick"><svg viewBox="0 0 60 80"><path d="M30 40c3 7 8 10 8 17a8 8 0 0 1-16 0c0-6 4-8 5-12 2 3 3 4 3 4z" fill="#fff3b0"/></svg></span></span></span><b class="ss-num" id="ssNum">0</b><div class="ss-ice" id="ssIce"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L44 30 L56 42 L47 60"/><path d="M47 60 L31 72 L26 88 M47 60 L62 76 L67 90"/><path d="M56 42 L79 35 L88 26 M44 30 L22 27 L9 36"/></svg></div></div></div><h2 class="ss-title" id="ssTitle"></h2><p class="ss-text" id="ssText"></p><div class="ss-week" id="ssWeek"></div><div class="ss-actions" id="ssActions"></div></div></div><div class="chest-scene" id="chestScene" hidden role="dialog" aria-modal="true" aria-labelledby="csTitle"><div class="cs-scrim"></div><div class="cs-flash" id="csFlash"></div><div class="cs-stage"><small class="cs-kicker" id="csKicker">TREASURE CHEST</small><h2 class="cs-title" id="csTitle"></h2><div class="cs-chest" id="csWrap"><img class="cs-rays" id="csRays" alt=""><canvas id="csCanvas"></canvas></div><b class="cs-hint" id="csHint">TAP!</b><div class="cs-rewards" id="csRewards"></div><p class="cs-note" id="csNote"></p><div class="cs-actions" id="csActions"></div></div></div><div class="puzzle-screen" id="puzzleScreen" hidden role="dialog" aria-modal="true" aria-labelledby="pzTitle"><header class="pz-head"><button class="pz-back" id="pzClose" aria-label="Back">‹ <span id="pzBackText">BACK</span></button><div><h2 id="pzTitle">PUZZLES</h2><div class="pz-mode" id="pzMode" role="tablist" hidden><button role="tab" data-mode="mine" aria-selected="true">MINE</button><button role="tab" data-mode="shared" aria-selected="false">SHARED<b class="tab-badge" id="pzSharedBadge" hidden></b></button></div><small id="pzSub"></small></div><button class="pz-leave" id="pzLeave" hidden>LEAVE</button><button class="pz-all" id="pzAll" aria-label="All puzzles"><span aria-hidden="true">▦</span> ALL</button></header><div class="pz-shared" id="pzShared" hidden></div><div class="pz-stage" id="pzStage"><div class="pz-board" id="pzBoard"></div><button class="pz-arrow prev" id="pzPrev" aria-label="Previous puzzle">‹</button><button class="pz-arrow next" id="pzNext" aria-label="Next puzzle">›</button></div><div class="pz-dots" id="pzDots" aria-hidden="true"></div><div class="pz-tray" id="pzTray" data-empty=""></div><div class="pz-gallery" id="pzGallery" hidden><header class="pzg-head"><button class="pz-back" id="pzgBack">‹ <span>BACK</span></button><div><h2>PUZZLES</h2><small id="pzgSub"></small></div></header><div class="pzg-scroll" id="pzgList"></div></div></div><div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welTitle"><div class="wel-scrim"></div><div class="dialog wel-panel" id="welPanel"><div class="wel-hero"><div class="wel-avatar"><img id="welAvatar" alt=""></div><div class="wel-hello"><small id="welKicker"></small><h2 class="wel-title" id="welTitle"></h2></div></div><div class="wel-cards" id="welCards"><div class="wel-track" id="welTrack"></div></div><div class="wel-dots" id="welDots" aria-hidden="true"></div><button class="action primary wel-go" id="welGo">LET’S GO!</button></div><div class="dip wel-lang" id="welLang" data-setting="lang" role="radiogroup" aria-label="Language"><button role="radio" data-value="en">ENGLISH</button><button role="radio" data-value="es">ESPAÑOL</button></div><div class="wel-flash" id="welFlash"></div></div><div class="overlay" id="nameDialog"><div class="dialog name-dialog" role="dialog" aria-modal="true" aria-labelledby="nameTitle"><h2 id="nameTitle">ENTER YOUR NAME</h2><p class="name-intro">This is how the troop will see you on the leaderboard.</p><input id="nameInput" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Monkey name" aria-describedby="nameError"><small class="set-hint" id="nameError"></small><button class="action primary" id="nameSave">LET’S GO</button><button class="link-btn" id="nameCancel" hidden>Cancel</button></div></div>
   <div class="expedition" id="expedition" hidden aria-live="polite"><div class="ex-view"><div class="ex-plane"><div class="ex-world" id="exWorld"><img id="exFar" alt=""><img id="exMid" alt="" hidden><svg class="ex-route" id="exRoute" aria-hidden="true"></svg><div id="exMarkers"></div></div></div></div><div class="ex-clouds" id="exClouds" aria-hidden="true"></div><div class="ex-vignette"></div><div class="ex-title" id="exTitle"><img id="exCard" alt=""><small id="exChapter"></small><b id="exName"></b><em id="exHabitat"></em></div><button class="ex-skip" id="exSkip">SKIP ›</button></div>
   <div id="dragLayer" aria-hidden="true"></div>
@@ -3989,10 +4015,19 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const frag=document.createDocumentFragment();
       // RELEASE TESTING (1.1.6 checks first, then the 1.1.4 ones)
       const rel=el('div','dev-release'),out=el('small','dev-out');const say=t=>{out.textContent=t};
-      rel.append(el('h4',null,'1.1.6 RELEASE TESTING'),el('span','dev-mode'+(LAB?' lab':''),LAB?'SOCIAL LAB SANDBOX':'REAL SAVE'));
+      rel.append(el('h4',null,'SHARE MY SCORE PREVIEW · then release testing'),el('span','dev-mode'+(LAB?' lab':''),LAB?'SOCIAL LAB SANDBOX':'REAL SAVE'));
       const grid=el('div','dev-grid');const go=(t,fn,cls)=>{const b=el('button',cls||null,t);b.onclick=()=>{try{fn(b)}catch(e){say(`Error: ${e.message}`)}};grid.append(b)};
       const needApp=()=>{if(!remind.bridge){say('Needs the iPhone/Android app.');return true}return false};
       const inLevel=async()=>{if(!$('#home').classList.contains('hidden')||!state.tiles.length||state.over)await devGoTo(progress.level);else closeSettings();await new Promise(r=>setTimeout(r,1600))};
+      go('SHARE LAB: MY SCORE (real)',()=>{closeSettings();openShareSheet({from:'mine'})});
+      go('SHARE LAB: TOURNAMENT (real date)',()=>{closeSettings();openShareSheet({from:'tourney'})});
+      go('SHARE LAB: SIM UPCOMING',()=>{closeSettings();openShareSheet({from:'tourney',sim:'soon'})});
+      go('SHARE LAB: SIM LIVE',()=>{closeSettings();openShareSheet({from:'tourney',sim:'live'})});
+      go('SHARE LAB: SIM LAST CHANCE',()=>{closeSettings();openShareSheet({from:'tourney',sim:'last'})});
+      go('SHARE LAB: SIM FINISHED',()=>{closeSettings();openShareSheet({from:'tourney',sim:'finished'})});
+      go('SHARE LAB: SIM MY RANK (live)',()=>{closeSettings();openShareSheet({from:'mine',sim:'live',prefer:'challenge'})});
+      go('SHARE LAB: SIM MY RESULT (finished)',()=>{closeSettings();openShareSheet({from:'mine',sim:'finished',prefer:'victory'})});
+      go('SHARE LAB: SIM PERSONAL BEST',()=>{closeSettings();openShareSheet({from:'mine',prefer:'best',r:{level:progress.level,time:83000,previous:97000,newRecord:true}})});
       go('1.1.6 WHAT’S NEW CARDS',()=>{closeSettings();setTimeout(()=>openWelcome(),300);say('Every welcome card; swipe to the Christmas one: Santa POLY art.')});
       go('1.1.6 POLY RELEASE NOTES',()=>{closeSettings();setTimeout(()=>openReleaseNotes(),300)});
       go('STUCK AD TEST (15S)',()=>{closeSettings();const keep=adProvider;adProvider=stuckAdProvider;requestReward('thaw').then(()=>{adProvider=keep});say('An ad that never answers: the GETTING YOUR REWARD cover should come down by itself after 15s with THIS ONE’S ON US.')});
@@ -4007,10 +4042,6 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       go('TEST RATE BUTTON',()=>{say('Opening the store review page…');$('#rateApp').click()});
       go(LAB?'EXIT SOCIAL LAB':'ENTER SOCIAL LAB',()=>setLab(!LAB));
       go('TOURNAMENT TESTING',()=>{if(!LAB){say('Tournaments live in the Social Lab. Tap ENTER SOCIAL LAB (it reloads), then come back here.');return}closeSettings();openTourney()});
-      go('SHARE: MY SCORE',()=>{closeSettings();openShareSheet('mine')});
-      go('SHARE: TOURNAMENT (by date)',()=>{closeSettings();openShareSheet('tourney')});
-      go('SHARE: SAVE THE DATE',()=>{closeSettings();openShareSheet('savedate')});
-      go('SHARE: LAST CHANCE',()=>{closeSettings();openShareSheet('lastchance')});
       go('SHAKE TEST',()=>{closeSettings();setTimeout(()=>{screenShake(2.5,420);setTimeout(()=>screenShake(10),1100)},350);say(`Cage-danger shake, then a POLY-sized one. Now: ${FX.shakeLite?'board + cage only (shakeLite)':'whole screen'}. Flip shakeLite in PERF SWITCHES to compare.`)});
       go('MILESTONE BONUS PREVIEW',()=>{closeSettings();setTimeout(()=>playChestScene({big:true,preview:true,topup:[14]}),250);say('Preview of the make-up chest for a 14-day milestone collected at the old amounts (nothing is saved).')});
       go('STREAK MILESTONE PREVIEW',()=>{closeSettings();const m=STREAK_MILESTONES[1];setTimeout(()=>playChestScene({big:true,preview:true,milestones:[m]}),250);say(`Preview of the ${m.days}-day milestone chest (nothing is saved).`)});
@@ -4135,49 +4166,96 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       window.webkit?.messageHandlers?.perf?.postMessage({op:'bench',name:out.name,json:JSON.stringify(out)});console.log('[bench]',JSON.stringify(out));window.__benchOut=out;return out}
     if(BENCH)setTimeout(()=>{syncAwake();runBench()},500);
 
-    // ---- SHARE MY SCORE preview (branch share-my-score-preview, Paul 12-15: see it in the app). Not 1.1.8. Real data only: your
-    // avatar, name and score; tournament rank/points only from tourney_state (standings row .me); times from the official row.
+    // ---- SHARE MY SCORE preview (branch share-my-score-preview, Paul 12-15). NOT 1.1.8. Read-only: nothing here writes to the server.
+    // Real data only: your avatar, name, score and best times; tournament rank/points only from tourney_state (standings .me); dates
+    // from the official row (or OFFICIAL, the same times). ctx.sim = simulated tournament state from dev tools: stamped TEST DATA.
     let lastWinR=null;
-    async function openShareSheet(kind){
-      const SC=window.ShareCard;if(!SC)return;const es=lang==='es',T=es?{share:'COMPARTIR',save:'GUARDAR IMAGEN',copy:'COPIAR ENLACE',copied:'¡COPIADO!',close:'CERRAR',story:'HISTORIA',square:'CUADRADO',msg:'TU MENSAJE',ts:'COMPARTIR MI PUNTUACIÓN',tt:'COMPARTIR TORNEO'}
-        :{share:'SHARE',save:'SAVE IMAGE',copy:'COPY LINK',copied:'COPIED!',close:'CLOSE',story:'STORY',square:'SQUARE',msg:'YOUR MESSAGE',ts:'SHARE MY SCORE',tt:'SHARE TOURNAMENT'};
-      const off=officialNow(),me=off?.standings?.find(x=>x.me),now=Date.now(),startsAt=off?Date.parse(off.starts_at):OFFICIAL.starts,endsAt=off?Date.parse(off.ends_at):OFFICIAL.ends,live=now>=startsAt&&now<endsAt,r=lastWinR;
-      let type=kind;
-      if(kind==='tourney')type=now<startsAt?'join':now<endsAt?(endsAt-now<48*36e5?'lastchance':'live'):'join';
-      if(kind==='mine')type=live&&me?'challenge':r?.newRecord?'best':'score';
-      const tCard=!['score','best'].includes(type),av=avatarOk(progress.avatar)?progress.avatar:DEFAULT_AVATAR;
-      const data={name:progress.player?.name||(es?'Yo':'Me'),score:type==='challenge'?(me?.points??0):(r?.score??progress.stats.xp),mode:`LEVEL ${r?.level??progress.level}`,
-        tourney:"NEW YEAR'S TOURNAMENT",rank:live?me?.place??null:null,rankFinal:me?.place??null,now,startsAt,endsAt,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,prevBest:null,
-        url:tCard?'https://monkeytrubble.app/t/ny2027':`https://monkeytrubble.app/?from=share&c=${type}`,shortUrl:'monkeytrubble.app'};
+    const SHARE_LINK=type=>`https://monkeytrubble.app/?from=share&c=${type}`; // /t/ny2027 isn't deployed yet: never send people to a 404
+    const SHARE_PRIZE_TOP=()=>{let n=1;while(n<99&&officialPrize(n+1)!==T_OFFICIAL_TAKE_PART)n++;return n}; // from the prize table: 10
+    const SHARE_V={score:['SHARE MY SCORE','MI PUNTUACIÓN'],best:['PERSONAL BEST','RÉCORD PERSONAL'],beat:['BEAT MY SCORE','SUPERA MI PUNTUACIÓN'],
+      challenge:['MY TOURNAMENT RANK','MI PUESTO EN EL TORNEO'],victory:['MY FINAL RESULT','MI RESULTADO FINAL'],savedate:['SAVE THE DATE','RESERVA LA FECHA'],
+      join:['JOIN THE TOURNAMENT','ÚNETE AL TORNEO'],friends:['CHALLENGE YOUR FRIENDS','RETA A TUS AMIGOS'],live:['TOURNAMENT IS LIVE','EL TORNEO YA EMPEZÓ'],
+      lastchance:['LAST CHANCE','ÚLTIMA OPORTUNIDAD'],results:['TOURNAMENT RESULTS','RESULTADOS DEL TORNEO'],champion:['TOURNAMENT CHAMPION','CAMPEÓN DEL TORNEO']};
+    function shareState(ctx){
+      const real=officialNow(),sim=ctx.sim,S0=real?Date.parse(real.starts_at):OFFICIAL.starts,E0=real?Date.parse(real.ends_at):OFFICIAL.ends;
+      const now=sim?{soon:S0-9*864e5+5*36e5,live:S0+4*864e5,last:E0-20*36e5,finished:E0+36e5}[sim]:tNow();
+      const status=now<S0?'soon':now<E0?'live':now<E0+7*864e5?'finished':'none';
+      // simulated standings: stand-in names, stamped TEST DATA. Real standings: the server's, never edited here.
+      const fake=[{place:1,name:'JungleJess',points:4210},{place:2,name:'BananaBandit',points:3880},{place:3,name:progress.player?.name||'You',points:2950,me:true}];
+      const standings=sim?(sim==='soon'?[]:fake):ctx.standings||real?.standings||[];
+      const me=ctx.me||standings.find(x=>x.me)||null;
+      return{now,startsAt:S0,endsAt:E0,status,standings:standings.filter(x=>x.points>0),me:me&&me.points>0?me:null,sim:!!sim}}
+    function shareVariants(ctx,st){const r=ctx.r,v=[];
+      if(ctx.from==='mine'){if(r?.newRecord&&r.time)v.push('best');v.push('score','beat');if(st.status==='live'&&st.me)v.push('challenge');if(st.status==='finished'&&st.me)v.push('victory')}
+      else if(st.status==='soon')v.push('savedate','join','friends');
+      else if(st.status==='live'){v.push('live','join');if(st.endsAt-st.now<48*36e5)v.push('lastchance')}
+      else if(st.status==='finished'){v.push('results');if(st.standings[0])v.push('champion')}
+      return v}
+    // a card prints DEC 25 – DEC 31; a message reads better as Dec 25 – Dec 31 / 25 dic – 31 dic
+    const soft=t=>t.replace(/\b([A-ZÁÉÍÓÚ])([A-ZÁÉÍÓÚ]{2})\b(?![\w])/g,(m,a,b)=>/^(AM|PM)$/.test(m)?m:a+b.toLowerCase()).replace(/\b(\d+) ([A-Z][a-z]{2})\b/g,(m,n,mo)=>`${n} ${mo.toLowerCase()}`);
+    function shareMessage(type,d){const es=d.lang==='es',SC=window.ShareCard,link=d.url.replace('https://',''),pts=SC.fmt(d.score,d.lang),days=soft(SC.dateRange(d.startsAt,d.endsAt,d.tz,d.lang)),
+        left=SC.span(Math.max(0,d.endsAt-d.now),d.lang).toLowerCase(),end=soft(SC.endStamp(d.endsAt,d.tz,d.lang)),tn=es?'el Torneo de Año Nuevo de Monkey Trubble':'the Monkey Trubble New Year’s Tournament',
+        tnAl=es?'al Torneo de Año Nuevo de Monkey Trubble':tn,tnDel=es?'del Torneo de Año Nuevo de Monkey Trubble':tn;
+      const M={score:[`I just scored ${pts} points in Monkey Trubble! Think you can beat me? Play free at ${link}`,`¡Tengo ${pts} puntos en Monkey Trubble! ¿Puedes superarme? Juega gratis en ${link}`],
+        beat:[`Beat my score! I've got ${pts} points in Monkey Trubble. Your turn: ${link}`,`¡Supera mi puntuación! Tengo ${pts} puntos en Monkey Trubble. Te toca: ${link}`],
+        best:[`New personal best in Monkey Trubble: ${d.mode} in ${SC.fmtTime(d.bestMs)}! Think you can beat me? Play free at ${link}`,`¡Nuevo récord en Monkey Trubble: ${d.mode} en ${SC.fmtTime(d.bestMs)}! ¿Puedes superarme? Juega gratis en ${link}`],
+        challenge:[`I'm #${d.rank} with ${pts} points in ${tn}! ${left} left to beat me: ${link}`,`¡Voy #${d.rank} con ${pts} puntos en ${tn}! Quedan ${left} para superarme: ${link}`],
+        victory:[`I finished #${d.rankFinal} with ${pts} points in ${tn}! ${link}`,`¡Terminé #${d.rankFinal} con ${pts} puntos en ${tn}! ${link}`],
+        savedate:[`Save the date! ${tn[0].toUpperCase()+tn.slice(1)} runs ${days}. Come play with us for free: ${link}`,`¡Reserva la fecha! ${tn[0].toUpperCase()+tn.slice(1)} es del ${days}. Ven a jugar gratis: ${link}`],
+        join:[`I'm inviting you to ${tn}! It runs ${days}. Come play with us for free! ${link}`,`¡Te invito ${tnAl}! Es del ${days}. ¡Ven a jugar gratis con nosotros! ${link}`],
+        friends:[`I challenge you! ${tn[0].toUpperCase()+tn.slice(1)} runs ${days}. Who will take the crown? ${link}`,`¡Te reto! ${tn[0].toUpperCase()+tn.slice(1)} es del ${days}. ¿Quién se llevará la corona? ${link}`],
+        live:[`${tn[0].toUpperCase()+tn.slice(1)} is on! ${left} left (ends ${end}). Come play for free: ${link}`,`¡${tn[0].toUpperCase()+tn.slice(1)} ya empezó! Quedan ${left} (termina ${end}). Juega gratis: ${link}`],
+        lastchance:[`LAST CHANCE! ${left} left in ${tn} (ends ${end}). Can you take the crown? ${link}`,`¡ÚLTIMA OPORTUNIDAD! Quedan ${left} en ${tn} (termina ${end}). ¿Puedes llevarte la corona? ${link}`],
+        results:[`The results are in for ${tn}! See you at the next one: ${link}`,`¡Ya están los resultados ${tnDel}! Nos vemos en el próximo: ${link}`],
+        champion:[`Congratulations to ${d.champion?.name}, champion of ${tn}! ${link}`,`¡Felicidades a ${d.champion?.name}, campeón ${tnDel}! ${link}`]};
+      return M[type][es?1:0]}
+    async function openShareSheet(ctx){
+      const SC=window.ShareCard;if(!SC)return;if(typeof ctx==='string')ctx={from:ctx==='mine'?'mine':'tourney',prefer:ctx};
+      const es=lang==='es',T=es?{share:'COMPARTIR',save:'GUARDAR IMAGEN',copy:'COPIAR ENLACE',copied:'¡COPIADO!',close:'CERRAR',story:'HISTORIA',square:'CUADRADO',msg:'TU MENSAJE',
+          ts:'COMPARTIR MI PUNTUACIÓN',tt:'COMPARTIR TORNEO',pick:'ELIGE TU TARJETA',sim:'SIMULADO · {0} · datos de prueba, no reales'}
+        :{share:'SHARE',save:'SAVE IMAGE',copy:'COPY LINK',copied:'COPIED!',close:'CLOSE',story:'STORY',square:'SQUARE',msg:'YOUR MESSAGE',ts:'SHARE MY SCORE',tt:'SHARE TOURNAMENT',
+          pick:'CHOOSE YOUR CARD',sim:'SIMULATED · {0} · test data, not real'};
+      const st=shareState(ctx),vars=shareVariants(ctx,st);if(!vars.length)return;
+      let type=vars.includes(ctx.prefer)?ctx.prefer:ctx.from==='mine'?vars[0]:st.status==='live'&&vars.includes('lastchance')?'lastchance':st.status==='soon'?'join':st.status==='finished'&&st.me?.place===1?'champion':vars[0];
+      const r=ctx.r||lastWinR,av=avatarOk(progress.avatar)?progress.avatar:DEFAULT_AVATAR,level=r?.level??progress.level;
+      const base={lang:es?'es':'en',name:progress.player?.name||(es?'Yo':'Me'),tourney:loc('NEW YEAR’S TOURNAMENT'),startsAt:st.startsAt,endsAt:st.endsAt,now:st.now,
+        tz:Intl.DateTimeFormat().resolvedOptions().timeZone,prizeTop:SHARE_PRIZE_TOP(),top:st.standings.slice(0,3),champion:st.standings[0]||null,shortUrl:'monkeytrubble.app',sample:st.sim};
+      const dataFor=t=>({...base,type:t,url:SHARE_LINK(t),mode:es?`NIVEL ${level}`:`LEVEL ${level}`,lbRank:ctx.row?.rank??null,
+        score:t==='challenge'||t==='victory'?st.me?.points??0:Math.max(progress.stats.xp||0,r?.score||0),rank:t==='challenge'?st.me?.place??null:null,rankFinal:t==='victory'?st.me?.place??null:null,
+        bestMs:t==='best'?r?.time:null,prevMs:t==='best'?r?.previous:null});
       const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
       let assets;try{const [logo,bg,jungle,avatar,side1,side2,award]=await Promise.all(['art/home/logo.png','art/home/bg-A.jpg','art/chapters/2/far.jpg',cardImage('hero',CARD_DATA[av]),
-        'cards/hero/set1-mandrill.jpg','cards/hero/set1-golden-lion-tamarin.jpg','cards/hero/champ-ny2027.jpg'].map(load));assets={logo,bg,jungle,avatar,side1,side2,award}}catch{return}
-      const link=data.url.replace('https://',''),days=SC.dateRange(startsAt,endsAt,data.tz),left=SC.span(Math.max(0,endsAt-now)).toLowerCase(),pts=SC.fmt(data.score);
-      const M={score:[`I just scored ${pts} points in Monkey Trubble! Think you can beat me? Play free at ${link}`,`¡Acabo de hacer ${pts} puntos en Monkey Trubble! ¿Crees que puedes superarme? Juega gratis en ${link}`],
-        best:[`New personal best in Monkey Trubble: ${pts} points! Think you can beat me? Play free at ${link}`,`¡Nuevo récord en Monkey Trubble: ${pts} puntos! ¿Puedes superarme? Juega gratis en ${link}`],
-        challenge:[`I just scored ${pts} points in the Monkey Trubble New Year's Tournament! Think you can beat me? Play free at ${link}`,`¡Llevo ${pts} puntos en el Torneo de Año Nuevo de Monkey Trubble! ¿Puedes superarme? Juega gratis en ${link}`],
-        savedate:[`Save the date! The Monkey Trubble New Year's Tournament runs ${days}. Come play with us for free: ${link}`,`¡Reserva la fecha! Torneo de Año Nuevo de Monkey Trubble. Ven a jugar gratis: ${link}`],
-        join:[`I'm inviting you to the Monkey Trubble New Year's Tournament! It runs ${days}. Come play with us for free! ${link}`,`¡Te invito al Torneo de Año Nuevo de Monkey Trubble! ¡Ven a jugar gratis con nosotros! ${link}`],
-        live:[`The Monkey Trubble New Year's Tournament is on! ${left} left. Come play for free: ${link}`,`¡El Torneo de Año Nuevo de Monkey Trubble está en marcha! Juega gratis: ${link}`],
-        lastchance:[`LAST CHANCE! ${left} left in the Monkey Trubble New Year's Tournament. Can you take the crown? ${link}`,`¡ÚLTIMA OPORTUNIDAD en el Torneo de Año Nuevo de Monkey Trubble! ¿Puedes quedarte con la corona? ${link}`]};
-      const sh=$('#shareSheet');$('#shTitle').textContent=tCard&&type!=='challenge'?T.tt:T.ts;$('#shClose').textContent=T.close;$('#shMsgLabel').textContent=T.msg;$('#shMsg').value=M[type][es?1:0];
+        'cards/hero/set1-mandrill.jpg','cards/hero/set1-golden-lion-tamarin.jpg','cards/hero/champ-ny2027.jpg'].map(load));assets={logo,bg,jungle,avatar,side1,side2,award};await document.fonts.load('40px "Lilita One"')}catch{return}
+      const sh=$('#shareSheet'),msg=$('#shMsg');$('#shTitle').textContent=ctx.from==='mine'?T.ts:T.tt;$('#shClose').textContent=T.close;$('#shMsgLabel').textContent=T.msg;$('#shPickLabel').textContent=T.pick;
       $('#shShare').textContent=T.share;$('#shSave').textContent=T.save;$('#shCopy').textContent=T.copy;
+      const simName={soon:es?'torneo próximo':'upcoming tournament',live:es?'torneo en marcha':'tournament live',last:es?'últimas 20 horas':'last 20 hours',finished:es?'torneo terminado':'tournament finished'}[ctx.sim];
+      $('#shSim').hidden=!st.sim;$('#shSim').textContent=st.sim?T.sim.replace('{0}',simName):'';
       const [bS,bQ]=$('#shShape').children;bS.textContent=T.story;bQ.textContent=T.square;
-      let shape=localStorage.getItem('mtShareShape')||'square',style=localStorage.getItem('mtShareStyle')||'A',canvas=null;
-      const draw=()=>{for(const b of $('#shShape').children)b.setAttribute('aria-pressed',b.dataset.v===shape);for(const b of $('#shStyle').children)b.setAttribute('aria-pressed',b.dataset.v===style);
-        canvas=SC.scoreCard({style,type,shape:shape==='story'?'portrait':'square',data,assets});$('#shPreview').replaceChildren(canvas)};
+      $('#shPick').replaceChildren(...vars.map(v=>{const b=document.createElement('button');b.dataset.v=v;b.textContent=SHARE_V[v][es?1:0];return b}));
+      let shape=localStorage.getItem('mtShareShape')||'square',style=localStorage.getItem('mtShareStyle')||'A',canvas=null,data=null,lastDefault='';
+      const draw=()=>{data=dataFor(type);for(const b of $('#shShape').children)b.setAttribute('aria-pressed',b.dataset.v===shape);for(const b of $('#shStyle').children)b.setAttribute('aria-pressed',b.dataset.v===style);
+        for(const b of $('#shPick').children)b.setAttribute('aria-pressed',b.dataset.v===type);
+        canvas=SC.scoreCard({style,type,shape:shape==='story'?'portrait':'square',data,assets});$('#shPreview').replaceChildren(canvas);
+        // the message follows the card, unless the player has written their own (kept as they wrote it)
+        const def=shareMessage(type,data);if(!msg.value||msg.value===lastDefault)msg.value=def;lastDefault=def};
       $('#shShape').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;shape=v;localStorage.setItem('mtShareShape',v);draw()};
       $('#shStyle').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;style=v;localStorage.setItem('mtShareStyle',v);draw()};
-      const fileName=`monkey-trubble-${type}.png`;
-      const send=async save=>{const text=$('#shMsg').value;if(window.webkit?.messageHandlers?.share){window.webkit.messageHandlers.share.postMessage(save?{image:canvas.toDataURL('image/png'),name:fileName,text}:{image:canvas.toDataURL('image/png'),name:fileName,text,url:data.url,save:false});return}
+      $('#shPick').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v||v===type)return;type=v;draw();e.target.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'smooth'})};
+      const send=async save=>{const text=msg.value,fileName=`monkey-trubble-${type}.png`;msg.blur();
+        if(window.webkit?.messageHandlers?.share){window.webkit.messageHandlers.share.postMessage(save?{image:canvas.toDataURL('image/png'),name:fileName,text}:{image:canvas.toDataURL('image/png'),name:fileName,text,save:false});return}
         const blob=await new Promise(res=>canvas.toBlob(res,'image/png')),file=new File([blob],fileName,{type:'image/png'});
         if(!save&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text}).catch(()=>{});return}
         const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
       $('#shShare').onclick=()=>send(false);$('#shSave').onclick=()=>send(true);
-      $('#shCopy').onclick=()=>{navigator.clipboard?.writeText(data.url).then(()=>{$('#shCopy').textContent=T.copied;setTimeout(()=>$('#shCopy').textContent=T.copy,1500)},()=>{})};
-      const close=()=>{sh.hidden=true;$('#shPreview').replaceChildren();canvas=null};$('#shClose').onclick=close;sh.querySelector('.sh-scrim').onclick=close;
-      draw();sh.hidden=false}
-    $('#winShare').onclick=()=>openShareSheet('mine');
+      $('#shCopy').onclick=()=>{const done=()=>{$('#shCopy').textContent=T.copied;setTimeout(()=>$('#shCopy').textContent=T.copy,1500)};
+        if(navigator.clipboard?.writeText)navigator.clipboard.writeText(data.url).then(done,()=>{});else{const t=document.createElement('textarea');t.value=data.url;document.body.append(t);t.select();document.execCommand('copy');t.remove();done()}};
+      // keyboard: while the message is being typed the sheet sits above the keyboard and shows only the message and the buttons
+      const vv=window.visualViewport,fit=()=>{const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;sh.style.setProperty('--kb',kb+'px');sh.classList.toggle('kb',kb>80||document.activeElement===msg&&!!vv&&kb>0)};
+      msg.onfocus=msg.onblur=()=>setTimeout(fit,60);vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
+      const close=()=>{msg.blur();sh.hidden=true;sh.classList.remove('kb');vv?.removeEventListener('resize',fit);vv?.removeEventListener('scroll',fit);$('#shPreview').replaceChildren();canvas=null;msg.value=''};
+      $('#shClose').onclick=close;sh.querySelector('.sh-scrim').onclick=close;
+      msg.value='';draw();sh.hidden=false;fit()}
+    $('#winShare').onclick=()=>openShareSheet({from:'mine',r:lastWinR});
     let metricsWaiter=null;window.perfMetrics=json=>{metricsWaiter?.(json);metricsWaiter=null};
     function copyPerfLog(){const native=window.webkit?.messageHandlers?.perf;
       const metrics=native?new Promise(res=>{metricsWaiter=res;native.postMessage({op:'metrics'});setTimeout(()=>res(null),1500)}):Promise.resolve(null);
@@ -4353,7 +4431,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       if(lightbox.open||lightbox.busy||(!info&&!featuredSymbol)||peekDragging||activeCardFlights||!info&&!$('#home').classList.contains('hidden')||document.querySelector('.overlay.show'))return;
       const symbol=info?.symbol||featuredSymbol,card=CARD_DATA[symbol],v=info?null:packVariant(symbol);lightbox.from=info?.from||$('#featuredArt');lightbox.open=lightbox.busy=true;lightbox.symbol=symbol;lightbox.base=null;lightbox.ry=lightbox.rx=lightbox.try=lightbox.trx=lightbox.spin=lightbox.vel=0;lightbox.dir=1;lightbox.edge=0;lightbox.dragging=false;lightbox.last=0;lightbox.t0=performance.now()+400;cancelAnimationFrame(lightbox.raf);lightbox.resting=false;lightbox.showBack=false;$('#lightboxCard').classList.remove('show-back');lightbox.touchAt=performance.now();lightbox.raf=requestAnimationFrame(lightboxFrame);tutorialEvent('lightbox');$('#lightboxCard').style.setProperty('--lb-ry','0deg');$('#lightboxCard').style.setProperty('--lb-rx','0deg');lightbox.resume=state.clock.startedAt!=null;pauseClock();
       lightbox.player=!!info?.player;dressHeroArt($('#lightboxArt'),symbol);holoCardAttach($('#lightboxArt'),symbol);if(!lightbox.player)paintHolo(symbol);$('#lightboxInfo .featured-kicker').textContent=loc(info?.kicker||'CURRENT CARD');$('#lightboxName').textContent=loc(info?.name||v?.name||card.name);$('#lightboxLatin').textContent=info?.latin??(v?.latin||card.latin||'');$('#lightboxFacts').replaceChildren(...(info?.lines||v?.facts||card.facts||[]).map(f=>Object.assign(document.createElement('li'),{textContent:loc(f)})));
-      const lb=$('#lightbox'),pl=info?.player;lb.classList.toggle('notes',!!info);lb.classList.toggle('player',!!pl);$('#lightboxStats').hidden=$('#lightboxAction').hidden=!pl;$('#lightboxFriend').hidden=true;$('#cardRemove').hidden=true;$('#cardShare').hidden=!(pl?.me&&friendsOk());
+      const lb=$('#lightbox'),pl=info?.player;lb.classList.toggle('notes',!!info);lb.classList.toggle('player',!!pl);$('#lightboxStats').hidden=$('#lightboxAction').hidden=!pl;$('#lightboxFriend').hidden=true;$('#cardRemove').hidden=true;$('#cardShare').hidden=!(pl?.me&&friendsOk());$('#cardShareScore').hidden=!pl?.me;
       if(pl){fillPlayerStats(pl.row,pl.me);const act=$('#lightboxAction');act.textContent=loc(pl.me?avatarsOpen()?'CHANGE AVATAR':'Beat level 1 to change your monkey':fr.ids.has(pl.row.id)?'Block or report':'Report or hide player');act.disabled=pl.me&&!avatarsOpen();act.classList.toggle('report',!pl.me);act.onclick=()=>afterLightbox(()=>pl.me?openAvatarPicker():openReport(pl.row.id,pl.row.name))}
       lb.hidden=false;gcAccessPoint();$('#lightboxInfo').scrollTop=0;const [frames,opts]=lightboxFrames();lightbox.from.style.visibility='hidden';
       $('#lightboxScrim').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});$('#lightboxClose').animate([{opacity:0},{opacity:1}],{duration:300,delay:200,fill:'backwards'});
@@ -5638,7 +5716,7 @@ void main() {
     function renderTourney(){const box=$('#tourneyBody');if(tr.picking)return renderTourneyPicker();if(tr.view==='official')return renderOfficial();const ts=tr.state?.tourneys||[],t=ts.find(x=>x.id===tr.view)||tourneyNow();tr.view=t?.id??null;
       if(!t){const intro=tEl('p','name-intro',loc('Challenge your friends to five days of Monkey Trubble. Play like you always do: every new level, puzzle piece and finished puzzle scores. The most points wins!'));
         box.replaceChildren(tEl('div','t-win',null),tEl('h2',null,loc('TROOP TOURNAMENT')),intro,tRules(),
-          tEl('div','t-actions'));box.querySelector('.t-win').append(tEl('div','t-cup','🏆'));box.querySelector('.t-actions').append(tBtn(loc('START ONE'),()=>{tr.picking=true;renderTourney()}),...officialNow()?[tBtn(loc('See the New Year’s Tournament'),()=>{tr.view='official';renderTourney()},false)]:[],tBtn(loc('Close'),closeTourney,false));
+          tEl('div','t-actions'));box.querySelector('.t-win').append(tEl('div','t-cup','🏆'));box.querySelector('.t-actions').append(tBtn(loc('START ONE'),()=>{tr.picking=true;renderTourney()}),...(officialNow()||true)?[tBtn(loc('See the New Year’s Tournament'),()=>{tr.view='official';renderTourney()},false)]:[],tBtn(loc('Close'),closeTourney,false));
         if(!tr.state)box.querySelector('.t-actions').prepend(tEl('p','t-wait',loc('Loading…')));return}
       const title=tEl('h2',null,loc('{0}’s Troop Tournament',t.host.name));title.id='tourneyTitle';const host=tEl('div','t-host',loc('Hosted by {0}',t.host.name));
       const clock=tEl('div','t-clock');clock.append(tEl('b',null,fmtLeft(Date.parse(t.ends_at)-tNow())),tEl('small',null,t.status==='live'?loc('LEFT TO PLAY'):loc('FINAL STANDINGS')));
@@ -5664,7 +5742,7 @@ void main() {
       const award=tEl('div','t-award'),img=document.createElement('img');img.alt='';img.src=cardImage('thumb',CARD_DATA[OFFICIAL.award]);award.append(img,tEl('span',null,loc('1st place wins the New Year’s Champion monkey!')));
       const ticker=()=>{const bar=tEl('div','t-ticker'),track=tEl('div','t-ticker-track');for(let i=0;i<2;i++){const r=tEl('p','t-ticker-run');loc('1st: 3,000 XP + 50 boosters + the champion monkey · 2nd: 1,500 XP + 26 boosters · 3rd: 800 XP + 16 boosters · 4th–10th: 300 XP + 10 boosters · everyone who scores: 100 XP + 4 boosters').split(' · ').forEach((x,j)=>{if(j)r.append(' · ');r.append(tEl('span',null,x))});if(i)r.setAttribute('aria-hidden','true');track.append(r)}bar.append(track);return bar};
       act.append(ticker());
-      if(!o){act.append(tBtn(loc('Close'),closeTourney,false));box.replaceChildren(title,host,award,tEl('p','t-wait',loc(tr.state?'It starts on December 25.':'Loading…')),act);return}
+      if(!o){act.append(tBtn((lang==='es'?'COMPARTIR TORNEO':'SHARE TOURNAMENT'),()=>openShareSheet({from:'tourney'})),tBtn(loc('Close'),closeTourney,false));box.replaceChildren(title,host,award,tEl('p','t-wait',loc(tr.state?'It starts on December 25.':'Loading…')),act);return}
       const clock=tEl('div','t-clock');clock.append(tEl('b',null,fmtLeft(Date.parse(o.status==='soon'?o.starts_at:o.ends_at)-tNow())),tEl('small',null,o.status==='soon'?loc('UNTIL IT STARTS'):o.status==='live'?loc('LEFT TO PLAY'):loc('FINAL STANDINGS')));
       const parts=[title,host,clock,award];
       if(o.standings.length){const list=tEl('ol','t-list');for(const r of o.standings){const li=tEl('li','t-row'+(r.me?' me':'')+(r.in===false?' out':''));const name=tEl('span','t-name',r.me?loc('{0} (you)',r.name):r.name);
@@ -5678,6 +5756,8 @@ void main() {
       else if(o.status==='live'&&o.my_status==='joined')act.append(tBtn(loc('KEEP PLAYING'),closeTourney),tBtn(loc('Leave the tournament'),()=>setOfficial(false),false));
       else if(o.status==='live'||o.status==='soon'&&!officialOn())act.append(tBtn(loc('JOIN THE TOURNAMENT'),()=>{setOfficial(true);playSound('comboSting',{volume:.5})}));
       else if(o.status==='soon')act.append(tBtn(loc('Don’t join'),()=>setOfficial(false),false));
+      {const mine=me&&me.points>0;if(mine&&o.status!=='soon')act.append(tBtn(o.status==='live'?(lang==='es'?'COMPARTIR MI PUESTO':'SHARE MY RANK'):(lang==='es'?'COMPARTIR MI RESULTADO':'SHARE MY RESULT'),()=>openShareSheet({from:'mine',prefer:o.status==='live'?'challenge':'victory'}),false));
+       act.append(tBtn((lang==='es'?'COMPARTIR TORNEO':'SHARE TOURNAMENT'),()=>openShareSheet({from:'tourney'}),false))} // share preview
       act.append(tBtn(loc('Close'),closeTourney,false));parts.push(act);box.replaceChildren(...parts)}
     async function renderTourneyPicker(){const box=$('#tourneyBody'),home=await fetchFriendsHome().catch(()=>fr.home),t=tr.adding&&tr.state?.tourneys.find(x=>x.id===tr.adding);
       const taken=new Set(t?[...t.standings.map(x=>x.id),...(t.invited||[]).map(x=>x.id)]:[]),friends=(home?.friends||[]).filter(f=>f.id!==progress.player.id&&!taken.has(f.id));
@@ -5703,6 +5783,7 @@ void main() {
       if(r.medal&&MEDAL_ICON[r.medal])win.append(tEl('small','t-medal',`${MEDAL_ICON[r.medal]} ${loc({gold:'GOLD MEDAL',silver:'SILVER MEDAL',bronze:'BRONZE MEDAL'}[r.medal])} · ${loc('on your player card')}`));
       if(r.award)win.append(tEl('small','t-medal',loc('The New Year’s Champion monkey is yours to wear!')));else if(r.medal==='gold')win.append(tEl('small','t-medal',loc('The Troop Champion monkey is yours to wear!')));
       const act=tEl('div','t-actions');act.append(tBtn(loc(prize?.chest?'OPEN YOUR CHEST':'COLLECT'),async()=>{tr.celebrating=false;tr.view=null;if(prize?.chest){closeTourney();await playChestScene({big:true,kicker:r.place===1?'🏆 CHAMPION’S CHEST':'🥈 RUNNER-UP CHEST'})}await refreshTourneys(true);renderTourney();renderHome()}));
+      if(off&&r.points>0)act.append(tBtn((lang==='es'?'COMPARTIR MI RESULTADO':'SHARE MY RESULT'),()=>openShareSheet({from:'mine',prefer:'victory',me:{place:r.place,points:r.points},standings:t.standings}),false)); // share preview
       {const wear=r.award||(r.medal==='gold'?'CHAMP_TROOP':null);if(wear&&progress.avatar!==wear)act.append(tBtn(loc('Wear the champion monkey'),()=>{pickAvatar(wear);act.lastChild.remove()},false))}
       const title=tEl('h2',null,off?loc('NEW YEAR’S TOURNAMENT'):loc('{0}’s Troop Tournament',t.host.name));title.id='tourneyTitle';const cel=tEl('div','t-cel');cel.append(win,podium);box.replaceChildren(title,cel,act);
       const b=box.getBoundingClientRect();if(r.winner){playSound('praiseSting',{volume:.9});haptic('jokerSlam');streakSparks(b.left+b.width/2,b.top+b.height*.3,80);setTimeout(()=>fairyDust(b.left+b.width*.25,b.top+b.height*.3),250);setTimeout(()=>fairyDust(b.left+b.width*.75,b.top+b.height*.3),450)}
@@ -6284,6 +6365,7 @@ void main() {
       if(FX.lightboxLite){const sym=avatarOk(row.avatar)?row.avatar:DEFAULT_AVATAR,im=new Image();im.src=heroSrcOf(sym);
         await Promise.race([im.decode?.().catch(()=>{}),new Promise(r=>setTimeout(r,300))])}
       const tier=tierById(row.tier);const seen=el=>el&&el.getBoundingClientRect().width>0?el:null;openLightbox({symbol:avatarOk(row.avatar)?row.avatar:DEFAULT_AVATAR,from:seen(li.querySelector('.lb-avatar'))||seen(li.querySelector('.tier-badge'))||seen(li.querySelector('.lb-rank'))||li,kicker:row.rank?loc('#{0} ON THE LEADERBOARD',row.rank):loc('PLAYER CARD'),name:row.name,latin:loc(tier.name),lines:[],player:{row,me}});
+      if(me){const b=$('#cardShareScore');b.textContent=(lang==='es'?'COMPARTIR MI PUNTUACIÓN':'SHARE MY SCORE');b.style.color='var(--amber)';b.onclick=()=>openShareSheet({from:'mine',row})} // share preview
       if(!lightbox.open||!lbReady||!row.id)return;playerCardId=row.id;if(!me)cardFriendButtons(row);
       lbCall('player_profile',{p_id:row.id}).then(([p])=>{if(!p||!lightbox.open||playerCardId!==row.id)return;fillPlayerStats(p,me);
         const since=p.joined&&new Date(p.joined).toLocaleDateString(lang==='es'?'es':'en',{month:'short',year:'numeric'});if(since)$('#lightboxLatin').textContent=loc('{0} · SINCE {1}',loc(tier.name),since.toUpperCase())}).catch(()=>{})
