@@ -7,6 +7,22 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
+## Release: 1.1.8 (iOS build 26 / Android vc 35): IN PROGRESS, submit by ~Dec 20 (the New Year's Tournament starts Dec 25 08:00Z)
+| Item | Cause / change | Status |
+|---|---|---|
+| Christmas card backs change constantly (iPhone 15 player) | paper picked by `:nth-child`; every cleared pair shifted the cards after it | Fixed `[sim]`: `data-paper` from the tile id; 0 of 17 backs changed through a clear |
+| Streak scene button skipped the results (NEXT LEVEL) | streak + leaderboard-climb buttons auto-clicked NEXT LEVEL | Fixed `[sim]`: CONTINUE back to the results |
+| Results slow, chest covered them | score box at 2.3-4.7s; chest ~0.1s after the count-up; new world record held 0.9s | Fixed `[sim]`: score ~1.3-1.9s, world record 0.25s, chest waits 1.5s after the score lands |
+| Drag jitter (iPhone 15, 1.1.7) | follow spring unstable at frames over ~28ms (30fps = Low Power Mode): card flew ~50,000px in the test | Fixed `[sim]`: <=8ms sub-steps; check-drag 30fps case fails on old code |
+| Display Zoom 320x693: Welcome season switch cut off; player card off the right edge | welcome art ignored safe areas; lightbox grid sized to content | Fixed `[sim]` with emulated insets (47/34) |
+| SFX ducking music at low SFX volume | duck depth ignored the slider | Fixed `[code]`: no ducking when SFX < 80% (Paul's rule) |
+| Music pitch changes (iPhone 14, many apps open) | likely hardware sample-rate switch under the AudioContext (unproven) | Diagnostics only `[code]`: audio diary logs sr/hw and `rate-mismatch` |
+| NEW: official New Year's Tournament (Dec 25 08:00Z to Jan 1 08:00Z) | Settings JOIN OFFICIAL TOURNAMENTS (default on), auto-join, leave banks points, rejoin carries on; prizes 1st 20/15/15+3000XP+chest+CHAMP_NY2027, 2nd 10/8/8+1500+chest, 3rd 6/5/5+800, 4-10 4/3/3+300, scored 2/1/1+100; welcome card, home chip, sheet | `[sim]` tools/check-official.mjs (Social Lab), SQL `[pglite]`. **NEEDS PAUL: run `web/supabase/migrations/2026-12-15-official-tourney.sql`; New Year's champion art (placeholder = champ-troop copy)** |
+| NEW: shared puzzle XP by share | 500 XP x placed/12 + 100 last piece; falls back to flat 250 until SQL | `[sim]` check-social + `[pglite]`. **NEEDS PAUL: run `web/supabase/migrations/2026-12-15-duo-share.sql`** |
+| Militant Monkeys puzzle set (war vet monkeys, 21 images; shared: IMG_7573, 7581, 7585 regen, 7595, 7600) | needs 9:16 versions | **Waiting on Codex art** (brief: docs/proposals/warvet-codex-brief.md) |
+- Not done: old apps (1.1.7) show Banana Giggles for a shared painting they don't know (duoView fallback); harmless, pieces still work.
+- Device tests owed: Low Power Mode drag, SFX 20% ducking, Christmas backs, streak CONTINUE, results timing, Display Zoom welcome/player card.
+
 ## Release: 1.1.6 (iOS build 24 / Android vc 33), tag `v1.1.6`
 | Channel | Prepared | Uploaded | Submitted | Approved | Live |
 |---|---|---|---|---|---|
