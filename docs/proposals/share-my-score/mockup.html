@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SHARE MY SCORE mockups</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+<script src="../../../web/qr.js"></script>
+</head><body>
+<script type="module">
+// SHARE MY SCORE mockup page (proposal 2026-12-15, served from the repo root): ?style=A|B|C&type=…&shape=portrait|square&stress
+// draws one card full-size for the PNG export (render.sh). Representative data only (not a real player).
+import {scoreCard} from './scorecard.js';
+const q = new URLSearchParams(location.search), W = '../../../web/';
+const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(src); i.src = src; });
+await new FontFace('Lilita One', `url(${W}fonts/lilita-one-latin.woff2)`).load().then(f => document.fonts.add(f));
+const type = q.get('type') || 'challenge', stress = q.has('stress');
+const startsAt = Date.parse('2026-12-25T08:00:00Z'), endsAt = Date.parse('2027-01-01T08:00:00Z'); // OFFICIAL in web/index.html:5496
+// "now" per card, so every countdown is computed from real tournament times: a week before, during, the last day, after.
+const now = {savedate: Date.parse('2026-12-16T08:00:00Z'), join: Date.parse('2026-12-20T08:00:00Z'), live: Date.parse('2026-12-29T08:00:00Z'),
+             lastchance: endsAt - 24 * 36e5, victory: endsAt + 36e5, promo: Date.parse('2026-12-16T08:00:00Z')}[type] || Date.parse('2026-12-29T08:00:00Z');
+const tourneyCard = !['score', 'best'].includes(type);
+const data = {
+  // names are 2-16 characters (cleanName, web/index.html:4999): the stress name is the widest 16
+  name: stress ? 'WWWMonkeyMadness' : 'Paul', score: stress ? 987654321 : 128450, mode: 'LEVEL 412',
+  tourney: "NEW YEAR'S TOURNAMENT", rank: stress ? 1234 : 3, rankFinal: 1, now, startsAt, endsAt, tz: 'America/Los_Angeles',
+  prevBest: 117900, dates: 'DEC 25 – DEC 31',
+  // the QR: tournament cards → the proposed /t/<id> page (not deployed yet); player score cards → the game with a share tag
+  url: tourneyCard ? 'https://monkeytrubble.app/t/ny2027' : `https://monkeytrubble.app/?from=share&c=${type}`,
+  shortUrl: 'monkeytrubble.app', // printed big for typing; the QR carries the exact link
+};
+// The New Year's Tournament art is Paul's crowned gorilla painting (full size, source/art/champion).
+const award = '../../../source/art/champion/champ-ny2027.png';
+const [logo, bg, jungle, avatar, side1, side2, awardImg] = await Promise.all([
+  load(W + 'art/home/logo.png'), load(W + 'art/home/bg-A.jpg'), load(W + 'art/chapters/2/far.jpg'),
+  load(type === 'victory' ? award : W + 'cards/hero/poly.jpg'),
+  load(W + 'cards/hero/set1-mandrill.jpg'), load(W + 'cards/hero/set1-golden-lion-tamarin.jpg'), load(award)]);
+const c = scoreCard({style: q.get('style') || 'A', type, shape: q.get('shape') || 'portrait', data, assets: {logo, bg, jungle, avatar, side1, side2, award: awardImg}});
+window.__qrUrl = data.url;
+document.body.appendChild(c); document.title = 'READY';
+</script>
+</body></html>

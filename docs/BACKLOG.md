@@ -171,6 +171,9 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 3. **Staging Supabase project:** real two-client concurrency tests (duo_place race, tournament syncs).
 4. **Long-term puzzle progression:** a new painting per lap, seasonal sets, "golden" re-builds of finished puzzles for small XP. More puzzle paintings wanted.
 5. **Streak badge on the friend card** (highest milestone): needs a server field; deferred from 1.1.3.
+6. **SHARE MY SCORE + tournament invitations (1.1.9 candidate; Paul 12-15):** proposal + mockups await Paul's creative pick. Report `docs/proposals/share-my-score.md`; 57 PNGs in `docs/proposals/share-my-score/png/` (styles A Competitive / B Jungle Arcade / C Premium; player cards score/best/challenge/victory + tournament cards SAVE THE DATE / JOIN / IS ON / LAST CHANCE; square + portrait). Includes SHARE TOURNAMENT on the official sheet (upcoming + live), status-aware editable message, `/t/<slug>` page (slugs, not sequential ids), ~5 days. Analytics schema `docs/proposals/share-my-score-analytics.sql` `[pglite]`, not run; needs privacy policy ("no analytics" line) + store privacy answers first. Not in 1.1.8.
+7. **ADD TO CALENDAR for upcoming tournaments (proposed):** static `/t/<slug>.ics` per official tournament (+ Google Calendar link on the web); no server code, no notifications. ~0.5 day, web deploy.
+8. **Marketing Studio (future, dev-only):** same renderer; pick a tournament → GENERATE MARKETING PACK: upcoming, starts today, 24 h left, top five, champion, new version, Beat the Developer, monthly recap, seasonal. Preview: `zstudio-promo-*.png`.
 
 ## Tech debt
 - **iCloud booster merge** takes `Math.max` per bank key, so spent boosters can come back. Deferred: it needs a design that never loses earned boosters (memory: no-inventory-loss).
