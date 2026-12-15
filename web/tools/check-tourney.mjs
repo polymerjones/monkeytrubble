@@ -18,7 +18,7 @@ try {
   const A = a => b.evaluate(`(window.__lab.A.${a}(),window.__labPoke(),1)`).then(() => sleep(500));
   await A('addFriend'); await A('addFriend'); await A('addFriend');
   await b.evaluate(`(document.querySelectorAll('.overlay.show').forEach(e=>e.classList.remove('show')),showHome?.(),renderHome(),1)`); await sleep(800);
-  c.ok(await b.evaluate(`document.querySelector('#homeTourney').hidden`), 'no chip before any tournament');
+  c.ok(await b.evaluate(`document.querySelector('#homeTourney').hidden||document.querySelector('#homeTourney').dataset.view==='official'`), 'no friend-tournament chip before any tournament (the official one may announce itself)');
 
   c.section('create');
   await b.evaluate(`(openTourney(),1)`); await sleep(800); await shot('1-intro');

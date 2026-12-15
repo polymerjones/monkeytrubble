@@ -131,4 +131,54 @@ r=await sub('paul',90,tp.xp+5000);ok(r.score===tp.xp+5000,'after time away, the 
 const nu={id:crypto.randomUUID(),sec:'secret-secret-newbie-xyz'};P.newbie=nu;
 r=await sub('newbie',50,300,0,3);ok(r.score===300,'a new player posts their total',r);
 r=await one(`select * from top_players(50) where id=$1`,[P.paul.id]);ok(r&&r.score===tp.xp+5000&&r.rating===90,'board shows the total; rating kept',r);
+
+console.log('tourney level points migration (2026-12-04)');
+try{await db.exec(readFileSync(M+'2026-12-04-tourney-level-points.sql','utf8'));ok(true,'applies')}catch(e){ok(false,'applies',e.message)}
+try{await db.exec(readFileSync(M+'2026-12-04-tourney-level-points.sql','utf8'));ok(true,'safe to run twice')}catch(e){ok(false,'run twice',e.message)}
+
+console.log('official tournament migration (2026-12-15)');
+try{await db.exec(readFileSync(M+'2026-12-15-official-tourney.sql','utf8'));ok(true,'applies')}catch(e){ok(false,'applies',e.message)}
+try{await db.exec(readFileSync(M+'2026-12-15-official-tourney.sql','utf8'));ok(true,'safe to run twice (one official row)')}catch(e){ok(false,'run twice',e.message)}
+const OT=await one(`select * from tournaments where official`);ok(OT&&OT.title==="New Year's Tournament"&&OT.award==='CHAMP_NY2027'&&new Date(OT.ends_at).toISOString()==='2027-01-01T08:00:00.000Z'&&new Date(OT.starts_at).toISOString()==='2026-12-25T08:00:00.000Z','official row: Dec 25 08:00Z to Jan 1 08:00Z',OT);
+ok((await q(`select count(*)::int n from tournaments where official`))[0].n===1,'exactly one official row');
+const OS=async n=>(await one(`select tourney_state($1,$2) j`,[P[n].id,P[n].sec])).j;
+const OSET=async(n,on)=>(await one(`select tourney_official_set($1,$2,$3) j`,[P[n].id,P[n].sec,on])).j;
+// before the start (test clock: today is before Dec 25 in CI too only if run before then, so force it)
+await q(`update tournaments set starts_at=now()+interval '1 day', ends_at=now()+interval '8 days' where official`);
+let os=await OS('paul');ok(os.official?.status==='soon'&&os.official.standings.length===0,'state shows it coming up',os.official);
+ok(!os.tourneys.some(t=>t.id===OT.id),'never in the friend list (older apps never see it)');
+ok((await OSET('paul',true)).status==='not_live','cannot join before the start');
+await q(`update tournaments set starts_at=now()-interval '1 minute' where official`);
+// levels move through submit_score + submit_puzzle_stats (as the app does after each win)
+let LV={};const lvl=async(n,steps=1)=>{for(let i=0;i<steps;i++){LV[n]=(LV[n]??(await one(`select level from players where id=$1`,[P[n].id])).level)+1;await q(`update players set updated_at=now()-interval '1 day' where id=$1`,[P[n].id]);await q(`select * from submit_score($1,$2,$3,90,$4,3,$5)`,[P[n].id,P[n].sec,n,1e6+LV[n]*1000,LV[n]]);await q(`select submit_puzzle_stats($1,$2,1000,100)`,[P[n].id,P[n].sec])}};
+await q(`select submit_puzzle_stats($1,$2,1000,100)`,[P.paul.id,P.paul.sec]);await q(`select submit_puzzle_stats($1,$2,1000,100)`,[P.kaulin.id,P.kaulin.sec]);
+ok((await OSET('paul',true)).status==='joined','paul joins when live');ok((await OSET('paul',true)).status==='joined','joining twice is harmless');
+await lvl('paul',2);let me1=(await OS('paul')).official.standings.find(s=>s.me);ok(me1?.points===20&&me1.in===true,'two new levels = 20',me1);
+const lf=await OSET('paul',false);ok(lf.status==='left'&&lf.points===20,'leaving banks 20',lf);
+await lvl('paul',1);me1=(await OS('paul')).official.standings.find(s=>s.me);ok(me1?.points===20&&me1.in===false,'play while out counts nothing',me1);
+ok((await OSET('paul',true)).points===20,'rejoin keeps the banked 20');
+await lvl('paul',1);me1=(await OS('paul')).official.standings.find(s=>s.me);ok(me1?.points===30,'play after rejoining adds on top',me1);
+await OSET('paul',false);await OSET('paul',true);await OSET('paul',false);await OSET('paul',true);me1=(await OS('paul')).official.standings.find(s=>s.me);ok(me1?.points===30,'toggling repeatedly earns nothing',me1);
+// quality-scored levels (tourney_levels) count in the official one too
+await OSET('kaulin',true);await lvl('kaulin',1);await q(`select tourney_levels($1,$2,$3::int[],$4::int[])`,[P.kaulin.id,P.kaulin.sec,[LV.kaulin-1],[17]]);
+let k1=(await OS('kaulin')).official.standings.find(s=>s.me);ok(k1?.points===17,'a quality-scored level counts its 5-20 points',k1);
+os=await OS('izzy');ok(os.official.my_status===null&&os.official.standings.length===2&&os.official.players===2,'a player who never joined sees the top, not themselves',os.official);
+// friend tournaments are not blocked by the official one
+await q(`update tournaments set created_at=now()-interval '2 hours' where host=$1`,[P.paul.id]);await q(`update tournaments set ends_at=now()-interval '1 minute' where not official`);
+const fc=(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P.paul.id,P.paul.sec,[P.izzy.id]])).j;ok(fc.status==='created','in the official one, can still start a friend tournament',fc);
+ok((await one(`select tourney_answer($1,$2,$3,true) r`,[P.izzy.id,P.izzy.sec,fc.id])).r==='joined','and friends can still join theirs');
+// kaulin leaves before the end; the end
+await OSET('kaulin',false);await q(`update tournaments set ends_at=now()-interval '1 minute' where official`);
+await lvl('paul',1);ok((await OS('paul')).official.standings.find(s=>s.me).points===30,'nothing moves after the deadline');
+ok((await OSET('paul',false)).status==='not_live','cannot leave after the end');
+const oc=(await one(`select tourney_claim($1,$2,$3) j`,[P.paul.id,P.paul.sec,OT.id])).j;ok(oc.ok&&oc.winner&&oc.place===1&&oc.medal==='gold'&&oc.award==='CHAMP_NY2027'&&oc.official===true,'winner claims: gold + the New Year champion',oc);
+ok((await one(`select tourney_claim($1,$2,$3) j`,[P.paul.id,P.paul.sec,OT.id])).j.ok===false,'second claim refused');
+ok((await one(`select awards from players where id=$1`,[P.paul.id])).awards.join()==='CHAMP_NY2027','award saved once');
+const okc=(await one(`select tourney_claim($1,$2,$3) j`,[P.kaulin.id,P.kaulin.sec,OT.id])).j;ok(okc.ok&&okc.place===2&&okc.points===17&&okc.medal==='silver'&&!okc.award,'a member who left claims with banked points',okc);
+ok((await one(`select tourney_claim($1,$2,$3) j`,[P.izzy.id,P.izzy.sec,OT.id])).j.ok===false,'a player who never joined cannot claim');
+ok((await OS('paul')).official.awarded===true,'state says you won the award');
+await q(`select set_avatar($1,$2,'CHAMP_NY2027')`,[P.paul.id,P.paul.sec]);ok((await one(`select avatar from players where id=$1`,[P.paul.id])).avatar==='CHAMP_NY2027','the winner can wear it');
+try{await q(`select set_avatar($1,$2,'CHAMP_NY2027')`,[P.kaulin.id,P.kaulin.sec]);ok(false,'award avatar refused for others')}catch(e){ok(/not a champion/.test(e.message),'award avatar refused for others (even with a gold medal elsewhere)',e.message)}
+await q(`select set_avatar($1,$2,'CHAMP_TROOP')`,[P.paul.id,P.paul.sec]);ok(true,'CHAMP_TROOP still needs only a gold medal');
+const g2=(await one(`select has_function_privilege('anon','public.tourney_official_set(uuid,text,boolean)','execute') a`));ok(g2.a,'anon can call tourney_official_set');
 console.log(fails?`${fails} failure(s)`:'all passed');process.exit(fails?1:0);

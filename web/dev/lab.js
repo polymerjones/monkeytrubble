@@ -91,10 +91,12 @@
   // ---- tournaments (tourney_*): five days, points from snapshots so nothing counts twice ----
   const T_DAYS = 5, T_MAX = 8, T_OPEN_MAX = 1, PTS = { level: 10, piece: 3, puzzle: 25 };
   const tMembers = t => S.members.filter(m => m.t === t.id);
-  const tStatus = t => now() >= t.ends ? 'finished' : 'live';
+  const tStatus = t => now() >= t.ends ? 'finished' : t.official && now() < t.starts ? 'soon' : 'live';
+  // The official tournament (2026-12-15-official-tourney.sql): one for everyone, Dec 25 08:00Z to Jan 1 08:00Z, made on first use.
+  function tOfficial() { let t = S.tourneys.find(x => x.official); if (!t) { t = { id: S.seq++, official: true, host: null, name: "New Year's Tournament", award: 'CHAMP_NY2027', starts: Date.parse('2026-12-25T08:00:00Z'), ends: Date.parse('2027-01-01T08:00:00Z') }; S.tourneys.push(t) } return t }
   function tPoints(m) {
     const p = P(m.player), t = S.tourneys.find(x => x.id === m.t), until = Math.min(now(), t.ends);
-    if (m.status !== 'joined') return { levels: 0, pieces: 0, puzzles: 0, points: 0 };
+    if (m.status !== 'joined') return { levels: 0, pieces: 0, puzzles: 0, points: m.banked | 0 };
     // Totals minus the snapshot taken at JOIN. m.cur only moves on a sync made while the tournament is live (tTrack), so the
     // deadline freezes it: a sync after the end, or an offline catch-up posted late, changes nothing.
     const f = m.cur || { level: m.base_level, pz_placed: m.base_placed, pz_done: m.base_done };
@@ -102,7 +104,7 @@
     const levels = Math.max(0, Math.min(f.level - m.base_level, 60 * T_DAYS)), pieces = Math.max(0, f.pz_placed - m.base_placed) + shared, puzzles = Math.max(0, f.pz_done - m.base_done);
     // Quality-scored levels (tourney_levels, 2026-12-04) count their own 5-20 points; any other level (older apps) counts +10.
     const qn = Math.min(m.lv_n | 0, 300), qp = Math.min(m.lv_pts | 0, 6000);
-    return { levels, pieces, puzzles, points: Math.max(0, levels - qn) * PTS.level + qp + pieces * PTS.piece + puzzles * PTS.puzzle };
+    return { levels, pieces, puzzles, points: Math.max(0, levels - qn) * PTS.level + qp + pieces * PTS.piece + puzzles * PTS.puzzle + (m.banked | 0) };
   }
   // A player's sync: every live tournament they've joined takes the new totals (never lower). Called by submit_score and
   // submit_puzzle_stats, as the real SQL will.
@@ -118,7 +120,13 @@
     return { id: t.id, name: t.name, status: tStatus(t), starts_at: iso(t.starts), ends_at: iso(t.ends), now: iso(now()), host: mini(P(t.host)), my_status: mine?.status ?? null, claimed: !!mine?.claimed,
       standings, invited: ms.filter(m => m.status === 'invited').map(m => mini(P(m.player))), points: PTS };
   }
-  const tMine = pid => S.tourneys.filter(t => S.members.some(m => m.t === t.id && m.player === pid && ['invited', 'joined'].includes(m.status)) && (tStatus(t) === 'live' || now() < t.ends + 7 * 864e5)).sort((a, b) => b.starts - a.starts);
+  function oView(pid) { const t = tOfficial(); if (now() > t.ends + 7 * 864e5) return null; const mine = tMembers(t).find(m => m.player === pid);
+    const all = tMembers(t).filter(m => ['joined', 'left'].includes(m.status)).map(m => ({ ...mini(P(m.player)), me: m.player === pid, in: m.status === 'joined', ...tPoints(m) })).filter(s => s.points > 0 || s.me)
+      .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+    let place = 0, last = null; all.forEach((s, i) => { if (s.points !== last) place = i + 1; last = s.points; s.place = place });
+    return { id: t.id, name: t.name, award: t.award, official: true, status: tStatus(t), starts_at: iso(t.starts), ends_at: iso(t.ends), now: iso(now()), my_status: mine?.status ?? null, claimed: !!mine?.claimed,
+      awarded: (P(pid).awards || []).includes(t.award), players: all.filter(s => s.points > 0).length, points: PTS, standings: all.filter(s => s.place <= 50 || s.me) } }
+  const tMine = pid => S.tourneys.filter(t => !t.official && S.members.some(m => m.t === t.id && m.player === pid && ['invited', 'joined'].includes(m.status)) && (tStatus(t) === 'live' || now() < t.ends + 7 * 864e5)).sort((a, b) => b.starts - a.starts);
   function tJoin(m) { const p = P(m.player); Object.assign(m, { status: 'joined', joined: now(), base_level: p.level, base_placed: p.pz_placed, base_done: p.pz_done }) }
 
   const RPC = {
@@ -135,7 +143,7 @@
     report_player() { return null },
     submit_time(b) { const p = me(b); return [{ holder: p.name, holder_id: p.id, time_ms: b.p_time_ms, beat: true, previous_holder: null, previous_ms: null }] },
     level_record() { return [] },
-    set_avatar(b) { const p = me(b); if (/^CHAMP_/.test(b.p_avatar || '') && !(p.medals_gold > 0)) throw new Error('not a champion'); p.avatar = b.p_avatar; return null },
+    set_avatar(b) { const p = me(b), aw = S.tourneys.some(t => t.award && t.award === b.p_avatar); if (aw ? !(p.awards || []).includes(b.p_avatar) : /^CHAMP_/.test(b.p_avatar || '') && !(p.medals_gold > 0)) throw new Error('not a champion'); p.avatar = b.p_avatar; return null },
     player_medals(b) { return (b.p_ids || []).slice(0, 300).map(P).filter(p => p && (p.medals_gold | 0) + (p.medals_silver | 0) + (p.medals_bronze | 0) > 0).map(p => ({ id: p.id, gold: p.medals_gold | 0, silver: p.medals_silver | 0, bronze: p.medals_bronze | 0 })) },
     player_profile(b) { const p = P(b.p_id); return p ? [{ ...row(p), best_streak: p.streak, best_rank: rankOf(p), records: 0, joined_at: iso(p.created) }] : [] },
     friends_home(b) { const p = me(b); codeOf(p);
@@ -200,12 +208,16 @@
       if (tMine(p.id).filter(x => tStatus(x) === 'live' && S.members.some(y => y.t === x.id && y.player === p.id && y.status === 'joined')).length >= T_OPEN_MAX) return 'busy';
       tJoin(m); return 'joined' },
     tourney_leave(b) { const p = me(b), m = S.members.find(x => x.t === b.p_tourney && x.player === p.id); if (m && m.status !== 'declined') m.status = 'left'; return null },
-    tourney_state(b) { const p = me(b), list = tMine(p.id); return { now: iso(now()), tourneys: list.map(t => tView(t, p.id)) } },
-    tourney_claim(b) { const p = me(b), t = S.tourneys.find(x => x.id === b.p_tourney), m = t && S.members.find(x => x.t === t.id && x.player === p.id && x.status === 'joined');
-      if (!m || tStatus(t) !== 'finished' || m.claimed) return { ok: false }; m.claimed = true; const v = tView(t, p.id), mine = v.standings.find(s => s.me);
+    tourney_state(b) { const p = me(b), list = tMine(p.id); return { now: iso(now()), official: oView(p.id), tourneys: list.map(t => tView(t, p.id)) } },
+    tourney_official_set(b) { const p = me(b), t = tOfficial(); if (tStatus(t) !== 'live') return { status: 'not_live' }; let m = tMembers(t).find(x => x.player === p.id);
+      if (b.p_in) { if (!m) { m = { t: t.id, player: p.id, status: 'invited', claimed: false, banked: 0 }; S.members.push(m); tJoin(m) } else if (m.status !== 'joined') { tJoin(m); Object.assign(m, { cur: null, lv_n: 0, lv_pts: 0, lv_last: null }) } return { status: 'joined', points: tPoints(m).points } }
+      if (!m || m.status !== 'joined') return { status: 'left', points: m?.banked | 0 }; m.banked = tPoints(m).points; m.status = 'left'; return { status: 'left', points: m.banked } },
+    tourney_claim(b) { const p = me(b), t = S.tourneys.find(x => x.id === b.p_tourney), m = t && S.members.find(x => x.t === t.id && x.player === p.id && (x.status === 'joined' || t.official && x.status === 'left'));
+      if (!m || tStatus(t) !== 'finished' || m.claimed) return { ok: false }; m.claimed = true; const v = t.official ? oView(p.id) : tView(t, p.id), mine = v.standings.find(s => s.me);
       if (v.standings.filter(s => s.points > 0).length < 2) return { ok: true, place: 1, winner: false, points: mine?.points ?? 0, medal: null, alone: true };
       const medal = mine?.points > 0 && mine.place <= 3 ? ['gold', 'silver', 'bronze'][mine.place - 1] : null; if (medal) p[`medals_${medal}`] = (p[`medals_${medal}`] | 0) + 1;
-      return { ok: true, place: mine?.place ?? null, winner: mine?.place === 1 && mine.points > 0, points: mine?.points ?? 0, medal } },
+      let award = null; if (t.official && mine?.place === 1 && mine.points > 0) { p.awards = [...new Set([...(p.awards || []), t.award])]; award = t.award }
+      return { ok: true, place: mine?.place ?? null, winner: mine?.place === 1 && mine.points > 0, points: mine?.points ?? 0, medal, official: !!t.official, award } },
   };
   function request(p, them) {
     if (them.id === p.id) return { status: 'self' };
@@ -259,6 +271,11 @@
       S.members.push({ t: t.id, player: myId(), status: 'invited', claimed: false }); log(`${host.name} invited you to a tournament`) },
     botsJoin() { let n = 0; for (const m of S.members.filter(m => P(m.player)?.bot && m.status === 'invited')) { tJoin(m); n++ } log(`${n} friend(s) joined`) },
     botsPlay() { let n = 0; for (const m of S.members.filter(m => m.status === 'joined' && P(m.player)?.bot && tStatus(S.tourneys.find(t => t.id === m.t)) === 'live')) { const p = P(m.player); p.level += 1 + Math.floor(Math.random() * 4); p.pz_placed += Math.floor(Math.random() * 3); if (Math.random() < .15) p.pz_done++; tTrack(p.id); n++ } log(`${n} friend(s) played some levels`) },
+    officialStart() { const t = tOfficial(); t.starts = now() - 60e3; t.ends = now() + 7 * 864e5; log('New Year\'s Tournament is live (7 days)') },
+    officialBots() { const t = tOfficial(); if (tStatus(t) !== 'live') return log('start the official tournament first'); let n = 0;
+      for (const f of myFriends().slice(0, 4)) { let m = tMembers(t).find(x => x.player === f.id); if (!m) { m = { t: t.id, player: f.id, status: 'invited', claimed: false, banked: 0 }; S.members.push(m); tJoin(m) } const p = P(f.id); p.level += 1 + Math.floor(Math.random() * 5); tTrack(p.id); n++ }
+      log(`${n} player(s) played in the official tournament`) },
+    officialEnd() { const t = tOfficial(); if (tStatus(t) !== 'live') return log('the official tournament is not live'); warp(t.ends - now() + 60e3) },
     tieTop() { const t = S.tourneys.filter(t => tStatus(t) === 'live').at(-1); if (!t) return log('no live tournament'); const v = tView(t, myId()), top = v.standings[0], mine = S.members.find(m => m.t === t.id && m.player === myId());
       if (!top || !mine || mine.status !== 'joined') return log('join first'); const mp = tPoints(mine).points, diff = top.points - mp;
       if (diff <= 0) return log('you are already leading or tied'); mine.base_level -= Math.ceil(diff / 10); const over = tPoints(mine).points - top.points;
@@ -283,6 +300,7 @@
     ['SHARED PUZZLES', [['Friend invites you', A.inviteMe], ['Friends accept invites', A.acceptInvites], ['Partner finds', A.partnerFinds], ['Partner places', A.partnerPlaces],
       ['1 piece left', A.oneLeft], ['Race last 2', A.twoLeftRace], ['Partner finishes', A.partnerFinishes]]],
     ['TOURNAMENTS', [['Friend invites you', A.tourneyInviteMe], ['Friends join', A.botsJoin], ['Friends play', A.botsPlay], ['Tie for 1st', A.tieTop]]],
+    ['OFFICIAL TOURNAMENT', [['Start it now', A.officialStart], ['Others play', A.officialBots], ['To its end', A.officialEnd]]],
     ['TIME', [['+1 hour', () => warp(3600e3)], ['+1 day', () => warp(864e5)], ['To tournament end', warpToEnd], ['Real time', resetClock]]],
     ['NETWORK', [['Fail next call', A.failNext], ['Slow 2s on/off', A.slow], ['Offline on/off', A.offline]]],
     ['LAB', [['Reset lab server', resetWorld], ['Reset lab save', () => { if (!confirmReset()) return; localStorage.removeItem('monkeyTrubble.lab.save.v1'); location.reload() }]]],
