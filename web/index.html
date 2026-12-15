@@ -2331,7 +2331,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // Screen-awake lock (2026-10-24 audit): the phone stays awake only while a level is being played and was touched in the last 2
     // minutes. Home, menus, the win screen and a level left alone let the screen dim as usual. The apps act on it ('screen' handler).
     const AWAKE_IDLE_MS=120000;let awakeOn=null,awakeTimer=0,lastTouchAt=performance.now();
-    function syncAwake(){clearTimeout(awakeTimer);const idle=performance.now()-lastTouchAt,on=$('#home').classList.contains('hidden')&&!!state?.tiles?.length&&!state.over&&idle<AWAKE_IDLE_MS;
+    function syncAwake(){clearTimeout(awakeTimer);const idle=performance.now()-lastTouchAt,on=!!BENCH||$('#home').classList.contains('hidden')&&!!state?.tiles?.length&&!state.over&&idle<AWAKE_IDLE_MS;  // BENCH: awake for the whole run (Low Power Mode's 30s auto-lock)
       if(on!==awakeOn){awakeOn=on;window.webkit?.messageHandlers?.screen?.postMessage(on)}if(on)awakeTimer=setTimeout(syncAwake,AWAKE_IDLE_MS-idle+50)}
     addEventListener('pointerdown',()=>{lastTouchAt=performance.now();if(!awakeOn)syncAwake();else{clearTimeout(awakeTimer);awakeTimer=setTimeout(syncAwake,AWAKE_IDLE_MS+50)}},{capture:true,passive:true});
     function startClock(){if(state.over||state.clock.startedAt!=null)return;state.clock.startedAt=performance.now();if(!clockTicker)clockTicker=setInterval(clockTick,250)}
@@ -3776,7 +3776,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     async function showLevelComplete(r){
       // chestWarm/streakWarm: a chest is likely when this is an even win (or the first chest, or the first clear of the day): start
       // loading its frames now; if none turns out due, they're released below.
-      let chestPrefetch=false;if(FX.chestWarm&&!r.dev&&!state.tutorial){const c=progress.chest||{};if(((c.wins||0)+1)%2===0||!c.first||r.firstToday){chestPrefetch=true;loadChestFrames()}}
+      let chestPrefetch=false;if(FX.chestWarm&&!r.dev&&!state.tutorial){const c=progress.chest||{};if(((c.wins||0)+1)%2===0||!c.first||r.firstToday){chestPrefetch=true;warmChestFrames()}}
       if(FX.streakWarm&&FX.streakLite&&r.firstToday)setTimeout(bakeStreakRays,300);
       const s=state,overlay=$('#winOverlay'),steps=[...overlay.querySelectorAll('.win-step')],badge=$('#winBadge'),show={on:false,waits:new Set()};
       show.skip=()=>{if(show.on)return;show.on=true;for(const w of show.waits)w();show.waits.clear();overlay.getAnimations({subtree:true}).forEach(a=>{if(a.effect?.getTiming().iterations!==Infinity&&a.animationName!=='raysTurn')a.finish()});steps.forEach(n=>{if(!n.hidden)n.style.opacity=1})};winShow=show;
@@ -4046,7 +4046,8 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         ['board51 drag',async()=>record(3600,drag)],
         ['board51 play',async()=>record(7000,async()=>{for(let i=0;i<14&&!state.over;i++){sceneTouch();move();await sleep(480)}})],
         ['win screen',async()=>{if(state.over)await level(51);devInstantWin();return record(7000)}],
-        ['level transition',async()=>{$('#winOverlay').classList.remove('show');document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));return record(3500,()=>devGoTo(52))}],
+        ['level transition',async()=>{const nb=$('#nextLevel'),real=$('#winOverlay').classList.contains('show')&&nb&&nb.style.visibility!=='hidden';out.realNext=!!real;
+          if(!real){document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'))}return record(4500,()=>real?nb.click():devGoTo(52))}],
         ['puzzle',async()=>{await sleep(800);showHome();await sleep(800);return record(3500,async()=>{openPuzzle();await sleep(3000);closePuzzle()})}],
         // Puzzle piecing: the puzzle lab's in-memory data (every piece found, nothing saved), six pieces dragged from the tray to their place.
         ['puzzle piecing',async()=>{pzLab={got:Object.fromEntries(PUZZLES.map(e=>[e.key,[...Array(PZ_N).keys()]])),placed:{},levels:[],done:[]};showHome();await sleep(600);openPuzzle();await sleep(1500);
@@ -4059,7 +4060,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         ['poly card',async()=>{showHome();await sleep(1000);const r=await record(6000,async()=>{openReleaseNotes();await sleep(1500);const card=$('#lightboxCard'),b=card.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
             card.setPointerCapture=card.releasePointerCapture=()=>{};ptr(card,'pointerdown',x,y);for(let q=1;q<=90;q++){ptr(card,'pointermove',x+Math.sin(q/90*Math.PI*2)*140,y);await sleep(16)}ptr(card,'pointerup',x,y)});
           closeLightbox({instant:true});await sleep(500);return r}],
-        ['chest',async()=>{const r=await record(6500,async()=>{playChestScene({preview:true});await sleep(1800);const sc=$('#chestScene'),b=$('#csWrap').getBoundingClientRect();ptr(sc,'pointerdown',b.left+b.width/2,b.top+b.height/2);sc.click()});
+        ['chest',async()=>{if(FX.chestWarm){warmChestFrames();await sleep(2500)}const r=await record(6500,async()=>{playChestScene({preview:true});await sleep(1800);const sc=$('#chestScene'),b=$('#csWrap').getBoundingClientRect();ptr(sc,'pointerdown',b.left+b.width/2,b.top+b.height/2);sc.click()});
           for(const x of $('#csActions').querySelectorAll('button'))x.click();await sleep(600);$('#chestScene').hidden=true;return r}],
         ['streak scene',async()=>{const r=await record(5000,()=>{playStreakScene({from:5,to:6,preview:true})});for(const x of $('#streakScene').querySelectorAll('button'))x.click();await sleep(600);$('#streakScene').hidden=true;return r}]];
       // Probes (diagnostic only, never shipped): the same script with one kind of effect switched off by CSS, to see where frames go.
@@ -4076,7 +4077,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         st.remove()}
       out.hangs=hangs.on?hangs.list:null;banner('BENCH DONE ✓');
       window.webkit?.messageHandlers?.perf?.postMessage({op:'bench',name:out.name,json:JSON.stringify(out)});console.log('[bench]',JSON.stringify(out));window.__benchOut=out;return out}
-    if(BENCH)setTimeout(runBench,500);
+    if(BENCH)setTimeout(()=>{syncAwake();runBench()},500);
     let metricsWaiter=null;window.perfMetrics=json=>{metricsWaiter?.(json);metricsWaiter=null};
     function copyPerfLog(){const native=window.webkit?.messageHandlers?.perf;
       const metrics=native?new Promise(res=>{metricsWaiter=res;native.postMessage({op:'metrics'});setTimeout(()=>res(null),1500)}):Promise.resolve(null);
@@ -5671,6 +5672,10 @@ void main() {
     function loadChestFrames(){if(chestFrames)return Promise.resolve(chestFrames);
       return chestLoading??=Promise.all(Array.from({length:CHEST.frames},(_,i)=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>(window.createImageBitmap?createImageBitmap(im):Promise.reject()).then(res,()=>res(im));im.onerror=rej;im.src=`art/chest/c${String(i).padStart(2,'0')}.webp`})))
         .then(f=>{chestFrames=f;chestLoading=null;return f},()=>{chestLoading=null;return null})}
+    // chestWarm: load the frames and draw each once onto the hidden chest canvas (4 a frame), so they're decoded and on the GPU before
+    // the chest opens (Low Power Mode iPad bench: the first chest frames took 282ms and 136ms when drawn cold).
+    function warmChestFrames(){return loadChestFrames().then(f=>{const scene=$('#chestScene'),cv=$('#csCanvas');if(!f||!scene.hidden)return;cv.width=CHEST.w;cv.height=CHEST.h;const cx=cv.getContext('2d');let i=0;
+      const step=()=>{if(!scene.hidden||chestFrames!==f)return;for(let k=0;k<4&&i<f.length;k++,i++)cx.drawImage(f[i],0,0,CHEST.w,CHEST.h);if(i<f.length)requestAnimationFrame(step);else cx.clearRect(0,0,CHEST.w,CHEST.h)};requestAnimationFrame(step)})}
     function releaseChestFrames(){chestFrames?.forEach(b=>b.close?.());chestFrames=null}
     // Contents: 1 booster (sometimes 2; 2-3 for the 7th streak day), weighted toward what the player has least of in the bank, and
     // about 1 chest in 2 holds a puzzle piece while a puzzle is unfinished (1 in 3 until 2026-10-30, raised with PIECE_CHANCE).
