@@ -40,6 +40,13 @@ struct GameWebView: UIViewRepresentable {
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         ))
+        #if DEBUG
+        // On-device benchmark (Paul 2026-12-15): launched with MT_BENCH='{"name":"base",...}' (devicectl --environment-variables), the
+        // page runs runBench() and never saves or calls the server (BENCH in index.html). Results land in Documents/bench/<name>.json.
+        if let bench = ProcessInfo.processInfo.environment["MT_BENCH"], !bench.isEmpty {
+            controller.addUserScript(WKUserScript(source: "window.__mtBench = \(bench);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         // Level progress lives in UserDefaults and iCloud (the web view's own storage is non-persistent); both copies are handed to
         // the page before it runs, and the page merges them.
         let services = context.coordinator.services
@@ -359,6 +366,15 @@ struct GameWebView: UIViewRepresentable {
             }
             // Signposts, game states and the MetricKit reports for dev tools (Perf.swift).
             if message.name == "perf", let body = message.body as? [String: Any] {
+                #if DEBUG
+                if body["op"] as? String == "bench", let json = body["json"] as? String {
+                    let name = (body["name"] as? String ?? "bench").filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
+                    let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bench", isDirectory: true)
+                    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                    try? json.data(using: .utf8)?.write(to: dir.appendingPathComponent("\(name).json"))
+                    return
+                }
+                #endif
                 if body["op"] as? String == "metrics" {
                     webView?.evaluateJavaScript("window.perfMetrics?.(\(MetricsStore.shared.latestJSON()))")
                 } else {

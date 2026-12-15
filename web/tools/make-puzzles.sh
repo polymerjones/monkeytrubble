@@ -58,6 +58,11 @@ for n in together-1 together-2 together-3 together-4 together-5; do
   CW=$(( H * 9 / 16 )); CH=$H; if [ "$CW" -gt "$W" ]; then CW=$W; CH=$(( W * 16 / 9 )); fi
   sips -s format jpeg -c "$CH" "$CW" "$EXTRA/$n.png" --out "$TMP/$n.jpg" >/dev/null; build "$TMP/$n.jpg" "$n"
 done
+# Militant Monkeys (Paul 2026-12-15): ../source/art/puzzles/warvet/IMG_N.png, already 9:16 ("mid" fit, Paul: Codex's 1:2 extension
+# widened 4% and trimmed 40% top / 60% bottom by tools/fit-warvet.py, from the unstretched Codex originals in warvet/codex-raw).
+for f in "$EXTRA"/warvet/IMG_*.png; do [ -f "$f" ] || continue; n=$(basename "$f" .png); build "$f" "mm-${n#IMG_}"; done
+# Paul's New Year's Champion painting (2:3): a puzzle from the end of the New Year's Tournament (Specials).
+cut916 "../source/art/champion/champ-ny2027.png" ny-champ
 # The welcome card's black-and-white painting.
 sips -s format jpeg -s formatOptions 60 -z 640 360 -m "/System/Library/ColorSync/Profiles/Generic Gray Profile.icc" "$SRC/ch1_thebridgebg.png" --out art/puzzles/announce-bw.jpg >/dev/null
 # Gallery thumbnails (ALL PUZZLES, Paul 2026-12-03): 180x320, so the gallery doesn't decode 30 full paintings.

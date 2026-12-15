@@ -1365,6 +1365,11 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     const FX={shineSleep:true,tiltLite:true,driftLiteral:true,cageShineOnce:true,glowOpacity:true,owlSlow:true,waterSleep:true,audioSleep:true,lightPreload:true,renderCache:true,clockSleep:true,bakedField:true,canvasBurst:true,clearLite:true,edgeLite:true,overlayLite:true,instantFlip:true,flipTurn:true,flipPop:true,polyLite:true,sceneClock:true,idleRest:true,lighterLayers:true,owlOnce:true,motionGate:true,audioIdle:true,restGuard:true,holoCard:true,tutLite:true,streakLite:true,lightboxLite:true,halloweenLite:true,avatarLite:true,raysLite:true,homeRest:true,lightboxRest:true,sceneShared:true,memLite:true,settingsWarm:true,clearSmooth:true};
     // Dev tools can flip any switch for A/B testing on the phone (saved, applied on reload).
     try{const saved=JSON.parse(localStorage.getItem('monkeyFX')||'{}');for(const k in FX)if(typeof saved[k]==='boolean')FX[k]=saved[k]}catch{}
+    // On-device benchmark (Paul 2026-12-15, older-device FPS): Debug builds launched with MT_BENCH set get window.__mtBench before the page
+    // loads (GameWebView.swift). BENCH never saves, never calls the server, Game Center, reminders or ads, so the device's real save stays
+    // untouched; its FX overrides apply to this launch only. runBench() plays a fixed script and writes frame timings to Documents/bench.
+    const BENCH=window.__mtBench&&typeof window.__mtBench==='object'?window.__mtBench:null;
+    if(BENCH?.fx)for(const k in BENCH.fx)if(k in FX)FX[k]=!!BENCH.fx[k];
     for(const[k,on]of Object.entries(FX))document.documentElement.classList.toggle(`fx-${k}`,on);
     // Signposts (Apple's perf talk, Paul 2026-10-29): perf.begin/end time a piece of work as performance.measure('mt:<name>'), which
     // Safari Timelines and Chrome's Performance panel show, and the iOS app turns into OSSignposter intervals (Instruments' Points of
@@ -2295,7 +2300,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       if(!saved.tips&&p.tutorialDone)p.tips=['joker','vision','poly','undo','shuffle','hint','counts','continue'];return p}
     // bestTimesEasy keeps Easy clears apart so they never set Normal records.
     function freshProgress(){return{version:1,level:1,bestTimes:{},bestTimesEasy:{},streak:{count:0,lastDate:null},settings:{music:'competitive',difficulty:'normal',cage:'hand',theme:'jungle',musicVol:100,sfxVol:80,lang:'en',season:'mixed',defaultsRev:2},player:null,stats:{xp:0,scores:[]},tips:[],bank:{undo:0,shuffle:0,hint:0},chest:{wins:0}}}
-    function saveProgress(){const json=JSON.stringify(progress);if(isIOSApp&&!LAB)window.webkit.messageHandlers.storage?.postMessage(json);try{localStorage.setItem(SAVE_KEY,json)}catch{}}
+    function saveProgress(){if(BENCH)return;const json=JSON.stringify(progress);if(isIOSApp&&!LAB)window.webkit.messageHandlers.storage?.postMessage(json);try{localStorage.setItem(SAVE_KEY,json)}catch{}}
     let devResetCleared=false;
     let progress=loadProgress();if(devResetCleared)saveProgress();lang=progress.settings.lang==='es'?'es':'en';
     // Another device moved the iCloud save on: fold it in (never backwards) and refresh the home screen if it's showing.
@@ -3642,7 +3647,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // restarted). The native wait for a loading ad is ~8s, so this only fires when something went wrong. A late answer is ignored (nonce).
     const AD_WATCHDOG_MS=15000;let adWatchdog=0;
     const armAdWatchdog=nonce=>{clearTimeout(adWatchdog);adWatchdog=setTimeout(()=>{if(nativeAdWaiting?.nonce===nonce){console.warn('[ads] watchdog',nonce);window.__monkeyAdResult(nonce,'unavailable')}},AD_WATCHDOG_MS)};
-    const nativeAdProvider={show(type,nonce,report){nativeAdWaiting={type,nonce,report};showAdLoading(true);armAdWatchdog(nonce);window.webkit.messageHandlers.ads.postMessage({type,nonce})}};
+    const nativeAdProvider={show(type,nonce,report){if(BENCH){report?.(false);return}nativeAdWaiting={type,nonce,report};showAdLoading(true);armAdWatchdog(nonce);window.webkit.messageHandlers.ads.postMessage({type,nonce})}};
     // Dev (1.1.6 release testing): an ad that never answers, to watch the watchdog bring the cover down. Nothing is requested.
     const stuckAdProvider={show(type,nonce,report){nativeAdWaiting={type,nonce,report};showAdLoading(true);armAdWatchdog(nonce)}};
     window.__monkeyAdOpening=()=>{clearTimeout(adWatchdog);showAdLoading(false)};
@@ -3998,6 +4003,49 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       hangs.stop=()=>{cancelAnimationFrame(raf);clearTimeout(timer);document.removeEventListener('visibilitychange',seen)}}
     // COPY PERF LOG: recent signpost timings, hangs, FX setup and (in the iOS app) the newest MetricKit reports, as JSON to paste to
     // Claude. The clipboard item takes a promise, so Safari still counts the copy as part of the tap while the app answers.
+    async function runBench(){const cfg=BENCH,sleep=ms=>new Promise(r=>setTimeout(r,ms)),out={name:cfg.name||'bench',at:new Date().toISOString(),
+        ua:navigator.userAgent,screen:`${innerWidth}x${innerHeight}@${devicePixelRatio}`,fx:Object.fromEntries(Object.entries(FX).filter(([,v])=>!v)),probes:{}};
+      const until=async(f,ms=30000)=>{const end=performance.now()+ms;while(performance.now()<end){try{if(f())return true}catch{}await sleep(100)}return false};
+      const banner=t=>{let b=$('#benchBanner');if(!b){b=document.createElement('div');b.id='benchBanner';b.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 4px);z-index:99999;padding:3px 8px;border-radius:6px;background:#000a;color:#0f0;font:700 12px ui-monospace,monospace;pointer-events:none';document.body.append(b)}b.textContent=t};
+      // Every rAF gap while recording; the summary is fps (frames per second of wall time), frame-time percentiles and missed frames.
+      const record=async(ms,during)=>{const f=[];let last=0,on=true;const tick=t=>{if(last)f.push(t-last);last=t;if(on)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+        const t0=performance.now();perf.log.length=0;await Promise.all([sleep(ms),during?.()]);on=false;const wall=performance.now()-t0,s=[...f].sort((a,b)=>a-b),q=p=>s.length?+s[Math.min(s.length-1,Math.floor(p*s.length))].toFixed(1):0;
+        const sig={};for(const e of perf.log)sig[e.name]=Math.round((sig[e.name]||0)+e.ms);
+        return{fps:+(f.length/(wall/1000)).toFixed(1),p50:q(.5),p95:q(.95),max:q(1),over20:f.filter(x=>x>20).length,over50:f.filter(x=>x>50).length,frames:f.length,sig}};
+      const freeTiles=()=>state.tiles.filter(t=>t.active&&isFree(t)&&![KEVIN,JOKER,POLY].includes(t.symbol));
+      const nodeOf=t=>$('#board').querySelector(`[data-id="${t.id}"]`);
+      const move=()=>{const free=freeTiles();if(!free.length)return;const caged=new Set((state.tray||[]).map(x=>x.symbol));
+        let t=free.find(t=>t.revealed&&caged.has(t.symbol));if(!t){const seen={};for(const x of free.filter(x=>x.revealed)){if(seen[x.symbol]){t=x;break}seen[x.symbol]=x}}
+        if(!t&&(state.tray||[]).length<4)t=free.find(t=>!t.revealed)||free[0];if(!t)t=free[0];const n=nodeOf(t);if(n){n.dataset.tapAt='0';n.click()}};
+      const ptr=(n,type,x,y)=>n.dispatchEvent(new PointerEvent(type,{pointerId:77,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,bubbles:true,cancelable:true,buttons:type==='pointerup'?0:1}));
+      const drag=async()=>{const t=freeTiles()[0];const n=t&&nodeOf(t);if(!n)return;const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+        n.setPointerCapture=n.releasePointerCapture=()=>{};n.hasPointerCapture=()=>true;try{ptr(n,'pointerdown',x,y);await sleep(250);for(let i=0;i<=150;i++){const a=i/150*Math.PI*4;ptr(n,'pointermove',x+Math.sin(a)*70,y+(1-Math.cos(a))*45);if(i===40)out.dragLive=!!document.querySelector('#dragLayer .drag-ghost');await sleep(16)}ptr(n,'pointermove',x,y);await sleep(200);ptr(n,'pointerup',x,y)}catch(e){out.dragError=String(e)}finally{delete n.setPointerCapture;delete n.releasePointerCapture;delete n.hasPointerCapture}};
+      const level=async L=>{await devGoTo(L);await until(()=>state.level===L&&!perf.open.size&&!levelTransitioning&&!state.busy);await sleep(1200)};
+      const SCENARIOS=[
+        ['home',async()=>{closePuzzle();showHome();await sleep(1500);sceneTouch();return record(4000)}],
+        ['board22 idle',async()=>{await level(22);sceneTouch();return record(4000)}],
+        ['board22 play',async()=>record(7000,async()=>{for(let i=0;i<14&&!state.over;i++){sceneTouch();move();await sleep(480)}})],
+        ['board51 idle',async()=>{await level(51);sceneTouch();return record(4000)}],
+        ['board51 drag',async()=>record(3600,drag)],
+        ['board51 play',async()=>record(7000,async()=>{for(let i=0;i<14&&!state.over;i++){sceneTouch();move();await sleep(480)}})],
+        ['win screen',async()=>{if(state.over)await level(51);devInstantWin();return record(7000)}],
+        ['level transition',async()=>{$('#winOverlay').classList.remove('show');document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));return record(3500,()=>devGoTo(52))}],
+        ['puzzle',async()=>{await sleep(800);showHome();await sleep(800);return record(3500,async()=>{openPuzzle();await sleep(3000);closePuzzle()})}]];
+      // Probes (diagnostic only, never shipped): the same script with one kind of effect switched off by CSS, to see where frames go.
+      const PROBES={base:'',noShadow:'*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}',
+        noFilter:'*,*::before,*::after{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+        noAnim:'*,*::before,*::after{animation:none!important;transition:none!important}',
+        noScene:'#scene,.scene,.scenery,#dust,canvas{visibility:hidden!important}'};
+      const probes=cfg.probes||Object.keys(PROBES);
+      await until(()=>$('#assetLoader')?.classList.contains('ready'),60000);await sleep(2500);
+      document.querySelectorAll('.overlay.show,.dialog.show').forEach(o=>o.classList.remove('show'));
+      for(const p of probes){const st=document.createElement('style');st.textContent=PROBES[p]??'';document.head.append(st);out.probes[p]={};
+        for(const [name,fn] of SCENARIOS){if(cfg.only&&!cfg.only.includes(name))continue;banner(`BENCH ${p} · ${name}`);try{out.probes[p][name]=await fn()}catch(e){out.probes[p][name]={error:String(e)}}
+          document.querySelectorAll('.overlay.show').forEach(o=>{if(o.id!=='winOverlay'||name!=='win screen')o.classList.remove('show')})}
+        st.remove()}
+      out.hangs=hangs.on?hangs.list:null;banner('BENCH DONE ✓');
+      window.webkit?.messageHandlers?.perf?.postMessage({op:'bench',name:out.name,json:JSON.stringify(out)});console.log('[bench]',JSON.stringify(out));window.__benchOut=out;return out}
+    if(BENCH)setTimeout(runBench,500);
     let metricsWaiter=null;window.perfMetrics=json=>{metricsWaiter?.(json);metricsWaiter=null};
     function copyPerfLog(){const native=window.webkit?.messageHandlers?.perf;
       const metrics=native?new Promise(res=>{metricsWaiter=res;native.postMessage({op:'metrics'});setTimeout(()=>res(null),1500)}):Promise.resolve(null);
@@ -4534,6 +4582,7 @@ void main() {
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
     const RELEASE_NOTES={version:'1.1.8',lines:[
       'NEW: the New Year’s Tournament! From December 25 to New Year’s Eve every player competes, and 1st place wins the New Year’s Champion monkey. You can leave or rejoin any time in Settings.',
+      'NEW: the Militant Monkeys puzzle series, sixteen new paintings, plus five more for Shared Puzzles.',
       'NEW: Shared Puzzles split the reward by who did the work: the more pieces you place, the more XP you get, and placing the last piece earns a bonus.',
       'Christmas card backs keep the same wrapping paper all level instead of changing every time you clear a pair.',
       'After your daily streak, CONTINUE takes you back to your level results instead of skipping straight to the next level.',
@@ -4939,7 +4988,27 @@ void main() {
       {key:'xmas-patriot-1',img:'xmas-patriot-1',name:'Jolly Patriot',seed:122,when:()=>christmasSeason()},{key:'xmas-patriot-2',img:'xmas-patriot-2',name:'Sweater Patriot',seed:123,when:()=>christmasSeason()},
       // The glowing MT sign in the jungle (Paul 2026-12-04): a Specials puzzle, and also a Shared Puzzles painting (together-6).
       {key:'mt-glow',img:'mt-glow',name:'Monkey Trubble VII',seed:124},
-      ...[1,2,3,4,5,6].map(i=>({key:`patriot-${i}`,img:`patriot-${i}`,name:`Monkey Patriot ${['I','II','III','IV','V','VI'][i-1]}`,seed:115+i,series:'patriots'}))];
+      ...[1,2,3,4,5,6].map(i=>({key:`patriot-${i}`,img:`patriot-${i}`,name:`Monkey Patriot ${['I','II','III','IV','V','VI'][i-1]}`,seed:115+i,series:'patriots'})),
+      // Militant Monkeys (Paul 2026-12-15): war-veteran monkey portraits, extended to 9:16 by Codex (source/art/puzzles/warvet), their own
+      // gallery section. Five more of the set are Shared Puzzles paintings (SHARED_ART).
+      {key:'mm-7535',img:'mm-7535',name:'Militant Monkey I',seed:130,series:'militant'},
+      {key:'mm-7543',img:'mm-7543',name:'Militant Monkey II',seed:131,series:'militant'},
+      {key:'mm-7547',img:'mm-7547',name:'Militant Monkey III',seed:132,series:'militant'},
+      {key:'mm-7550',img:'mm-7550',name:'Militant Monkey IV',seed:133,series:'militant'},
+      {key:'mm-7554',img:'mm-7554',name:'Militant Monkey V',seed:134,series:'militant'},
+      {key:'mm-7557',img:'mm-7557',name:'Militant Monkey VI',seed:135,series:'militant'},
+      {key:'mm-7560',img:'mm-7560',name:'Militant Monkey VII',seed:136,series:'militant'},
+      {key:'mm-7564',img:'mm-7564',name:'Militant Monkey VIII',seed:137,series:'militant'},
+      {key:'mm-7569',img:'mm-7569',name:'Militant Monkey IX',seed:138,series:'militant'},
+      {key:'mm-7572',img:'mm-7572',name:'Militant Monkey X',seed:139,series:'militant'},
+      {key:'mm-7575',img:'mm-7575',name:'Militant Monkey XI',seed:140,series:'militant'},
+      {key:'mm-7578',img:'mm-7578',name:'Militant Monkey XII',seed:141,series:'militant'},
+      {key:'mm-7582',img:'mm-7582',name:'Militant Monkey XIII',seed:142,series:'militant'},
+      {key:'mm-7590',img:'mm-7590',name:'Militant Monkey XIV',seed:143,series:'militant'},
+      {key:'mm-7597',img:'mm-7597',name:'Militant Monkey XV',seed:144,series:'militant'},
+      {key:'mm-7599',img:'mm-7599',name:'Militant Monkey XVI',seed:145,series:'militant'},
+      // Paul's New Year's Champion painting (2026-12-15) opens as a puzzle for everyone when the New Year's Tournament ends (OFFICIAL.ends).
+      {key:'ny-champ',img:'ny-champ',name:'New Year’s Champion',seed:150,opens:Date.parse('2027-01-01T08:00:00Z')}];
     const puzzleOf=key=>PUZZLES.find(e=>e.key===key||String(e.key)===String(key))||PUZZLES[0];
     // The Lab's sandbox (?puzzlelab, holo-lab/puzzle-feel.html): every piece of every puzzle found, none placed, nothing saved or rewarded.
     let pzLab=null;
@@ -4952,7 +5021,7 @@ void main() {
     // Chapters ever reached: chapterFor().number restarts each lap past level 55, so a lap>0 player has reached them all (2026-11-26 fix:
     // chapter puzzles 6-11 vanished on later laps). A puzzle with any piece found stays open for good, even out of its season.
     const chaptersReached=()=>{const c=chapterFor(progress.level||1);return c.lap>0?CHAPTERS.length:Math.min(CHAPTERS.length,c.number)};
-    const puzzlesOpen=()=>{const reached=chaptersReached(),got=puzzleSave().got;return PUZZLES.filter(e=>(got[e.key]||[]).length>0||(e.chapter?e.chapter<=reached:!e.when||e.when()))};
+    const puzzlesOpen=()=>{const reached=chaptersReached(),got=puzzleSave().got;return PUZZLES.filter(e=>(got[e.key]||[]).length>0||!(e.opens&&Date.now()<e.opens)&&(e.chapter?e.chapter<=reached:!e.when||e.when()))};
     function currentPuzzle(){const p=puzzleSave();return puzzlesOpen().find(e=>(p.got[e.key]||[]).length<PZ_N)?.key??null}
     function awardPiece(){const n=currentPuzzle();if(n==null)return null;const p=puzzleSave(),got=new Set(p.got[n]||[]),free=[...Array(PZ_N).keys()].filter(i=>!got.has(i)),i=free[rand(free.length)];(p.got[n]??=[]).push(i);saveProgress();renderPuzzleBadge();return{n,i}}
     const piecesWaiting=()=>{const p=puzzleSave();let k=0;for(const e of puzzlesOpen())k+=Math.max(0,(p.got[e.key]||[]).length-(p.placed[e.key]||[]).length);return k};
@@ -5106,11 +5175,11 @@ void main() {
       const sec=(title,items,note)=>{if(!items.length)return[];const h=document.createElement('div');h.className='pzg-sec';h.append(title);if(note)h.append(Object.assign(document.createElement('small'),{textContent:note}));
         const g=document.createElement('div');g.className='pzg-grid';g.append(...items.map(tile));return[h,g]};
       const shown=PUZZLES.filter(e=>openKeys.has(e.key)||e.chapter),doneN=shown.filter(e=>st(e)==='done').length,cnt=a=>loc('{0} OF {1}',a.filter(e=>st(e)==='done').length,a.length);
-      const prog=open.filter(e=>st(e)==='prog').sort((a,b)=>(b.key===next)-(a.key===next)),chapters=PUZZLES.filter(e=>e.chapter),seasonal=open.filter(e=>!e.chapter&&(e.when||e.seasonal)),special=open.filter(e=>!e.chapter&&!e.when&&!e.seasonal&&!e.series),patriots=open.filter(e=>e.series==='patriots');
+      const prog=open.filter(e=>st(e)==='prog').sort((a,b)=>(b.key===next)-(a.key===next)),chapters=PUZZLES.filter(e=>e.chapter),seasonal=open.filter(e=>!e.chapter&&(e.when||e.seasonal)),special=open.filter(e=>!e.chapter&&!e.when&&!e.seasonal&&!e.series),militant=open.filter(e=>e.series==='militant'),patriots=open.filter(e=>e.series==='patriots');
       $('#pzGallery h2').textContent=loc('PUZZLES');$('#pzgBack span').textContent=loc('BACK');
       const wait=piecesWaiting();$('#pzgSub').textContent=loc('{0} OF {1} DONE',doneN,shown.length)+(wait?` · ${loc('🧩 {0} TO PLACE',wait)}`:'');
       {const sub=$('#pzgSub');sub.style.fontSize='';requestAnimationFrame(()=>{if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.48,.62*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`})}
-      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY')),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('MONKEY PATRIOTS'),patriots,cnt(patriots)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
+      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY')),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('MONKEY PATRIOTS'),patriots,cnt(patriots)),...sec(loc('MILITANT MONKEYS'),militant,cnt(militant)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
     function openPzGallery(){pzDragEnd();pzClearLive();renderPzGallery();const g=$('#pzGallery');g.hidden=false;$('#pzgList').scrollTop=0;playSound('pickup',{volume:.18,rate:1.1});if(!reduceMotion.matches)g.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}
     function pzSub(ch,k){const sub=$('#pzSub');sub.textContent=pz.mode==='shared'&&duo.state?.duo?loc('WITH {0} · {1}/{2}',duo.state.duo.partner.name,k,PZ_N):`${loc(ch.name)} · ${k}/${PZ_N}`;sub.style.fontSize='';if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.5,.72*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`}
     // The frame: ghost places for the missing pieces, the placed ones, the full painting (shown when finished) and the finished stamp.
@@ -5277,7 +5346,9 @@ void main() {
     const SHARED_PUZZLES_LIVE=true,SHARED_PIECE_CHANCE=.6;
     // Paul's Together paintings (2026-11-17): the four posters, then the banana-sharing painting.
     const SHARED_ART=[{key:'together-1',img:'together-1',name:'Banana Giggles',seed:201},{key:'together-2',img:'together-2',name:'Sunset Grooming',seed:202},{key:'together-3',img:'together-3',name:'Best Buds',seed:203},{key:'together-4',img:'together-4',name:'High Five!',seed:204},{key:'together-5',img:'together-5',name:'Sharing Is Caring',seed:205},
-      {key:'together-6',img:'mt-glow',name:'Glow Together',seed:206}];  // Paul 2026-12-04: same painting as the mt-glow puzzle, its own cut
+      {key:'together-6',img:'mt-glow',name:'Glow Together',seed:206},
+      // Militant Monkeys (Paul 2026-12-15).
+      {key:'mm-7573',img:'mm-7573',name:'The Radio Operator',seed:210},{key:'mm-7581',img:'mm-7581',name:'Headset Howler',seed:211},{key:'mm-7585',img:'mm-7585',name:'Jungle Sergeant',seed:212},{key:'mm-7595',img:'mm-7595',name:'The Flying Ace',seed:213},{key:'mm-7600',img:'mm-7600',name:'The Commander',seed:214}];  // Paul 2026-12-04: same painting as the mt-glow puzzle, its own cut
     PUZZLES.push(...SHARED_ART.map(e=>({...e,shared:true,when:()=>false})));
     // Several at once (Paul 2026-11-18): up to 5, one per friend. duo.state is the shown puzzle (pz.duo) plus 'duos', the list of all of
     // them; ‹ › step through the list like MINE steps through puzzles, and › after the last one opens the invite page.
@@ -5806,7 +5877,7 @@ void main() {
     // nickname. Scores go to two leaderboards, set up in App Store Connect with these ids. The Game Center button (access point)
     // shows on the home screen only, hidden while Settings is open.
     const GC_BOARDS={rating:'monkeytrubble.rating',level:'monkeytrubble.level'};let gcAlias=null;
-    function gameCenter(msg){if(isIOSApp&&!LAB)window.webkit.messageHandlers.gameCenter?.postMessage(msg)}
+    function gameCenter(msg){if(isIOSApp&&!LAB&&!BENCH)window.webkit.messageHandlers.gameCenter?.postMessage(msg)}
     // A 0 (no level cleared yet) is never sent, so new players don't fill the boards with zeros.
     function postGameCenterScores(){if(progress.devReset)return;for(const [leaderboard,value] of [[GC_BOARDS.rating,boardScore(ratingOf(progress.stats.scores))],[GC_BOARDS.level,progress.level-1]])if(value>0)gameCenter({type:'score',leaderboard,value})}
     // Paul, 2026-10-24: the button belongs on the bare home screen only. It hides at once when anything covers home (leaderboard,
@@ -5829,7 +5900,7 @@ void main() {
     // for sync; a failed sync stays pending and retries on the next launch, when the network returns, or when the board opens.
     const LB=window.MONKEY_LEADERBOARD||{},lbReady=!!(LB.url&&LB.anonKey);let lbSyncing=null;
     // New-style publishable keys (sb_publishable_...) go in apikey only; a legacy anon JWT is also sent as the bearer token.
-    async function lbCall(fn,body){if(LAB){const lab=await labReady;if(!lab)throw new Error('lab server missing');return lab.call(fn,body)}const res=await fetch(`${LB.url.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:LB.anonKey,...(LB.anonKey.startsWith('eyJ')?{Authorization:`Bearer ${LB.anonKey}`}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok)throw new Error(`${fn} ${res.status}: ${await res.text()}`);return res.json()}
+    async function lbCall(fn,body){if(BENCH)throw new Error('bench: no server');if(LAB){const lab=await labReady;if(!lab)throw new Error('lab server missing');return lab.call(fn,body)}const res=await fetch(`${LB.url.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:LB.anonKey,...(LB.anonKey.startsWith('eyJ')?{Authorization:`Bearer ${LB.anonKey}`}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok)throw new Error(`${fn} ${res.status}: ${await res.text()}`);return res.json()}
     // Resolves to {before, after} global ranks (and the score posted before, oldScore) once the post lands (before is null on a first post), or undefined if it couldn't.
     function syncProfile(){progress.pendingSync=true;progress.syncGen=(progress.syncGen||0)+1;saveProgress();return flushSync()}
     function flushSync(){
@@ -6257,7 +6328,7 @@ void main() {
     // remind.on: the daily monkey reminder. remind.social (1.1.3): FRIEND NEWS, its own switch. Friend news still travels as a local
     // notification (no push server yet): today's reminder carries it, or with the daily one off, a news-only slot that only shows when
     // there's news (Android checks when it's due; iPhone only when iOS runs the background refresh, so it can be late or missed).
-    const remind={bridge:window.webkit?.messageHandlers?.reminders,on:false,social:true,time:'19:00',status:null,denied:false};
+    const remind={bridge:BENCH?null:window.webkit?.messageHandlers?.reminders,on:false,social:true,time:'19:00',status:null,denied:false};
     {const pref=window.__monkeyRemind;if(pref){remind.time=/^\d\d:\d\d$/.test(pref.time||'')?pref.time:'19:00';remind.on=pref.on??(window.__monkeySave==null&&window.__monkeyCloudSave==null);remind.social=pref.social??remind.on}}
     // Each calendar day has its own line (day number × 5 steps through the 12), so tomorrow never repeats today, whenever we reschedule.
     function reminderItems(){if(!remind.on&&!remind.social)return[];const [h,m]=remind.time.split(':').map(Number),played=progress.streak.lastDate===localDate(),out=[];
