@@ -219,7 +219,10 @@ struct GameWebView: UIViewRepresentable {
 
         // Audio diary entry on the page (COPY PERF LOG): which native step ran, and the session error code if activation failed.
         private func noteAudio(_ event: String, _ errorCode: Int?) {
-            let extra = errorCode.map { "{err:\($0)}" } ?? "{}"
+            // hw: the audio hardware's sample rate now (1.1.8: a tester heard the music change pitch with many apps open; the
+            // diary compares it with the page's AudioContext rate to see whether a rate switch underneath the engine is the cause).
+            let hw = Int(AVAudioSession.sharedInstance().sampleRate)
+            let extra = errorCode.map { "{err:\($0),hw:\(hw)}" } ?? "{hw:\(hw)}"
             webView?.evaluateJavaScript("window.__audioNote?.('\(event)',\(extra))")
         }
 

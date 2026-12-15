@@ -1998,9 +1998,9 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     let audioCheck=null;
     // Audio diary (Paul 2026-11-16: back from sending a text in Messages, the game was silent). The last 40 audio events with the
     // engine's state, so COPY PERF LOG after a repro shows which way back failed. A few object pushes per app switch; always on.
-    const audioLog=[],audioSnap=()=>({st:audioContext?.state,t:audioContext?+audioContext.currentTime.toFixed(2):null,out:outGain?+outGain.gain.value.toFixed(3):null,musicPaused:!!music?.paused,musicReady:music?.readyState,musicErr:music?.error?.code,sound:soundEnabled,unlocked:audioUnlocked,hidden:document.hidden});
+    const audioLog=[],audioSnap=()=>({st:audioContext?.state,sr:audioContext?.sampleRate,t:audioContext?+audioContext.currentTime.toFixed(2):null,out:outGain?+outGain.gain.value.toFixed(3):null,musicPaused:!!music?.paused,musicReady:music?.readyState,musicErr:music?.error?.code,sound:soundEnabled,unlocked:audioUnlocked,hidden:document.hidden});
     function audioNote(ev,extra){audioLog.push({ev,at:Math.round(performance.now()),...audioSnap(),...extra});if(audioLog.length>40)audioLog.shift()}
-    window.__audioNote=(ev,extra)=>audioNote(`native:${ev}`,extra);
+    window.__audioNote=(ev,extra)=>{audioNote(`native:${ev}`,extra);if(extra?.hw&&audioContext&&Math.abs(extra.hw-audioContext.sampleRate)>1)audioNote('rate-mismatch',{hw:extra.hw})};
     const audioStalled=()=>{if(!audioCheck||audioContext?.state!=='running')return false;const real=(performance.now()-audioCheck.at)/1000,moved=audioContext.currentTime-audioCheck.t;if(real<=.3)return false;audioCheck=null;return moved<real*.5};
     // Paul's audio diary, 2026-11-18 (back from Messages): the engine said "running" with its clock frozen, and the one clock check was used up
     // by a tap 0.26s after it was armed, too soon to judge, so nothing ever restarted it. Now an early check is kept for the next touch, and a
