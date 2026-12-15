@@ -68,17 +68,19 @@ function fit(x, text, maxW, size, min = 24) {           // the biggest size ≤ 
   while (s > min && x.measureText(text).width > maxW) { s -= 2; x.font = `${s}px ${FONT}`; }
   return s;
 }
-function txt(x, text, cx, y, {size, maxW = 960, fill = '#fff', stroke, strokeW = 0, shadow, glow, align = 'center', grad, min} = {}) {
+function txt(x, text, cx, y, {size, maxW = 960, fill = '#fff', stroke, strokeW = 0, shadow, glow, align = 'center', grad, min, track = 0} = {}) {
+  x.letterSpacing = track ? `${track}px` : '0px';
   const s = fit(x, text, maxW, size, min); x.textAlign = align; x.textBaseline = 'alphabetic';
   x.save();
   if (glow) { x.shadowColor = glow; x.shadowBlur = s * 0.35; }
   if (shadow) { x.shadowColor = shadow; x.shadowBlur = 0; x.shadowOffsetY = Math.max(4, s * 0.06); }
   if (stroke) { x.lineJoin = 'round'; x.lineWidth = strokeW || s * 0.14; x.strokeStyle = stroke; x.strokeText(text, cx, y); }
+  else if (shadow) { x.fillStyle = shadow; x.fillText(text, cx, y); }
   x.restore(); x.save();
   if (glow) { x.shadowColor = glow; x.shadowBlur = s * 0.25; }
   if (grad) { const g = x.createLinearGradient(0, y - s * 0.85, 0, y); grad.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; } else x.fillStyle = fill;
   x.textAlign = align; x.fillText(text, cx, y);
-  x.restore();
+  x.restore(); x.letterSpacing = '0px';
   return s;
 }
 function cover(x, img, bx, by, bw, bh, r = 0, focusY = 0.35) {
@@ -157,9 +159,9 @@ function promo(x, W, d, a, L, sq, accent, drawArt = true) {
 // square: beside the art, starting at tx.
 function facts(x, W, w, sq, k, tx) {
   if (!sq) {
-    if (w.list) { w.list.forEach((s, i) => txt(x, s, W / 2, 1338 + i * 70, {size: 54, maxW: W - 160, fill: i ? k.line : k.first, stroke: k.lineStroke, strokeW: 10})); return; }
+    if (w.list) { w.list.forEach((s, i) => txt(x, s, W / 2, 1338 + i * 70, {size: 54, maxW: W - 160, fill: i ? k.line : k.first, stroke: k.lineStroke, strokeW: 10, shadow: k.shadow})); return; }
     if (w.l1) { const pw = pillW(x, w.l1, 62, 120, W - 140); pill(x, W / 2, 1330, pw, 100, k.pill, k.ring, 8); txt(x, w.l1, W / 2, 1352, {size: 62, maxW: pw - 70, fill: k.pillText}); }
-    if (w.l2) txt(x, w.l2, W / 2, 1462, {size: 54, maxW: W - 160, fill: k.line, stroke: k.lineStroke, strokeW: 10});
+    if (w.l2) txt(x, w.l2, W / 2, 1462, {size: 54, maxW: W - 160, fill: k.line, stroke: k.lineStroke, strokeW: 10, shadow: k.shadow});
   } else {
     const mw = W - tx - 60;
     if (w.list) { w.list.forEach((s, i) => txt(x, s, tx, 350 + i * 62, {size: 44, maxW: mw, align: 'left', fill: i ? k.line : k.first})); return; }
@@ -172,7 +174,7 @@ function facts(x, W, w, sq, k, tx) {
 function bgA(x, W, H, a) {
   x.fillStyle = '#020905'; x.fillRect(0, 0, W, H);
   cover(x, a.bg, 0, 0, W, H, 0, 0.5); x.fillStyle = 'rgba(2,9,5,.72)'; x.fillRect(0, 0, W, H);
-  const g = x.createRadialGradient(W / 2, H * 0.6, 40, W / 2, H * 0.6, H * 0.7); g.addColorStop(0, 'rgba(50,255,109,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const g = x.createRadialGradient(W / 2, H * 0.6, 40, W / 2, H * 0.6, H * 0.7); g.addColorStop(0, 'rgba(50,255,109,.14)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.save(); x.globalAlpha = .14; x.fillStyle = '#32ff6d';
   for (let i = 0; i < 8; i++) { x.beginPath(); const ox = -500 + i * 260; x.moveTo(ox, H); x.lineTo(ox + 90, H); x.lineTo(ox + 90 + H * .55, 0); x.lineTo(ox + H * .55, 0); x.fill(); }
   x.restore();
@@ -194,9 +196,9 @@ function styleA(x, W, H, type, d, a, sq) {
   txt(x, w.kicker.toUpperCase(), W / 2, ky, {size: sq ? 60 : 68, maxW: W - 240, fill: '#06160b'});
   if (type === 'promo') { promo(x, W, d, a, L, sq, '#32ff6d'); }
   else if (EVENT.has(type)) {
-    const big = (t, y, size) => txt(x, t, W / 2, y, {size, maxW: W - 100, stroke: '#06160b', strokeW: 20, glow: '#32ff6d', grad: [[0, '#ffffff'], [1, '#8dffb0']]});
+    const big = (t, y, size) => txt(x, t, W / 2, y, {size, maxW: W - 100, fill: '#fff', shadow: '#04210f', track: 2});
     // Paul 12-15: the crowned gorilla is the selling point, so the award art is ~45% bigger than the avatar on a score card.
-    const look = {pill: '#06160b', ring: '#ffcf57', pillText: '#ffcf57', line: '#fff', lineStroke: '#000', first: '#ffcf57'};
+    const look = {pill: '#06160b', ring: '#ffcf57', pillText: '#ffcf57', line: '#e9f5ea', lineStroke: null, shadow: '#000a', first: '#ffcf57'};
     if (!sq) {
       const ah = 620, aw = ah / 1.4; card(x, a.award, W / 2 - aw / 2, 380, aw, ah, 30, '#32ff6d', 10);
       big(w.big[0], 1118, 132); big(w.big[1], 1250, 132); facts(x, W, w, false, look);
@@ -207,18 +209,18 @@ function styleA(x, W, H, type, d, a, sq) {
   }
   else if (!sq) {
     const aw = L.heroH / 1.4; card(x, a.avatar, W / 2 - aw / 2, L.heroY, aw, L.heroH, 26, '#32ff6d', 9);
-    txt(x, d.name.toUpperCase(), W / 2, L.nameY + 60, {size: 96, maxW: W - 160, stroke: '#000', strokeW: 14});
+    txt(x, d.name.toUpperCase(), W / 2, L.nameY + 60, {size: 96, maxW: W - 160, shadow: '#000', track: 2});
   } else {
     const aw = L.heroH / 1.4 * 1.05, ah = L.heroH * 1.05; card(x, a.avatar, 80, L.heroY, aw, ah, 18, '#32ff6d', 6);
     txt(x, d.name.toUpperCase(), 80 + aw + 40, L.nameY, {size: 80, maxW: W - aw - 200, align: 'left', stroke: '#000', strokeW: 12});
     if (w.sub) txt(x, w.sub, 80 + aw + 40, L.tagY, {size: 56, maxW: W - aw - 200, align: 'left', fill: '#ffcf57'});
   }
   if (type !== 'promo' && !EVENT.has(type)) {
-    txt(x, bigNum(w, d), W / 2, L.scoreY, {size: L.scoreS, maxW: W - 90, stroke: '#06160b', strokeW: 22, glow: '#32ff6d', grad: [[0, '#ffffff'], [1, '#8dffb0']]});
+    txt(x, bigNum(w, d), W / 2, L.scoreY, {size: L.scoreS, maxW: W - 90, fill: '#57ff86', shadow: '#04210f', track: 3});
     txt(x, w.unit, W / 2, L.unitY, {size: sq ? 46 : 62, maxW: W - 160, fill: '#57ff86'});
     if (!sq && w.sub) { const pw = pillW(x, w.sub, 70, 130, W - 160); pill(x, W / 2, L.tagY - 26, pw, 116, '#06160b', '#ffcf57', 8); txt(x, w.sub, W / 2, L.tagY + 12, {size: 70, maxW: pw - 70, fill: '#ffcf57'}); }
   }
-  txt(x, w.challenge, W / 2, L.chalY, {size: L.chalS, maxW: W - 110, fill: '#fff', stroke: '#000', strokeW: 14, glow: 'rgba(255,207,87,.6)'});
+  txt(x, w.challenge, W / 2, L.chalY, {size: L.chalS * .85, maxW: W - 110, fill: '#ffcf57', shadow: '#000', track: 1});
   footer(x, W, H, d, sq, L, {accent: '#32ff6d', text: '#e9f5ea', bar: 'rgba(6,22,11,.94)'});
 }
 
