@@ -95,6 +95,24 @@ All the example tournament cards use the real New Year's art, Paul's crowned gor
 - an **editable message**, prefilled per card and status (English and Spanish);
 - **SHARE · SAVE IMAGE · COPY LINK · CLOSE**.
 
+**Mockup of the share screen:** `share-my-score/sheet.html` (`?type=&shape=story|square&lang=es&stress`). Checked in headless Chrome with emulated notch and home-bar insets, 4 variants each (English square and story, Spanish story, stress):
+
+| Screen | Size (points) |
+|---|---|
+| iPhone 14 Display Zoom | 320×693 |
+| iPhone 14 | 390×844 |
+| Pro Max | 430×932 |
+| iPhone sideways | 844×390 |
+| Display Zoom sideways | 614×320 |
+| Duo outer (folded), upright and sideways | 466×678 / 678×466 |
+| Duo inner (unfolded), upright and sideways | 626×890 / 890×626 |
+| iPad | 820×1180 |
+
+- An automatic check confirms nothing goes off-screen or under the notch, no label is cut off, every tap target is at least 32 points, and the card preview is at least 140 points wide.
+- I looked at every screenshot. Fixed along the way: long Spanish labels (GUARDAR IMAGEN, COPIAR ENLACE) wrap to two lines instead of being cut; titles wrap on sideways screens; the message box shows whole lines only.
+- Sideways screens put the card on the left and the controls on the right.
+- Screenshots: `png/sheet/<screen>--<variant>.png`.
+
 Nothing opens by itself, and nothing interrupts play. The card is drawn only when the button is tapped, and its canvas is released when the sheet closes, so it costs nothing in play.
 
 | Place | Button | Card |

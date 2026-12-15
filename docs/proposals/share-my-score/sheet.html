@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHARE MY SCORE: preview sheet mockup</title>
+<!-- SHARE MY SCORE (proposal 2026-12-15): the preview sheet the player sees after tapping SHARE MY SCORE / SHARE TOURNAMENT.
+     Standalone mockup for layout checks on small screens (not the game). Styled with the game's tokens (web/index.html :root, .dialog,
+     .action). URL: ?type=challenge|score|best|victory|savedate|join|live|lastchance &shape=square|story &lang=en|es &stress
+     &sat=47&sab=34&sal=0&sar=0 (fake safe-area insets for headless screenshots; on a phone env() supplies them). -->
+<script src="../../../web/qr.js"></script>
+<style>
+  @font-face{font-family:'Lilita One';src:url(../../../web/fonts/lilita-one-latin.woff2) format('woff2')}
+  :root{--panel:#06160b;--panel-deep:#031008;--line:#27894a;--green:#57ff86;--glow:#32ff6d;--amber:#ffcf57;--pale:#d9ffe3;--dim:#8fd6a2;
+    --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+    --display:'Lilita One',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#020905;color:var(--pale);font:16px/1.3 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  /* the game behind, dimmed: a level-results stand-in so the screenshot reads as an overlay */
+  .behind{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#0f4a24,#020905 70%)}
+  .scrim{position:fixed;inset:0;background:#000b}
+  .sheet{position:fixed;inset:calc(var(--sat) + 8px) calc(var(--sar) + 8px) calc(var(--sab) + 8px) calc(var(--sal) + 8px);display:flex;flex-direction:column;gap:10px;
+    padding:12px;border:1px solid var(--green);border-radius:18px;background:var(--panel-deep);box-shadow:0 0 60px #1eff6840;max-width:560px;margin:0 auto}
+  .head{display:flex;align-items:center;gap:8px;min-height:40px}
+  .head h2{flex:1;margin:0;font:400 clamp(1.15rem,5.2vw,1.5rem) var(--display);letter-spacing:.04em;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .close{font:400 .95rem var(--display);letter-spacing:.05em;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px}
+  /* STORY | SQUARE */
+  .seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+  .seg button{font:400 1rem var(--display);letter-spacing:.05em;color:var(--dim);background:none;border:0;border-radius:999px;min-height:38px;padding:0 8px}
+  .seg button[aria-pressed=true]{background:var(--glow);color:#03200d}
+  .preview{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .preview canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:12px;box-shadow:0 8px 30px #000a}
+  label.msg{display:block;font:400 .8rem var(--display);letter-spacing:.06em;color:var(--dim)}
+  /* the message box always shows whole lines (--lines), never a sliced one; it scrolls for more. No bottom padding: overflowing text
+     would show in it as the top of the next line. Height = lines + top padding + border. */
+  textarea{display:block;width:100%;margin-top:4px;resize:none;--lines:3;height:calc(var(--lines) * 1.3em + 10px);padding:8px 10px 0;font:15px/1.3 system-ui,sans-serif;color:var(--pale);background:#010804;
+    border:1px solid var(--line);border-radius:10px}
+  .act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .action{font:400 1.05rem var(--display);letter-spacing:.05em;color:var(--green);background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    min-height:46px;padding:6px 8px;box-shadow:inset 0 0 16px #0b3e1c55;font-size:clamp(.85rem,3.9vw,1.05rem);line-height:1.05;text-wrap:balance}
+  /* long labels (Spanish GUARDAR IMAGEN / COPIAR ENLACE) shrink a little, then wrap to two lines: never cut */
+  .action.primary{grid-column:1/-1;min-height:54px;font-size:1.35rem;color:#03200d;background:linear-gradient(#8dffb0,#32ff6d);border-color:#baffca}
+  /* sideways screens (iPhone landscape, Duo folded/unfolded sideways): card left, controls right */
+  @media (min-aspect-ratio:6/5){
+    .sheet{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,1fr);grid-template-rows:auto auto 1fr auto auto;column-gap:14px;row-gap:8px;max-width:980px}
+    .preview{grid-column:1;grid-row:1/-1;min-height:0}
+    .head,.seg,.msgwrap,.act{grid-column:2}
+    .msgwrap{align-self:end}
+    textarea{--lines:3}
+    /* the side column is narrow: the title wraps to two lines instead of being cut (SHARE MY / SCORE) */
+    .head h2{white-space:normal;line-height:1;font-size:clamp(1rem,2.6vw,1.35rem)}
+  }
+  /* short screens (Display Zoom, 320pt wide; landscape 320pt tall) */
+  @media (max-height:700px) and (max-aspect-ratio:6/5){ .sheet{gap:8px;padding:10px} textarea{--lines:2} .action{min-height:42px} .action.primary{min-height:48px} }
+  @media (max-height:480px){ .head{min-height:34px} .close{min-height:34px;padding:4px 12px} .seg button{min-height:32px} .action{min-height:38px;font-size:.95rem}
+    .action.primary{min-height:42px;font-size:1.15rem} textarea{--lines:2;font-size:14px} }
+  /* sideways with room to spare (Duo unfolded, iPad sideways): show more of the message */
+  @media (min-aspect-ratio:6/5) and (min-height:560px){ textarea{--lines:5} }
+</style></head>
+<body>
+<div class="behind"></div><div class="scrim"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="head"><h2 id="shTitle"></h2><button class="close" id="shClose"></button></div>
+  <div class="seg" role="group"><button id="segStory"></button><button id="segSquare"></button></div>
+  <div class="preview" id="preview"></div>
+  <div class="msgwrap"><label class="msg" for="shMsg" id="shMsgLabel"></label><textarea id="shMsg"></textarea></div>
+  <div class="act"><button class="action primary" id="shShare"></button><button class="action" id="shSave"></button><button class="action" id="shCopy"></button></div>
+</div>
+<script type="module">
+import {scoreCard, span, dateRange, fmt} from './scorecard.js';
+const q = new URLSearchParams(location.search), W = '../../../web/', es = q.get('lang') === 'es';
+for (const k of ['sat', 'sab', 'sal', 'sar']) if (q.has(k)) document.documentElement.style.setProperty('--' + k, q.get(k) + 'px');
+const T = es ? {share: 'COMPARTIR', save: 'GUARDAR IMAGEN', copy: 'COPIAR ENLACE', close: 'CERRAR', story: 'HISTORIA', square: 'CUADRADO', msg: 'TU MENSAJE',
+                 titleScore: 'COMPARTIR MI PUNTUACIÓN', titleT: 'COMPARTIR TORNEO'}
+             : {share: 'SHARE', save: 'SAVE IMAGE', copy: 'COPY LINK', close: 'CLOSE', story: 'STORY', square: 'SQUARE', msg: 'YOUR MESSAGE',
+                 titleScore: 'SHARE MY SCORE', titleT: 'SHARE TOURNAMENT'};
+const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(src); i.src = src; });
+await new FontFace('Lilita One', `url(${W}fonts/lilita-one-latin.woff2)`).load().then(f => document.fonts.add(f));
+const type = q.get('type') || 'challenge', stress = q.has('stress');
+const startsAt = Date.parse('2026-12-25T08:00:00Z'), endsAt = Date.parse('2027-01-01T08:00:00Z');
+const now = {savedate: Date.parse('2026-12-16T08:00:00Z'), join: Date.parse('2026-12-20T08:00:00Z'), live: Date.parse('2026-12-29T08:00:00Z'),
+             lastchance: endsAt - 24 * 36e5, victory: endsAt + 36e5}[type] || Date.parse('2026-12-29T08:00:00Z');
+const tourneyCard = !['score', 'best'].includes(type), tz = 'America/Los_Angeles';
+const data = {name: stress ? 'WWWMonkeyMadness' : 'Paul', score: stress ? 987654321 : 128450, mode: 'LEVEL 412', tourney: "NEW YEAR'S TOURNAMENT",
+  rank: stress ? 1234 : 3, rankFinal: 1, now, startsAt, endsAt, tz, prevBest: 117900,
+  url: tourneyCard ? 'https://monkeytrubble.app/t/ny2027' : `https://monkeytrubble.app/?from=share&c=${type}`, shortUrl: 'monkeytrubble.app'};
+const award = '../../../source/art/champion/champ-ny2027.png';
+const [logo, bg, jungle, avatar, side1, side2, awardImg] = await Promise.all([
+  load(W + 'art/home/logo.png'), load(W + 'art/home/bg-A.jpg'), load(W + 'art/chapters/2/far.jpg'),
+  load(type === 'victory' ? award : W + 'cards/hero/set1-mandrill.jpg'),   // the player's own avatar (a mandrill here)
+  load(W + 'cards/hero/set1-golden-lion-tamarin.jpg'), load(W + 'cards/hero/set1-mandrill.jpg'), load(award)]);
+const assets = {logo, bg, jungle, avatar, side1, side2, award: awardImg};
+// the message follows the card and the tournament's real status (§5 of the report); dates in the player's time zone
+const esDays = (() => { const f = t => new Intl.DateTimeFormat('es', {day: 'numeric', month: 'long', timeZone: tz}).format(t); return `${f(startsAt)} al ${f(endsAt - 1)}`; })();
+const days = dateRange(startsAt, endsAt, tz), link = data.url.replace('https://', '');
+const M = {
+  score: [`I just scored ${fmt(data.score)} points in Monkey Trubble! Think you can beat me? Play free at ${link}`,
+          `¡Acabo de hacer ${fmt(data.score)} puntos en Monkey Trubble! ¿Crees que puedes superarme? Juega gratis en ${link}`],
+  best: [`New personal best: ${fmt(data.score)} points in Monkey Trubble! Think you can beat me? Play free at ${link}`,
+         `¡Nuevo récord personal: ${fmt(data.score)} puntos en Monkey Trubble! ¿Puedes superarme? Juega gratis en ${link}`],
+  challenge: [`I just scored ${fmt(data.score)} points in the Monkey Trubble New Year's Tournament! Think you can beat me? Play free at ${link}`,
+              `¡Acabo de hacer ${fmt(data.score)} puntos en el Torneo de Año Nuevo de Monkey Trubble! ¿Puedes superarme? Juega gratis en ${link}`],
+  victory: [`I won the Monkey Trubble New Year's Tournament! Come take my crown next time: ${link}`,
+            `¡Gané el Torneo de Año Nuevo de Monkey Trubble! Ven a quitarme la corona la próxima vez: ${link}`],
+  savedate: [`Save the date! The Monkey Trubble New Year's Tournament runs ${days}. Come play with us for free: ${link}`,
+             `¡Reserva la fecha! El Torneo de Año Nuevo de Monkey Trubble es del ${esDays}. Ven a jugar gratis: ${link}`],
+  join: [`I'm inviting you to the Monkey Trubble New Year's Tournament! It runs ${days}. Come play with us for free! ${link}`,
+         `¡Te invito al Torneo de Año Nuevo de Monkey Trubble! Es del ${esDays}. ¡Ven a jugar gratis con nosotros! ${link}`],
+  live: [`The Monkey Trubble New Year's Tournament is on! ${span(endsAt - now).toLowerCase()} left. Come play for free: ${link}`,
+         `¡El Torneo de Año Nuevo de Monkey Trubble está en marcha! Juega gratis: ${link}`],
+  lastchance: [`LAST CHANCE! ${span(endsAt - now).toLowerCase()} left in the Monkey Trubble New Year's Tournament. Can you take the crown? ${link}`,
+               `¡ÚLTIMA OPORTUNIDAD en el Torneo de Año Nuevo de Monkey Trubble! ¿Puedes quedarte con la corona? ${link}`]};
+const $ = s => document.querySelector(s);
+$('#shTitle').textContent = ['savedate', 'join', 'live', 'lastchance'].includes(type) ? T.titleT : T.titleScore;
+$('#shClose').textContent = T.close; $('#segStory').textContent = T.story; $('#segSquare').textContent = T.square;
+$('#shMsgLabel').textContent = T.msg; $('#shMsg').value = M[type][es ? 1 : 0];
+$('#shShare').textContent = T.share; $('#shSave').textContent = T.save; $('#shCopy').textContent = T.copy;
+let shape = q.get('shape') === 'story' ? 'story' : 'square';
+const draw = () => { $('#segStory').setAttribute('aria-pressed', shape === 'story'); $('#segSquare').setAttribute('aria-pressed', shape === 'square');
+  $('#preview').replaceChildren(scoreCard({style: q.get('style') || 'A', type, shape: shape === 'story' ? 'portrait' : 'square', data, assets})); };
+$('#segStory').onclick = () => { shape = 'story'; draw(); }; $('#segSquare').onclick = () => { shape = 'square'; draw(); };
+draw(); document.title = 'READY';
+</script>
+</body></html>
