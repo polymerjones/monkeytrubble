@@ -38,7 +38,7 @@ export async function startBrowser({width = 430, height = 932} = {}) {
   const go = async (query = '') => { await send('Page.navigate', {url: `${origin}/index.html?noframe${query}`}); await until(`document.readyState==='complete'&&typeof progress==='object'`, 30000, 'the game to load'); await sleep(1200) };
   const touch = (type, touchPoints) => send('Input.dispatchTouchEvent', {type, touchPoints});
   const close = async () => { try { ws.close() } catch {} chrome.kill(); server.close(); await rm(profile, {recursive: true, force: true}).catch(() => {}) };
-  return {send, evaluate, until, go, touch, close, errors, origin};
+  return {send, evaluate, until, go, touch, close, errors, origin, ws};
 }
 
 // A tiny assertion collector: every check prints PASS/FAIL, and the script exits 1 if anything failed.
