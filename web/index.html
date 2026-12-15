@@ -1302,7 +1302,13 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     #shareSheet .sh-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
     #shareSheet .sh-seg button{font:400 1rem var(--display,'Lilita One',system-ui);letter-spacing:.05em;color:var(--text-dim);background:none;border:0;border-radius:999px;min-height:36px;padding:0 8px}
     #shareSheet .sh-seg button[aria-pressed=true]{background:var(--accent-glow);color:#03200d}
-    #shareSheet .sh-styles{flex:none;padding:2px}#shareSheet .sh-styles button{min-height:32px;min-width:32px;padding:0 6px;font-size:.85rem}
+    /* the card's look, picked by the player (Paul 12-15): three swatches, remembered */
+    #shareSheet .sh-styles{flex:none;display:flex;gap:6px;align-items:center}
+    #shareSheet .sh-styles button{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #ffffff40;box-shadow:inset 0 0 0 2px #0008}
+    #shareSheet .sh-styles button[aria-checked=true]{border-color:var(--amber);box-shadow:inset 0 0 0 2px #0008,0 0 0 2px var(--amber)}
+    #shareSheet .sw-a{background:linear-gradient(135deg,#0b2a14 0 45%,#57ff86 45% 60%,#0b2a14 60%)}
+    #shareSheet .sw-b{background:radial-gradient(circle at 50% 40%,#ffd84d 0 28%,#2f7a2e 30%)}
+    #shareSheet .sw-c{background:radial-gradient(circle at 50% 50%,#103a1d 0 40%,#ffcf57 42% 58%,#8a5a12 60%)}
     #shareSheet .sh-sim{margin:0;padding:6px 10px;border-radius:10px;background:#ff3c6433;border:1px solid #ff5577;color:#ffb3c2;font:600 .8rem system-ui;text-align:center}
     #shareSheet .sh-label{display:block;font:400 .8rem var(--display,'Lilita One',system-ui);letter-spacing:.06em;color:var(--text-dim);margin:0 0 4px 2px}
     #shareSheet .sh-pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px}
@@ -1310,7 +1316,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     #shareSheet .sh-pick button{flex:none;font:400 .9rem var(--display,'Lilita One',system-ui);letter-spacing:.04em;color:var(--text-dim);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 14px;white-space:nowrap}
     #shareSheet .sh-pick button[aria-pressed=true]{color:#03200d;background:var(--amber);border-color:#ffe7a3}
     #shareSheet.kb .sh-box{bottom:calc(var(--kb,0px) + 8px)}
-    #shareSheet.kb :is(.sh-preview,.sh-seg,.sh-pickbox,.sh-sim){display:none}
+    #shareSheet.kb :is(.sh-preview,.sh-seg,.sh-pickbox,.sh-sim,.sh-styles){display:none}
     #shareSheet .sh-preview{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden}
     #shareSheet .sh-preview canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:12px;box-shadow:0 8px 30px #000a}
     #shareSheet label{display:block;font:400 .8rem var(--display,'Lilita One',system-ui);letter-spacing:.06em;color:var(--text-dim)}
@@ -1362,7 +1368,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
   <div class="overlay" id="climbOverlay"><div class="dialog climb-dialog" role="dialog" aria-modal="true" aria-labelledby="climbTitle"><h2 id="climbTitle">CLIMBING!</h2><p class="climb-sub" id="climbSub"></p><ol class="climb-list" id="climbList"></ol><p class="climb-more" id="climbMore" hidden></p><button class="action primary" id="climbContinue">CONTINUE</button></div></div>
   <div class="overlay" id="winOverlay"><img class="win-rays" alt="" aria-hidden="true"><div class="dialog win-dialog"><div class="win-hero win-step" id="winHero"><div class="win-hero-card" id="winHeroCard"></div><div class="win-level" id="winLevel">LEVEL 1 CLEAR!</div></div><div class="win-body"><div class="win-time win-step" id="winTimeBox"><small>YOUR TIME</small><b id="winTime">0:00</b><div class="win-stamp" id="winStamp" hidden><b>NEW BEST!</b><small id="winStampSub"></small></div></div><div class="win-badge win-step" id="winBadge"></div><div class="win-badge win-world win-step" id="winWorld" hidden></div><div class="win-score win-step" id="winScore"><div class="win-head" id="winTier"><span id="winTierBadge"></span><div class="win-head-mid"><small id="winHeadLabel">LEADERBOARD SCORE</small><div class="win-head-num"><b id="winScoreNow">0</b><i id="winScoreDelta"></i></div><div class="win-tierline" id="winTierLine" hidden></div></div><div class="win-rankcol" id="winRankCol" hidden><b id="winRankNum"></b><small id="winRankSub">RANK</small></div></div><div class="win-tpill" id="winTourney" hidden></div><div class="win-lines"><div id="winLevelLine"></div><div class="dim" id="winTroop"></div></div><div class="win-streak win-step" id="winStreak" hidden><span class="flame" aria-hidden="true">🔥</span><b id="winStreakCount">1</b><small id="winStreakLabel" data-loc-html="DAY<br>STREAK">DAY<br>STREAK</small></div></div><div class="win-chapter" id="winChapter" hidden><small><span id="winChapterDone">CHAPTER COMPLETE</span><i id="winChapterPiece" hidden></i></small><em id="winChapterNext">UP NEXT</em><b id="winChapterName"></b></div><div class="win-unlock" id="winUnlock" hidden><small>NEW CARDS UNLOCKED</small><b id="winUnlockName"></b></div><div class="win-rank" id="winRank" hidden><b id="winRankText"></b></div></div><button class="action primary" id="nextLevel">NEXT LEVEL</button><button class="link-btn" id="winShare">SHARE MY SCORE</button><button class="link-btn" id="winHome">Home</button></div></div></div>
   <div id="shareSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="sh-scrim"></div><div class="sh-box">
-    <div class="sh-head"><h2 id="shTitle"></h2><div class="sh-seg sh-styles" id="shStyle" title="Preview only: the look Paul picks"><button data-v="A">A</button><button data-v="B">B</button><button data-v="C">C</button></div><button class="sh-close" id="shClose"></button></div>
+    <div class="sh-head"><h2 id="shTitle"></h2><div class="sh-styles" id="shStyle" role="radiogroup"><button data-v="A" class="sw-a"></button><button data-v="B" class="sw-b"></button><button data-v="C" class="sw-c"></button></div><button class="sh-close" id="shClose"></button></div>
     <p class="sh-sim" id="shSim" hidden></p>
     <div class="sh-seg" id="shShape"><button data-v="story"></button><button data-v="square"></button></div>
     <div class="sh-pickbox"><span class="sh-label" id="shPickLabel"></span><div class="sh-pick" id="shPick"></div></div>
@@ -4233,13 +4239,13 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const [bS,bQ]=$('#shShape').children;bS.textContent=T.story;bQ.textContent=T.square;
       $('#shPick').replaceChildren(...vars.map(v=>{const b=document.createElement('button');b.dataset.v=v;b.textContent=SHARE_V[v][es?1:0];return b}));
       let shape=localStorage.getItem('mtShareShape')||'square',style=localStorage.getItem('mtShareStyle')||'A',canvas=null,data=null,lastDefault='';
-      const draw=()=>{data=dataFor(type);for(const b of $('#shShape').children)b.setAttribute('aria-pressed',b.dataset.v===shape);for(const b of $('#shStyle').children)b.setAttribute('aria-pressed',b.dataset.v===style);
+      const draw=()=>{data=dataFor(type);for(const b of $('#shShape').children)b.setAttribute('aria-pressed',b.dataset.v===shape);for(const b of $('#shStyle').children){b.setAttribute('role','radio');b.setAttribute('aria-checked',b.dataset.v===style);b.setAttribute('aria-label',{A:es?'Verde':'Green',B:es?'Selva':'Jungle',C:es?'Oro':'Gold'}[b.dataset.v])}
         for(const b of $('#shPick').children)b.setAttribute('aria-pressed',b.dataset.v===type);
         canvas=SC.scoreCard({style,type,shape:shape==='story'?'portrait':'square',data,assets});$('#shPreview').replaceChildren(canvas);
         // the message follows the card, unless the player has written their own (kept as they wrote it)
         const def=shareMessage(type,data);if(!msg.value||msg.value===lastDefault)msg.value=def;lastDefault=def};
       $('#shShape').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;shape=v;localStorage.setItem('mtShareShape',v);draw()};
-      $('#shStyle').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;style=v;localStorage.setItem('mtShareStyle',v);draw()};
+      $('#shStyle').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;style=v;localStorage.setItem('mtShareStyle',v);draw()};
       $('#shPick').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v||v===type)return;type=v;draw();e.target.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'smooth'})};
       const send=async save=>{const text=msg.value,fileName=`monkey-trubble-${type}.png`;msg.blur();
         if(window.webkit?.messageHandlers?.share){window.webkit.messageHandlers.share.postMessage(save?{image:canvas.toDataURL('image/png'),name:fileName,text}:{image:canvas.toDataURL('image/png'),name:fileName,text,save:false});return}

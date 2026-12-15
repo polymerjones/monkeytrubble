@@ -215,7 +215,7 @@ function styleA(x, W, H, type, d, a, sq) {
     txt(x, d.name.toUpperCase(), W / 2, L.nameY + 60, {size: 96, maxW: W - 160, shadow: '#000', track: 2});
   } else {
     const aw = L.heroH / 1.4 * 1.05, ah = L.heroH * 1.05; card(x, a.avatar, 80, L.heroY, aw, ah, 18, '#32ff6d', 6);
-    txt(x, d.name.toUpperCase(), 80 + aw + 40, L.nameY, {size: 80, maxW: W - aw - 200, align: 'left', stroke: '#000', strokeW: 12});
+    txt(x, d.name.toUpperCase(), 80 + aw + 40, L.nameY, {size: 80, maxW: W - aw - 200, align: 'left', shadow: '#000', track: 2});
     if (w.sub) txt(x, w.sub, 80 + aw + 40, L.tagY, {size: 56, maxW: W - aw - 200, align: 'left', fill: '#ffcf57'});
   }
   if (type !== 'promo' && !EVENT.has(type)) {
@@ -249,7 +249,7 @@ function styleB(x, W, H, type, d, a, sq) {
   const by = top + ch + (sq ? 26 : 44), bw = Math.min(W - 120, 880), bh = sq ? 84 : 116;
   x.fillStyle = '#fff'; x.beginPath(); x.roundRect(W / 2 - bw / 2, by, bw, bh, bh / 2); x.fill(); x.beginPath(); x.moveTo(W / 2 - 30, by + 2); x.lineTo(W / 2, by - 34); x.lineTo(W / 2 + 30, by + 2); x.fill();
   txt(x, w.kicker.toUpperCase(), W / 2, by + bh * 0.72, {size: sq ? 50 : 66, maxW: bw - 80, fill: '#0c3019'});
-  const bigB = (t, y, size) => txt(x, t, W / 2, y, {size, maxW: W - 90, stroke: '#3a1d00', strokeW: 26, shadow: '#3a1d00', grad: [[0, '#fff6a8'], [.5, '#ffd84d'], [1, '#ff9d1f']]});
+  const bigB = (t, y, size) => txt(x, t, W / 2, y, {size, maxW: W - 90, stroke: '#3a1d00', strokeW: 12, shadow: '#3a1d00', fill: '#ffd84d'});
   if (EVENT.has(type)) {
     if (!sq) {
       const b1 = by + bh + 120; bigB(w.big[0], b1, 124); bigB(w.big[1], b1 + 120, 124);
@@ -257,25 +257,25 @@ function styleB(x, W, H, type, d, a, sq) {
     } else {
       const b1 = by + bh + 86; bigB(w.big[0], b1, 90); bigB(w.big[1], b1 + 86, 90);
       const line = w.list ? w.list[0] : type === 'savedate' && w.l2 ? `${w.l1} · ${w.l2}` : [w.l1, w.l2].filter(Boolean).join(' · ');
-      txt(x, line, W / 2, b1 + 86 + 60, {size: 48, maxW: W - 120, fill: '#fff', stroke: '#0c3019', strokeW: 10});
+      txt(x, line, W / 2, b1 + 86 + 60, {size: 48, maxW: W - 120, fill: '#fff', stroke: '#0c3019', strokeW: 6});
     }
   } else if (type === 'promo') {
     const t = T(d), dates = d.startsAt ? dateRange(d.startsAt, d.endsAt, d.tz, d.lang) : '';
-    if (!sq) { txt(x, d.tourney.toUpperCase(), W / 2, 1080, {size: 100, maxW: W - 140, fill: '#ffe36b', stroke: '#3a1d00', strokeW: 22, shadow: '#3a1d00'});
-      txt(x, dates, W / 2, 1200, {size: 80, maxW: W - 160, fill: '#fff', stroke: '#0c3019', strokeW: 12});
-      txt(x, t.winAvatar, W / 2, 1320, {size: 62, maxW: W - 160, fill: '#fff', stroke: '#0c3019', strokeW: 10}); }
-    else { txt(x, d.tourney.toUpperCase(), W / 2, 700, {size: 84, maxW: W - 120, fill: '#ffe36b', stroke: '#3a1d00', strokeW: 18, shadow: '#3a1d00'});
-      txt(x, `${dates} · ${t.winAvatar}`, W / 2, 790, {size: 46, maxW: W - 120, fill: '#fff', stroke: '#0c3019', strokeW: 8}); }
+    if (!sq) { txt(x, d.tourney.toUpperCase(), W / 2, 1080, {size: 100, maxW: W - 140, fill: '#ffe36b', stroke: '#3a1d00', strokeW: 10, shadow: '#3a1d00'});
+      txt(x, dates, W / 2, 1200, {size: 80, maxW: W - 160, fill: '#fff', stroke: '#0c3019', strokeW: 6});
+      txt(x, t.winAvatar, W / 2, 1320, {size: 62, maxW: W - 160, fill: '#fff', stroke: '#0c3019', strokeW: 6}); }
+    else { txt(x, d.tourney.toUpperCase(), W / 2, 700, {size: 84, maxW: W - 120, fill: '#ffe36b', stroke: '#3a1d00', strokeW: 8, shadow: '#3a1d00'});
+      txt(x, `${dates} · ${t.winAvatar}`, W / 2, 790, {size: 46, maxW: W - 120, fill: '#fff', stroke: '#0c3019', strokeW: 6}); }
   } else if (!sq) {
-    txt(x, d.name.toUpperCase(), W / 2, 975, {size: 84, maxW: W - 160, stroke: '#0c3019', strokeW: 16});
-    txt(x, bigNum(w, d), W / 2, L.scoreY, {size: 260, maxW: W - 90, stroke: '#3a1d00', strokeW: 30, shadow: '#3a1d00', grad: [[0, '#fff6a8'], [.5, '#ffd84d'], [1, '#ff9d1f']]});
-    txt(x, w.unit, W / 2, L.unitY, {size: 58, maxW: W - 160, fill: '#fff', stroke: '#0c3019', strokeW: 10});
+    txt(x, d.name.toUpperCase(), W / 2, 975, {size: 84, maxW: W - 160, stroke: '#0c3019', strokeW: 7});
+    txt(x, bigNum(w, d), W / 2, L.scoreY, {size: 260, maxW: W - 90, stroke: '#3a1d00', strokeW: 14, shadow: '#3a1d00', fill: '#ffd84d'});
+    txt(x, w.unit, W / 2, L.unitY, {size: 58, maxW: W - 160, fill: '#fff', stroke: '#0c3019', strokeW: 6});
     if (w.sub) { const pw = pillW(x, w.sub, 66, 130, W - 160); pill(x, W / 2, L.tagY - 24, pw, 112, '#ff5577', '#fff', 8); txt(x, w.sub, W / 2, L.tagY + 12, {size: 66, maxW: pw - 70, fill: '#fff'}); }
   } else {
-    txt(x, bigNum(w, d), W / 2, 745, {size: 200, maxW: W - 90, stroke: '#3a1d00', strokeW: 26, shadow: '#3a1d00', grad: [[0, '#fff6a8'], [.5, '#ffd84d'], [1, '#ff9d1f']]});
-    txt(x, [d.name.toUpperCase(), w.sub || w.unit].join(' · '), W / 2, 812, {size: 50, maxW: W - 140, fill: '#fff', stroke: '#0c3019', strokeW: 10});
+    txt(x, bigNum(w, d), W / 2, 745, {size: 200, maxW: W - 90, stroke: '#3a1d00', strokeW: 12, shadow: '#3a1d00', fill: '#ffd84d'});
+    txt(x, [d.name.toUpperCase(), w.sub || w.unit].join(' · '), W / 2, 812, {size: 50, maxW: W - 140, fill: '#fff', stroke: '#0c3019', strokeW: 6});
   }
-  txt(x, w.challenge, W / 2, L.chalY, {size: L.chalS, maxW: W - 100, fill: '#ffe36b', stroke: '#0c3019', strokeW: 16});
+  txt(x, w.challenge, W / 2, L.chalY, {size: L.chalS, maxW: W - 100, fill: '#ffe36b', stroke: '#0c3019', strokeW: 7});
   footer(x, W, H, d, sq, L, {accent: '#ffe36b', text: '#fff', bar: 'rgba(4,24,9,.95)'});
 }
 
