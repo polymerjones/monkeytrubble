@@ -91,7 +91,7 @@ All the example tournament cards use the real New Year's art, Paul's crowned gor
 ## 5. Player experience and button locations
 **SHARE MY SCORE** or **SHARE TOURNAMENT** opens a preview sheet built on the existing lightbox. It offers:
 - the card;
-- a **SQUARE | PORTRAIT** toggle;
+- a **STORY | SQUARE** toggle (Paul 12-15): STORY = 1080×1920 for Instagram/TikTok/Snapchat stories and status; SQUARE = 1080×1080 for messages and feeds. Square is the default the first time; after that the player's last choice is remembered. The preview redraws straight away when they switch;
 - an **editable message**, prefilled per card and status (English and Spanish);
 - **SHARE · SAVE IMAGE · COPY LINK · CLOSE**.
 
