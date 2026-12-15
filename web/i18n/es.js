@@ -1429,4 +1429,6 @@ window.ES_TEXT={
   "Only the winner of the New Year’s Tournament can wear this monkey.":"Solo el ganador del Torneo de Año Nuevo puede usar este mono.",
   "Crowned at midnight on New Year’s Eve, 2027.":"Coronado a medianoche en Nochevieja, 2027.",
   "🥈 RUNNER-UP CHEST":"🥈 COFRE DEL SUBCAMPEÓN",
+  "{0} of {1} pieces":"{0} de {1} piezas",
+  "LAST PIECE +{0}":"ÚLTIMA PIEZA +{0}",
 };

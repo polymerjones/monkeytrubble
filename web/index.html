@@ -4912,6 +4912,8 @@ void main() {
     // paintings, queued after the chapters reached, each once its `when` passes (poly-christmas from Dec 1).
     // `seed` shapes the piece tabs and the tray scatter; the extras' names are placeholders until Paul names them.
     const PZ_COLS=3,PZ_ROWS=4,PZ_N=PZ_COLS*PZ_ROWS,PIECE_CHANCE=.75,PUZZLE_XP=250,PUZZLE_REWARD={undo:2,shuffle:1,hint:1};
+    // A shared puzzle's XP by share (Paul 1.1.8): 500 split by the pieces each partner placed, +100 for whoever placed the last piece.
+    const DUO_XP_POOL=500,DUO_LAST_XP=100,duoXp=c=>c?.ok&&c.mine!=null?Math.round(DUO_XP_POOL*c.mine/PZ_N)+(c.last?DUO_LAST_XP:0):PUZZLE_XP;
     // Poly Card is everyone's first puzzle (Paul 2026-10-31): first in the list, every piece already found and most of them placed
     // (STARTER_PLACED), so a new player finishes it by dragging in the last few.
     const PUZZLES=[{key:'poly',img:'poly',name:'Poly Card',seed:105},...CHAPTERS.map((ch,k)=>({key:k+1,img:`ch${k+1}`,name:ch.name,seed:k+1,chapter:k+1})),
@@ -5114,7 +5116,7 @@ void main() {
       board.append(svg);
       for(const i of placed){const {el,bx,by}=pieceEl(n,i,w,h,W,H);Object.assign(el.style,{left:`${bx}px`,top:`${by}px`});board.append(el)}
       const full=document.createElement('div');full.className='pz-full';full.style.backgroundImage=src;board.append(full);if(placed.length>=PZ_N)full.style.opacity=1;
-      const done=document.createElement('div');done.className='pz-done';done.innerHTML=`<b>${loc('PUZZLE COMPLETE!')}</b><small>${loc('+{0} XP',PUZZLE_XP)}</small>`;board.append(done);
+      const done=document.createElement('div');done.className='pz-done';done.innerHTML=`<b>${loc('PUZZLE COMPLETE!')}</b><small>${pz.mode==='shared'?(progress.sharedXp?.[n]!=null?loc('+{0} XP',progress.sharedXp[n]):''):loc('+{0} XP',PUZZLE_XP)}</small>`;board.append(done);
       // The booster bundle a finished puzzle banked, as chips under the stamp (the booster buttons' own icons).
       {const row=document.createElement('div');row.className='pz-reward';for(const [k,c] of Object.entries(PUZZLE_REWARD)){const chip=document.createElement('span');chip.innerHTML=$(`#${k} .booster-icon`)?.innerHTML||'';chip.append(`×${c}`);row.append(chip)}done.append(row)}}
     // The pieces you've found, spilled out on the table under the frame (each lies where its seed drops it, a little turned).
@@ -5221,8 +5223,9 @@ void main() {
       // The rewards are saved at once; the profile sync and the board redraw behind wait until the show is over (Paul 2026-10-31: on the
       // phone that work landed on the completion holo's frames and it never showed).
       // A shared puzzle's reward is claimed from the server first (duo_claim), so each partner gets it exactly once.
-      const reward=()=>{const b=progress.bank??={undo:0,shuffle:0,hint:0};progress.stats.xp+=PUZZLE_XP;for(const [k,c] of Object.entries(PUZZLE_REWARD))b[k]=(b[k]||0)+c;saveProgress();setTimeout(()=>{syncProfile();if(state.tiles?.length)render()},PZ_HOLO_AT+PUZZLE_FEEL.holoMs+800)};
-      if(shared){progress.sharedDone=[...new Set([...(progress.sharedDone||[]),n])];saveProgress();duoClaim().then(ok=>{if(ok)reward()})}else if(!pzLab)reward();
+      const reward=(xp=PUZZLE_XP)=>{const b=progress.bank??={undo:0,shuffle:0,hint:0};progress.stats.xp+=xp;for(const [k,c] of Object.entries(PUZZLE_REWARD))b[k]=(b[k]||0)+c;saveProgress();setTimeout(()=>{syncProfile();if(state.tiles?.length)render()},PZ_HOLO_AT+PUZZLE_FEEL.holoMs+800)};
+      if(shared){progress.sharedDone=[...new Set([...(progress.sharedDone||[]),n])];saveProgress();duoClaim().then(c=>{if(!c?.ok)return;const xp=duoXp(c);reward(xp);(progress.sharedXp??={})[n]=xp;saveProgress();
+        const tag=board.querySelector('.pz-done small');if(tag)tag.textContent=loc('+{0} XP',xp)+(c.mine!=null?` · ${loc('{0} of {1} pieces',c.mine,PZ_N)}`:'')+(c.last?` · ${loc('LAST PIECE +{0}',DUO_LAST_XP)}`:'')})}else if(!pzLab)reward();
       board.querySelector('.pz-full').animate([{opacity:0},{opacity:1}],{duration:PZ_FULL_MS,fill:'forwards'});setTimeout(()=>{if(board.isConnected&&pz.n===n)pzHolo(board)},PZ_HOLO_AT);board.querySelector('.pz-full').style.opacity=1;
       board.querySelector('.pz-done').animate([{opacity:0,transform:'translate(-50%,-50%) scale(1.8)'},{opacity:1,transform:'translate(-50%,-50%) scale(.95)',offset:.7},{opacity:1,transform:'translate(-50%,-50%)'}],{duration:520,delay:400,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
       setTimeout(()=>{streakSparks(B.left+B.width/2,B.top+B.height/2,70);pzSound('done');haptic('jokerSlam')},400);pzSub(puzzleOf(n),PZ_N)}
@@ -5300,7 +5303,9 @@ void main() {
       img.className='pz-finder';img.alt='';img.src=cardImage('thumb',CARD_DATA[avatarOk(av)?av:DEFAULT_AVATAR]);img.title=mine?loc('You found this'):loc('{0} found this',duo.state.duo.partner.name);return img}
     function duoPlace(i){const x=duo.state?.pieces?.find(p=>p.piece===i);if(x){x.placed=true;x.placed_by=progress.player.id}duo.placing=lbCall('duo_place',{...lbAuth(),p_duo:duo.state?.duo?.id,p_piece:i}).then(r=>{if(r?.done&&duo.state?.duo){duo.state.duo.status='done';const e=duo.state.duos?.find(x=>x.id===duo.state.duo.id);if(e){e.status='done';e.placed=PZ_N}}}).catch(()=>{})}
     // Waits for the last placing to land first: the 12th placing is what marks the puzzle done on the server.
-    function duoClaim(){const id=duo.state?.duo?.id;if(!id)return Promise.resolve(false);return duo.placing.then(()=>lbCall('duo_claim',{...lbAuth(),p_duo:id})).then(ok=>{if(ok&&duo.state?.duo){duo.state.duo.claimed=true;loadDuo()}return!!ok}).catch(()=>false)}
+    // duo_claim_share (2026-12-15 SQL) says your share; before that SQL has run it falls back to duo_claim (flat PUZZLE_XP).
+    function duoClaim(){const id=duo.state?.duo?.id;if(!id)return Promise.resolve(null);const args={...lbAuth(),p_duo:id};
+      return duo.placing.then(()=>lbCall('duo_claim_share',args).catch(()=>lbCall('duo_claim',args).then(ok=>({ok:!!ok})))).then(c=>{if(c?.ok&&duo.state?.duo){duo.state.duo.claimed=true;loadDuo()}return c}).catch(()=>null)}
     // After a Normal clear (once the profile has posted, so the server knows the level): a shared piece, sometimes. Resolves to
     // {n, i, title, sub} for pieceShow, or null.
     async function duoTryFind(level,posted){if(!sharedOn()||progress.devReset||Math.random()>=SHARED_PIECE_CHANCE)return null;

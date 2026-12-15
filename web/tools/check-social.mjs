@@ -30,11 +30,13 @@ try {
 
   c.section('pieces, last piece, claim once');
   await A('oneLeft');
-  const fin = await b.evaluate(`(async()=>{await loadDuo();pz.n=duo.view.key;renderPuzzle();duoPlace(11);duo.view.placed[duo.view.key].push(11);await duo.placing;const bank=JSON.stringify(progress.bank);finishPuzzle(pz.n);await new Promise(r=>setTimeout(r,1200));
-    return JSON.stringify({status:duo.state.duo.status,claimed:duo.state.duo.claimed,list:duo.state.duos.map(d=>d.status),bankBefore:bank,bankAfter:JSON.stringify(progress.bank)})})()`).then(JSON.parse);
+  const fin = await b.evaluate(`(async()=>{await loadDuo();pz.n=duo.view.key;renderPuzzle();duoPlace(11);duo.view.placed[duo.view.key].push(11);await duo.placing;const bank=JSON.stringify(progress.bank),xp0=progress.stats.xp,mine=duo.state.pieces.filter(x=>x.placed_by===progress.player.id).length;finishPuzzle(pz.n);await new Promise(r=>setTimeout(r,1200));
+    return JSON.stringify({status:duo.state.duo.status,claimed:duo.state.duo.claimed,list:duo.state.duos.map(d=>d.status),bankBefore:bank,bankAfter:JSON.stringify(progress.bank),xp:progress.stats.xp-xp0,mine,tag:document.querySelector('#pzBoard .pz-done small')?.textContent})})()`).then(JSON.parse);
   c.ok(fin.status === 'done' && fin.claimed === true, 'last piece finishes and the reward is claimed', fin);
   c.ok(fin.list.every(s => s === 'done'), 'finished puzzle leaves the active list without a relaunch', fin.list);
   c.ok(fin.bankBefore !== fin.bankAfter, 'reward reached the bank');
+  // 1.1.8 (Paul): 500 XP split by pieces placed + 100 for the last piece (this player placed it).
+  c.ok(fin.mine > 0 && fin.xp === Math.round(500 * fin.mine / 12) + 100 && /LAST PIECE/.test(fin.tag || ''), 'XP by share: 500 x placed/12 + 100 for the last piece', fin);
   const dup = await b.evaluate(`lbCall('duo_claim',{...lbAuth(),p_duo:duo.state.duo.id})`);
   c.ok(dup === false, 'a second claim is refused');
 

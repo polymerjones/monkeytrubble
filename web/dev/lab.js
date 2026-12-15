@@ -186,6 +186,8 @@
     duo_place(b) { return duoPlace(me(b).id, b.p_duo, b.p_piece) },
     duo_claim(b) { const p = me(b), d = S.duos.find(x => x.id === b.p_duo && x.status === 'done'); if (!d) return false;
       if (d.a === p.id && !d.a_claimed) { d.a_claimed = true; return true } if (d.b === p.id && !d.b_claimed) { d.b_claimed = true; return true } return false },
+    duo_claim_share(b) { const ok = RPC.duo_claim(b); if (!ok) return { ok: false }; const p = me(b), ps = piecesOf(S.duos.find(x => x.id === b.p_duo)).filter(x => x.placed_by);
+      const last = ps.slice().sort((x, y) => (y.placed || 0) - (x.placed || 0) || y.piece - x.piece)[0]; return { ok: true, mine: ps.filter(x => x.placed_by === p.id).length, total: ps.length, last: last?.placed_by === p.id } },
     duo_leave(b) { const p = me(b), d = S.duos.find(x => x.id === b.p_duo && (x.a === p.id || x.b === p.id) && ['pending', 'active'].includes(x.status)); if (d) d.status = 'left'; return null },
     // Push (1.1.4): the lab only records devices; it never sends anything.
     register_device(b) { const p = me(b); (S.devices ||= {})[b.p_token] = { player: p.id, platform: b.p_platform, env: b.p_env }; log(`device registered (${b.p_platform})`); return true },

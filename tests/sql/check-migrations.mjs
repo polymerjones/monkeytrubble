@@ -181,4 +181,18 @@ await q(`select set_avatar($1,$2,'CHAMP_NY2027')`,[P.paul.id,P.paul.sec]);ok((aw
 try{await q(`select set_avatar($1,$2,'CHAMP_NY2027')`,[P.kaulin.id,P.kaulin.sec]);ok(false,'award avatar refused for others')}catch(e){ok(/not a champion/.test(e.message),'award avatar refused for others (even with a gold medal elsewhere)',e.message)}
 await q(`select set_avatar($1,$2,'CHAMP_TROOP')`,[P.paul.id,P.paul.sec]);ok(true,'CHAMP_TROOP still needs only a gold medal');
 const g2=(await one(`select has_function_privilege('anon','public.tourney_official_set(uuid,text,boolean)','execute') a`));ok(g2.a,'anon can call tourney_official_set');
+
+console.log('shared puzzle share migration (2026-12-15)');
+try{await db.exec(readFileSync(M+'2026-12-15-duo-share.sql','utf8'));ok(true,'applies')}catch(e){ok(false,'applies',e.message)}
+try{await db.exec(readFileSync(M+'2026-12-15-duo-share.sql','utf8'));ok(true,'safe to run twice')}catch(e){ok(false,'run twice',e.message)}
+await q(`select duo_invite($1,$2,$3,'together-3')`,[P.ann.id,P.ann.sec,P.bob.id]);const d3=(await one(`select id from duo_puzzles where a=$1 and b=$2 order by id desc limit 1`,[P.ann.id,P.bob.id])).id;
+await q(`select duo_answer($1,$2,$3,true)`,[P.bob.id,P.bob.sec,d3]);
+for(let g=0;g<12;g++)await q(`insert into duo_pieces(duo,piece,found_by,found_level) values($1,$2,$3,$4)`,[d3,g,P.ann.id,g+1]);
+// Ann places 8, Bob 4 including the last one
+for(let g=0;g<12;g++){const who=g<8?'ann':'bob';await q(`select duo_place($1,$2,$3,$4)`,[P[who].id,P[who].sec,d3,g]);await q(`update duo_pieces set placed_at=now()+($2||' seconds')::interval where duo=$1 and piece=$3`,[d3,String(g),g])}
+const sa=(await one(`select duo_claim_share($1,$2,$3) j`,[P.ann.id,P.ann.sec,d3])).j,sb=(await one(`select duo_claim_share($1,$2,$3) j`,[P.bob.id,P.bob.sec,d3])).j;
+ok(sa.ok&&sa.mine===8&&sa.total===12&&sa.last===false,'Ann: 8 of 12, not the last',sa);
+ok(sb.ok&&sb.mine===4&&sb.last===true,'Bob: 4 of 12, placed the last',sb);
+ok((await one(`select duo_claim_share($1,$2,$3) j`,[P.ann.id,P.ann.sec,d3])).j.ok===false,'claims once');
+ok((await one(`select duo_claim($1,$2,$3) r`,[P.bob.id,P.bob.sec,d3])).r===false,'old duo_claim agrees it was claimed');
 console.log(fails?`${fails} failure(s)`:'all passed');process.exit(fails?1:0);
