@@ -1431,4 +1431,12 @@ window.ES_TEXT={
   "🥈 RUNNER-UP CHEST":"🥈 COFRE DEL SUBCAMPEÓN",
   "{0} of {1} pieces":"{0} de {1} piezas",
   "LAST PIECE +{0}":"ÚLTIMA PIEZA +{0}",
+  "NEW: the New Year’s Tournament! From December 25 to New Year’s Eve every player competes, and 1st place wins the New Year’s Champion monkey. You can leave or rejoin any time in Settings.":"NUEVO: ¡el Torneo de Año Nuevo! Del 25 de diciembre a Nochevieja compiten todos los jugadores, y el 1.º lugar gana el mono Campeón de Año Nuevo. Puedes salir o volver a unirte cuando quieras en Ajustes.",
+  "NEW: Shared Puzzles split the reward by who did the work: the more pieces you place, the more XP you get, and placing the last piece earns a bonus.":"NUEVO: los Puzles Compartidos reparten el premio según quién hizo el trabajo: cuantas más piezas colocas, más XP ganas, y colocar la última pieza da un extra.",
+  "Christmas card backs keep the same wrapping paper all level instead of changing every time you clear a pair.":"El reverso de las cartas de Navidad mantiene el mismo papel de regalo todo el nivel en vez de cambiar cada vez que haces una pareja.",
+  "After your daily streak, CONTINUE takes you back to your level results instead of skipping straight to the next level.":"Después de tu racha diaria, CONTINUAR te devuelve a los resultados del nivel en vez de saltar directo al siguiente nivel.",
+  "Level results show up faster, and a treasure chest waits until you’ve had a moment to see them.":"Los resultados del nivel aparecen más rápido, y el cofre del tesoro espera a que tengas un momento para verlos.",
+  "Fixed: dragging a card to peek underneath no longer jumps or jitters, even in Low Power Mode.":"Arreglado: arrastrar una carta para mirar debajo ya no salta ni tiembla, incluso en Modo de bajo consumo.",
+  "With sound effects turned down below 80%, they no longer lower the music.":"Con los efectos de sonido por debajo del 80%, ya no bajan el volumen de la música.",
+  "Fixed: the welcome screen and player cards fit on smaller iPhones and with Display Zoom.":"Arreglado: la pantalla de bienvenida y las tarjetas de jugador caben en iPhones más pequeños y con el Zoom de pantalla.",
 };
