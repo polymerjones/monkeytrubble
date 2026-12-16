@@ -4391,12 +4391,19 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         const at=(a,rr,deg,sc)=>`translate(-50%,-50%) translate3d(${(Math.cos(a)*rr).toFixed(1)}px,${(Math.sin(a)*rr).toFixed(1)}px,0) rotate(${deg.toFixed(1)}deg) scale(${sc})`;
         c.animate([{transform:at(a0,R,a0*180/Math.PI,.7)},{transform:at(a1,r,rot,1.05)}],{duration:IN,delay:i*STAG,easing:'cubic-bezier(.25,.6,.3,1)',fill:'both'});cards.push({c,a1,r,rot,at})
         if(i%6===0)setTimeout(()=>playSound('pickup',{volume:.09,rate:.9+i*.025}),i*STAG)}
-      Promise.all([new Promise(r=>setTimeout(r,IN+N*STAG+90)),ready]).then(async()=>{swap();playSound('dragDrop',{volume:.5,rate:.8});
+      Promise.all([new Promise(r=>setTimeout(r,IN+N*STAG+90)),ready]).then(async()=>{
+        swap();playSound('dragDrop',{volume:.5,rate:.8});
         // swapSettle: the new board's first style/layout/paint lands while the pile still covers the screen (two frames), not in the
         // fling-out's first frames (Low Power Mode iPad bench: a 110-170ms frame there).
         benchMark('swap');if(FX.swapSettle)await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));benchMark('fling');
-        scrim.animate([{opacity:1},{opacity:0}],{duration:OUT,easing:'ease-out',fill:'forwards'});
-        cards.forEach(({c,a1,r,rot,at},i)=>c.animate([{transform:at(a1,r,rot,1.05),opacity:1},{transform:at(a1+Math.PI*.5,R,rot+120,.6),opacity:.2}],{duration:OUT,delay:(N-i)*6,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}));
+        // flingHold (Paul 2026-12-16 recording, the "black flash"): on the iPhone the spiral-in animations stopped holding the pile once the
+        // fling-out animations were added, so every card still waiting out its stagger delay snapped back to its resting spot (one upright
+        // card in the middle, the pile gone) and the scrim dropped out, then the cards popped back one by one. The pile's final pose is now
+        // written into each card's own style (and the scrim's), the old animations are let go, and the fling fills backwards through its delay.
+        scrim.style.opacity=1;scrim.getAnimations().forEach(a=>a.cancel());
+        for(const {c,a1,r,rot,at} of cards){c.style.transform=at(a1,r,rot,1.05);c.getAnimations().forEach(a=>a.cancel())}
+        scrim.animate([{opacity:1},{opacity:0}],{duration:OUT,easing:'ease-out',fill:'both'});
+        cards.forEach(({c,a1,r,rot,at},i)=>c.animate([{transform:at(a1,r,rot,1.05),opacity:1},{transform:at(a1+Math.PI*.5,R,rot+120,.6),opacity:.2}],{duration:OUT,delay:(N-i)*6,easing:'cubic-bezier(.5,0,.75,.4)',fill:'both'}));
         setTimeout(finish,OUT+N*6+40)})}
     // Cage door: two heavy steel cage doors swing shut on their hinges (round bars, riveted crossbars, real shadows), a padlock
     // drops onto the seam with a clang, the board is swapped behind them, then the lock pops and the doors swing back open.
@@ -4864,6 +4871,7 @@ void main() {
       'NEW: puzzle trophies! Finish puzzles to earn six trophies, from Puzzle Rookie to Puzzle Grandmaster. POLY hands them out, and they stay on your player card.',
       'Shared puzzles open on the one with new pieces, red counts on the arrows show where the rest are, and NEXT takes you to the next one.',
       'Fixed: a card grabbed again while sliding back into place could get stuck in the air.',
+      'Fixed: a quick flash when the next level starts, after the level results.',
       'Level results: the LEVEL CLEAR! sign now hangs under the card, so it fits 3- and 4-digit levels and never covers the monkey, and the card shows at full size again.',
       'NEW: SHARE! After a level, tap SHARE MY SCORE to send a card with your score, your monkey and a link to play. Pick the look, story or square size, and write your own message.',
       'NEW: invite your friends to the New Year’s Tournament with SHARE TOURNAMENT: save-the-date, join, last-chance and results cards, in English or Spanish.',

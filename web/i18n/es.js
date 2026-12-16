@@ -1491,6 +1491,7 @@ window.ES_TEXT={
   "LEGEND (trophy cabinet)":"LEYENDA",
   "GRANDMASTER (trophy cabinet)":"GRAN MAESTRO",
   "Fixed: a card grabbed again while sliding back into place could get stuck in the air.":"Arreglado: una carta que agarrabas de nuevo mientras volvía a su sitio podía quedarse atascada en el aire.",
+  "Fixed: a quick flash when the next level starts, after the level results.":"Arreglado: un parpadeo rápido al empezar el siguiente nivel, después de los resultados del nivel.",
   "Level results: the LEVEL CLEAR! sign now hangs under the card, so it fits 3- and 4-digit levels and never covers the monkey, and the card shows at full size again.":"Resultados del nivel: el letrero ¡NIVEL SUPERADO! ahora cuelga debajo de la carta, así que caben niveles de 3 y 4 cifras sin tapar al mono, y la carta vuelve a verse a tamaño completo.",
   "Shared puzzles open on the one with new pieces, red counts on the arrows show where the rest are, and NEXT takes you to the next one.":"Los rompecabezas compartidos se abren en el que tiene piezas nuevas, los números rojos en las flechas muestran dónde están las demás y SIGUIENTE te lleva al próximo.",
 };
