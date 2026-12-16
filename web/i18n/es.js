@@ -1491,4 +1491,5 @@ window.ES_TEXT={
   "LEGEND (trophy cabinet)":"LEYENDA",
   "GRANDMASTER (trophy cabinet)":"GRAN MAESTRO",
   "Fixed: a card grabbed again while sliding back into place could get stuck in the air.":"Arreglado: una carta que agarrabas de nuevo mientras volvía a su sitio podía quedarse atascada en el aire.",
+  "Shared puzzles open on the one with new pieces, red counts on the arrows show where the rest are, and NEXT takes you to the next one.":"Los rompecabezas compartidos se abren en el que tiene piezas nuevas, los números rojos en las flechas muestran dónde están las demás y SIGUIENTE te lleva al próximo.",
 };
