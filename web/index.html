@@ -1229,9 +1229,18 @@
     #winOverlay :is(.win-hero,#winTime){transition:height .42s cubic-bezier(.22,.8,.24,1),font-size .42s cubic-bezier(.22,.8,.24,1)}  /* winGlide's fit */
     #winOverlay .win-dialog::before,#winOverlay .win-dialog::after,#winOverlay .win-level::before,#winOverlay .win-level::after{display:none}
     #winOverlay .win-hero{position:relative;flex:none;height:min(30vh,252px);aspect-ratio:176/252;margin-top:6px}
+    /* The LEVEL N CLEAR! sign hangs under the card, as wide as its words (Paul 2026-12-16, option E: on the card it ran off the end at
+       3-digit levels and hid the face). The hero keeps 42px under it for the sign; sideways the sign may reach 30px past each side. */
+    #winOverlay .win-hero{margin-bottom:42px}
+    /* Sideways a margin under the card pushed the right column's buttons down (it's one grid row): the card and its sign share the
+       hero box instead, the card in its top part at its usual shape, the sign in the bottom 42px. The card spans the column's rows
+       (results box, NEXT LEVEL, SHARE, Home) so its height never pushes them. The sign may reach 30px past each side (the card's margins). */
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-hero{grid-row:1 / span 4;margin-bottom:0;--wh:min(70dvh,302px);height:var(--wh);width:calc((var(--wh) - 42px) * 176 / 252);aspect-ratio:auto}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-hero-card{bottom:42px}
+    :is(body.phone-ls,body.ls-short) #winOverlay .win-level{bottom:2px;max-width:calc(100% + 60px)}
     #winOverlay .win-hero-card{position:absolute;inset:0;rotate:-4deg;border-radius:16px;padding:5px;background:linear-gradient(160deg,#fff1a6,#f6c22e 40%,#c98a12);box-shadow:0 18px 36px #000c,0 0 40px #ffcf3a55}
     #winOverlay .win-hero-card img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
-    #winOverlay .win-level{position:absolute;left:-34px;right:-34px;bottom:7%;width:auto;margin:0;padding:8px 10px 9px;border:2px solid #4e2e12;border-radius:12px;background:var(--wood-grain,linear-gradient(#0000,#0000)),var(--wood,linear-gradient(135deg,#7a4b22,#b77b3f 30%,#8a5427 55%,#a96f37));box-shadow:0 10px 22px #000c,inset 0 2px 0 #ffd9a066,inset 0 -3px 0 #3b200b88;font:400 clamp(24px,7.4vw,30px)/1 var(--display,'Lilita One',system-ui);letter-spacing:.02em;color:#fff6dc;text-shadow:0 2px 0 #3b200b;white-space:nowrap}
+    #winOverlay .win-level{position:absolute;left:50%;right:auto;bottom:-40px;translate:-50% 0;width:max-content;max-width:calc(100vw - 40px);overflow:hidden;margin:0;padding:8px 10px 9px;border:2px solid #4e2e12;border-radius:12px;background:var(--wood-grain,linear-gradient(#0000,#0000)),var(--wood,linear-gradient(135deg,#7a4b22,#b77b3f 30%,#8a5427 55%,#a96f37));box-shadow:0 10px 22px #000c,inset 0 2px 0 #ffd9a066,inset 0 -3px 0 #3b200b88;font:400 clamp(24px,7.4vw,30px)/1 var(--display,'Lilita One',system-ui);letter-spacing:.02em;color:#fff6dc;text-shadow:0 2px 0 #3b200b;white-space:nowrap}
     #winOverlay .win-time{position:relative;margin:20px 0 0;gap:0}#winOverlay .win-time:has(.win-stamp:not([hidden])){margin-bottom:22px}
     #winOverlay .win-time>small{color:#d3c08a;font:800 .64rem system-ui,sans-serif;letter-spacing:.3em}
     #winOverlay .win-time>b{font:400 clamp(72px,13vh,112px)/.92 var(--display,'Lilita One',system-ui);color:#fff6dc;text-shadow:0 4px 0 #0b1d0e,0 8px 0 #0b1d0e99,0 18px 40px #000c}
@@ -3857,10 +3866,14 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
     // smaller with world record + tournament + chapter rows) the card art, then the big time, shrink smoothly, and sideways the whole
     // results column zooms down, so NEXT LEVEL is always on screen without scrolling. It only ever shrinks during one show.
     const WIN_GLIDE='.win-hero,.win-time,#winBadge,#winWorld,.win-head,#winTourney,.win-lines,#winStreak,#winChapter,#winUnlock,#winRank,#nextLevel,#winShare,#winHome';
+    // The sign is as wide as its words up to its max-width (long Spanish, 4-digit levels, a narrow sideways card): past that the
+    // words shrink to fit. Called when the words are set, and by winGlide's tick while the card's size eases.
+    function fitWinLevel(){const e=$('#winLevel');if(!e.offsetParent)return;if(!e.style.fontSize&&e.scrollWidth<=e.clientWidth)return;
+      e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}}
     function winGlide(s){
       const dlg=$('.win-dialog'),hero=$('#winHero'),time=$('#winTime'),body=$('.win-body'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
       for(const e of [hero,time,body])e.style.removeProperty(e===hero?'height':e===time?'font-size':'zoom');
-      const heroH=hero.offsetHeight,timeF=parseFloat(getComputedStyle(time).fontSize),last=new Map(),until=performance.now()+30000;let busy=0,hf=1,tf=1,zf=1;
+      const offY=e=>{let y=0;for(let n=e;n&&n!==dlg;n=n.offsetParent)y+=n.offsetTop;return y},heroH=hero.offsetHeight,timeF=parseFloat(getComputedStyle(time).fontSize),last=new Map(),until=performance.now()+30000;let busy=0,hf=1,tf=1,zf=1;
       const fit=over=>{const side=getComputedStyle(hero).gridColumnStart==='1'&&getComputedStyle(dlg).display==='grid';
         if(!side&&hf>.45){hf=Math.max(.45,(heroH*hf-over-6)/heroH);hero.style.height=`${(heroH*hf).toFixed(1)}px`;return true}
         if(tf>.7){tf=Math.max(.7,tf-Math.max(.06,(over+6)/timeF*1.4));time.style.fontSize=`${(timeF*tf).toFixed(1)}px`;return true}
@@ -3870,10 +3883,18 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         if(s!==state||!$('#winOverlay').classList.contains('show')||now>until)return;
         // Overflow from layout boxes (offsetTop/Height ignore the glides' translate, which would otherwise read as overflow and loop).
         // Upright, NEXT LEVEL's auto top margin soaks up spare room, so that gap (beyond 14px) is room too, not content.
-        let top=1e9,bot=-1e9,above=-1e9;const nx=$('#nextLevel');for(const e of dlg.querySelectorAll(WIN_GLIDE)){if(e.hidden||!e.offsetParent)continue;const b=e.offsetTop+e.offsetHeight;top=Math.min(top,e.offsetTop);bot=Math.max(bot,b);if(e!==nx&&e.id!=='winHome')above=Math.max(above,b)}
-        const cs=getComputedStyle(dlg),gap=Math.max(0,nx.offsetTop-above-14),over=(bot-top-gap)*zf+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)-dlg.clientHeight;if(now>busy&&over>1&&fit(over))busy=now+460;
+        // offY: from the dialog, not the offsetParent (a running transform animation on #winScore makes it the parent of the score row,
+        // whose offsetTop then read 0 and looked like overflow: the card shrank to 45% with the screen half empty, Paul 2026-12-16).
+        // SHARE MY SCORE sits under NEXT LEVEL like Home, so it isn't content above the button's spare gap.
+        let top=1e9,bot=-1e9,above=-1e9;const nx=$('#nextLevel');for(const e of dlg.querySelectorAll(WIN_GLIDE)){if(e.hidden||!e.offsetParent)continue;const y=offY(e),b=y+e.offsetHeight;top=Math.min(top,y);bot=Math.max(bot,b);if(e!==nx&&e.id!=='winHome'&&e.id!=='winShare')above=Math.max(above,b)}
+        const cs=getComputedStyle(dlg),pads=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),side=getComputedStyle(dlg).display==='grid'&&getComputedStyle(hero).gridColumnStart==='1';
+        // Sideways the column beside the card is the zoomed .win-body box with NEXT LEVEL, SHARE and Home stacked under it (not zoomed):
+        // from the box's top to the last button's bottom, all in the dialog's own numbers. Offsets of things inside the zoomed box mix
+        // zoomed and unzoomed numbers; only the score-row bug above hid that (Paul 2026-12-16 check: Home went off a 844x390 screen).
+        let colBot=0;for(const e of [nx,$('#winShare'),$('#winHome')])if(!e.hidden&&e.offsetParent)colBot=Math.max(colBot,offY(e)+e.offsetHeight);
+        const gap=Math.max(0,offY(nx)-above-14),over=side?Math.max(colBot-body.offsetTop,hero.offsetHeight+parseFloat(getComputedStyle(hero).marginBottom))+pads-dlg.clientHeight:(bot-top-gap)*zf+pads-dlg.clientHeight;if(now>busy&&over>1&&fit(over))busy=now+460;if($('#winLevel').scrollWidth>$('#winLevel').clientWidth)fitWinLevel();
         for(const e of dlg.querySelectorAll(WIN_GLIDE)){if(e.hidden||!e.offsetParent){last.delete(e);continue}
-          const y=e.offsetTop*zf,p=last.get(e);last.set(e,y);
+          const y=offY(e)*zf,p=last.get(e);last.set(e,y);
           if(p!=null&&!calm&&Math.abs(y-p)>(now>busy?1:10))e.animate([{translate:`0 ${(p-y).toFixed(1)}px`},{translate:'0 0'}],{duration:440,easing:'cubic-bezier(.22,.8,.24,1)',composite:'add'})}
         requestAnimationFrame(tick)};
       requestAnimationFrame(tick)}
@@ -3891,7 +3912,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const countUp=(ms,set)=>new Promise(resolve=>{const t0=performance.now(),tick=now=>{const k=show.on?1:Math.min(1,(now-t0)/ms);set(1-Math.pow(1-k,3));if(k<1&&s===state)requestAnimationFrame(tick);else resolve()};requestAnimationFrame(tick)});
       steps.forEach(node=>{node.getAnimations().forEach(a=>a.cancel());node.style.opacity=0});
       $('#levelBanner').getAnimations().forEach(a=>a.cancel());heroTitleOff(true);
-      $('#winLevel').textContent=loc('LEVEL {0} CLEAR!',r.level);$('#winTime').textContent='0:00';badge.className='win-badge win-step';badge.replaceChildren();badge.style.display='';$('#winStamp').hidden=true;$('#winStreak').hidden=!r.firstToday;$('#nextLevel').disabled=false;
+      $('#winLevel').textContent=loc('LEVEL {0} CLEAR!',r.level);fitWinLevel();$('#winTime').textContent='0:00';badge.className='win-badge win-step';badge.replaceChildren();badge.style.display='';$('#winStamp').hidden=true;$('#winStreak').hidden=!r.firstToday;$('#nextLevel').disabled=false;
       {const syms=[...new Set(s.tiles.map(t=>t.symbol))].filter(x=>x!==JOKER&&x!==KEVIN&&x!==POLY),card=$('#winHeroCard');card.replaceChildren();if(syms.length)setSymbolContent(card,syms[rand(syms.length)],'hero')}
       overlay.classList.add('show');overlay.scrollTop=0;$('.win-dialog').scrollTop=0;winGlide(s);await wait(80);if(s!==state)return;
       // The card drops in and lands; the sign stamps on.
@@ -4843,6 +4864,7 @@ void main() {
       'NEW: puzzle trophies! Finish puzzles to earn six trophies, from Puzzle Rookie to Puzzle Grandmaster. POLY hands them out, and they stay on your player card.',
       'Shared puzzles open on the one with new pieces, red counts on the arrows show where the rest are, and NEXT takes you to the next one.',
       'Fixed: a card grabbed again while sliding back into place could get stuck in the air.',
+      'Level results: the LEVEL CLEAR! sign now hangs under the card, so it fits 3- and 4-digit levels and never covers the monkey, and the card shows at full size again.',
       'NEW: SHARE! After a level, tap SHARE MY SCORE to send a card with your score, your monkey and a link to play. Pick the look, story or square size, and write your own message.',
       'NEW: invite your friends to the New Year’s Tournament with SHARE TOURNAMENT: save-the-date, join, last-chance and results cards, in English or Spanish.',
       'NEW: the New Year’s Tournament! From December 25 to New Year’s Eve every player competes, and 1st place wins the New Year’s Champion monkey. You can leave or rejoin any time in Settings.',
