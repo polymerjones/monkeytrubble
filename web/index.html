@@ -492,7 +492,7 @@
     .ach-poly img{width:min(26vw,104px,15vh);aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:3px solid #fff;box-shadow:4px 4px 0 #000}
     .ach-bubble{max-width:170px;padding:9px 12px;border-radius:14px 14px 14px 4px;background:#fff;color:#102010;font:900 .8rem/1.2 system-ui,sans-serif;text-align:left;box-shadow:3px 3px 0 #000;transform-origin:0 100%}
     .ach-tap{position:absolute;right:0;bottom:14px;color:#cfe3d4;font:900 .66rem system-ui,sans-serif;letter-spacing:.14em}
-    body.phone-ls .ach-stage{width:min(760px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);align-items:center}body.phone-ls .ach-trophy{width:min(30vw,26vh * 1.1,170px)}body.phone-ls .ach-poly{bottom:0}body.phone-ls .ach-poly img{width:min(12vw,84px,24vh)}
+    body.phone-ls .ach-stage{width:min(760px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);align-items:center}body.phone-ls .ach-stage{align-items:start}body.phone-ls .ach-trophy{align-self:start;margin-top:2vh;width:min(26vw,40vh * .886,170px)}body.phone-ls .ach-text{align-self:center;padding-bottom:34px}body.phone-ls .ach-poly{bottom:0}body.phone-ls .ach-poly img{width:min(12vw,84px,24vh)}
     .lightbox-stats>.trophies{grid-column:1/-1;gap:4px;padding:7px 4px}.trophies span{display:flex;justify-content:center;gap:clamp(2px,1.6vw,8px)}.trophies img{width:clamp(30px,9vw,40px);height:clamp(34px,10vw,46px);object-fit:contain;cursor:pointer}.trophies img.locked{filter:grayscale(1) brightness(.32);opacity:.7}
     .lightbox-stats b{color:#fff;font:950 .98rem system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.lightbox-stats small{color:#adffc0;font:800 .5rem system-ui,sans-serif;letter-spacing:.1em;text-align:center}
     .lightbox-action{display:block;margin:12px auto 0;font-size:.8rem}.lightbox-action[hidden]{display:none}.lightbox-action.report{opacity:.6;font-size:.7rem}.lightbox.player .lightbox-facts{display:none}
@@ -5577,8 +5577,9 @@ void main() {
     // puzzle finished from inside a level waits for the home screen. An ask is recorded as an attempt; nobody can tell whether the
     // store showed its sheet. The log (progress.achLog) stays on this device: nothing is sent anywhere (privacy policy: no analytics).
     // Dev Tools › TROPHIES & REVIEWS works on a sandbox (achSim) that never touches progress.
-    const ACHIEVEMENTS=[{id:'pz1',kind:'puzzle',need:1,name:'PUZZLE ROOKIE'},{id:'pz3',kind:'puzzle',need:3,name:'PUZZLE MEISTER'},{id:'pz10',kind:'puzzle',need:10,name:'PUZZLE PRO'},
-      {id:'pz25',kind:'puzzle',need:25,name:'PUZZLE MASTER'},{id:'pz50',kind:'puzzle',need:50,name:'PUZZLE LEGEND'},{id:'pz100',kind:'puzzle',need:100,name:'PUZZLE GRANDMASTER'}]
+    // short: the trophy cabinet's title in Spanish (Paul 12-15: NOVATO … GRAN MAESTRO keep the card row readable on every screen).
+    const ACHIEVEMENTS=[{id:'pz1',kind:'puzzle',need:1,name:'PUZZLE ROOKIE',short:'ROOKIE (trophy cabinet)'},{id:'pz3',kind:'puzzle',need:3,name:'PUZZLE MEISTER',short:'MEISTER (trophy cabinet)'},{id:'pz10',kind:'puzzle',need:10,name:'PUZZLE PRO',short:'PRO (trophy cabinet)'},
+      {id:'pz25',kind:'puzzle',need:25,name:'PUZZLE MASTER',short:'MASTER (trophy cabinet)'},{id:'pz50',kind:'puzzle',need:50,name:'PUZZLE LEGEND',short:'LEGEND (trophy cabinet)'},{id:'pz100',kind:'puzzle',need:100,name:'PUZZLE GRANDMASTER',short:'GRANDMASTER (trophy cabinet)'}]
       .map(a=>({...a,art:a.art||`art/trophies/pz-${a.need}.svg`}));
     const ACH_COUNT={puzzle:ctx=>ctx.puzzles},ACH_LOG_MAX=50,DAY_MS=864e5,REVIEW_RULES=[{after:3},{after:15,days:90},{after:30,days:90}],REVIEW_YEAR_MAX=3;
     const finishedKeys=()=>new Set([...(progress.puzzle?.done||[]),...(progress.sharedDone||[])].map(String));
@@ -5638,7 +5639,7 @@ void main() {
           if(still)fin();else el.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=fin}})}
     // Your own player card: a TROPHIES row with every trophy, earned ones in colour; tap one for its name.
     function trophyRow(){const ctx=achCtx(),d=document.createElement('div');d.className='trophies';const row=document.createElement('span'),cap=document.createElement('small'),n=ACH_COUNT.puzzle(ctx);
-      const next=ACHIEVEMENTS.find(a=>!achHas(a,ctx)),say=a=>cap.textContent=a?`${loc(a.name)} · ${achHas(a,ctx)?loc('EARNED'):`${Math.min(n,a.need)}/${a.need}`}`:loc('EVERY PUZZLE TROPHY!');
+      const next=ACHIEVEMENTS.find(a=>!achHas(a,ctx)),say=a=>cap.textContent=a?`${lang==='es'?loc(a.short):loc(a.name)} · ${achHas(a,ctx)?loc('EARNED'):`${Math.min(n,a.need)}/${a.need}`}`:loc('EVERY PUZZLE TROPHY!');
       for(const a of ACHIEVEMENTS){const im=Object.assign(document.createElement('img'),{src:a.art,alt:loc(a.name)});im.classList.toggle('locked',!achHas(a,ctx));im.onclick=e=>{e.stopPropagation();say(a)};row.append(im)}
       say(next);d.append(row,cap);return d}
     // Dev Tools sandbox: its own count, review state, clock and version; progress is never touched.

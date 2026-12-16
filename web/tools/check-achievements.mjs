@@ -85,7 +85,10 @@ try {
   const row = await b.evaluate(`(fillPlayerStats({score:1,rank:1,xp:0,level:2},true),JSON.stringify({imgs:document.querySelectorAll('#lightboxStats .trophies img').length,locked:document.querySelectorAll('#lightboxStats .trophies img.locked').length,cap:$('#lightboxStats .trophies small').textContent,done:[...$('#lightboxStats').children].find(d=>d.textContent.includes('PUZZLES DONE'))?.querySelector('b').textContent}))`).then(JSON.parse);
   c.ok(row.imgs === 6 && row.locked === 2 && /LEGEND · 31\/50/.test(row.cap), 'TROPHIES row: 6, two locked, next = LEGEND 31/50', row);
   c.ok(row.done === '31', 'PUZZLES DONE uses the same count', row.done);
-  const es = await b.evaluate(`JSON.stringify([...ACHIEVEMENTS.map(a=>a.name),'NEW TROPHY!','TAP TO CONTINUE','{0} puzzles finished','and {0} more trophies on your player card','and 1 more trophy on your player card','Look what you earned!','Look what you’ve earned!','See it on your player card','Your first puzzle finished!','EARNED','EVERY PUZZLE TROPHY!',RELEASE_NOTES.lines[0]].filter(k=>!window.ES_TEXT?.[k]))`).then(JSON.parse);
+  const esRow = await b.evaluate(`(()=>{const l=lang;lang='es';fillPlayerStats({score:1,rank:1,xp:0,level:2},true);const cap=document.querySelector('#lightboxStats .trophies small').textContent;const names=ACHIEVEMENTS.map(a=>loc(a.short));lang=l;return JSON.stringify({cap,names})})()`).then(JSON.parse);
+  c.ok(esRow.cap === 'LEYENDA · 31/50', 'Spanish cabinet uses the short title', esRow.cap);
+  c.ok(esRow.names.join() === 'NOVATO,AS,EXPERTO,MAESTRO,LEYENDA,GRAN MAESTRO', 'Spanish short titles (Paul 12-15)', esRow.names);
+  const es = await b.evaluate(`JSON.stringify([...ACHIEVEMENTS.map(a=>a.name),...ACHIEVEMENTS.map(a=>a.short),'NEW TROPHY!','TAP TO CONTINUE','{0} puzzles finished','and {0} more trophies on your player card','and 1 more trophy on your player card','Look what you earned!','Look what you’ve earned!','See it on your player card','Your first puzzle finished!','EARNED','EVERY PUZZLE TROPHY!',RELEASE_NOTES.lines[0]].filter(k=>!window.ES_TEXT?.[k]))`).then(JSON.parse);
   c.ok(!es.length, 'every new line has Spanish', es);
   const art = await b.evaluate(`Promise.all(ACHIEVEMENTS.map(a=>fetch(a.art).then(r=>r.ok)))`);
   c.ok(art.every(Boolean), 'all six trophy images load');
