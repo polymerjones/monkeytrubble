@@ -1,4 +1,4 @@
-// Preview branch only (share-my-score-preview): the in-game share-sheet renderer, built from docs/proposals/share-my-score/scorecard.js.
+// SHARE MY SCORE (1.1.9): the share-card renderer, built from docs/proposals/share-my-score/scorecard.js (edit that, then regenerate this).
 // Wrapped so its helper names (loc, txt, card, …) never collide with the game's globals.
 (() => {
 // SHARE MY SCORE (proposal, 2026-12-15): the reusable scorecard renderer, prototype. Plain canvas 2D, no libraries: the same

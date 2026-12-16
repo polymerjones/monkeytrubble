@@ -1290,7 +1290,7 @@ details.dev-cat>summary{cursor:pointer;list-style:none;padding:11px 12px;font:90
 details.dev-cat>summary::-webkit-details-marker{display:none}details.dev-cat>summary::before{content:'▸ ';color:#ffd84d}details.dev-cat[open]>summary::before{content:'▾ '}
 details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;margin-left:6px}details.dev-cat>.dev-sec{margin:0 8px 8px}
 
-    /* SHARE MY SCORE preview (branch share-my-score-preview only, not 1.1.8): the share sheet, from docs/proposals/share-my-score/sheet.html */
+    /* SHARE MY SCORE (1.1.9, Paul 12-15): the share sheet */
     #shareSheet{position:fixed;inset:0;z-index:6500}
     #shareSheet[hidden]{display:none}
     #shareSheet .sh-scrim{position:absolute;inset:0;background:#000c}
@@ -3856,7 +3856,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
         requestAnimationFrame(tick)};
       requestAnimationFrame(tick)}
     async function showLevelComplete(r){
-      lastWinR=r; // share preview: the results the SHARE MY SCORE button shares
+      lastWinR=r; // the results the SHARE MY SCORE button shares
       // chestWarm/streakWarm: a chest is likely when this is an even win (or the first chest, or the first clear of the day): start
       // loading its frames now; if none turns out due, they're released below.
       let chestPrefetch=false;if(FX.chestWarm&&!r.dev&&!state.tutorial){const c=progress.chest||{};if(((c.wins||0)+1)%2===0||!c.first||r.firstToday){chestPrefetch=true;warmChestFrames()}}
@@ -4021,7 +4021,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       const frag=document.createDocumentFragment();
       // RELEASE TESTING (1.1.6 checks first, then the 1.1.4 ones)
       const rel=el('div','dev-release'),out=el('small','dev-out');const say=t=>{out.textContent=t};
-      rel.append(el('h4',null,'SHARE MY SCORE PREVIEW · then release testing'),el('span','dev-mode'+(LAB?' lab':''),LAB?'SOCIAL LAB SANDBOX':'REAL SAVE'));
+      rel.append(el('h4',null,'SHARE LAB · RELEASE TESTING'),el('span','dev-mode'+(LAB?' lab':''),LAB?'SOCIAL LAB SANDBOX':'REAL SAVE'));
       const grid=el('div','dev-grid');const go=(t,fn,cls)=>{const b=el('button',cls||null,t);b.onclick=()=>{try{fn(b)}catch(e){say(`Error: ${e.message}`)}};grid.append(b)};
       const needApp=()=>{if(!remind.bridge){say('Needs the iPhone/Android app.');return true}return false};
       const inLevel=async()=>{if(!$('#home').classList.contains('hidden')||!state.tiles.length||state.over)await devGoTo(progress.level);else closeSettings();await new Promise(r=>setTimeout(r,1600))};
@@ -4172,7 +4172,7 @@ details.dev-cat>summary small{color:#fff7;font-weight:700;letter-spacing:.02em;m
       window.webkit?.messageHandlers?.perf?.postMessage({op:'bench',name:out.name,json:JSON.stringify(out)});console.log('[bench]',JSON.stringify(out));window.__benchOut=out;return out}
     if(BENCH)setTimeout(()=>{syncAwake();runBench()},500);
 
-    // ---- SHARE MY SCORE preview (branch share-my-score-preview, Paul 12-15). NOT 1.1.8. Read-only: nothing here writes to the server.
+    // ---- SHARE MY SCORE (1.1.9, Paul 12-15). Read-only: nothing here writes to the server or the save (only the last shape/look).
     // Real data only: your avatar, name, score and best times; tournament rank/points only from tourney_state (standings .me); dates
     // from the official row (or OFFICIAL, the same times). ctx.sim = simulated tournament state from dev tools: stamped TEST DATA.
     let lastWinR=null;
@@ -4801,7 +4801,9 @@ void main() {
         holoBaseFor(HERO_IMAGES[KEVIN])},{timeout:2000})}
     // Release notes (the home screen's POLY card): what's new for players in the next build. Update for every release.
     // First public release: What's New reads as a short tour of the game, not the beta changelog. Later updates prepend their lines.
-    const RELEASE_NOTES={version:'1.1.8',lines:[
+    const RELEASE_NOTES={version:'1.1.9',lines:[
+      'NEW: SHARE! After a level, tap SHARE MY SCORE to send a card with your score, your monkey and a link to play. Pick the look, story or square size, and write your own message.',
+      'NEW: invite your friends to the New Year’s Tournament with SHARE TOURNAMENT: save-the-date, join, last-chance and results cards, in English or Spanish.',
       'NEW: the New Year’s Tournament! From December 25 to New Year’s Eve every player competes, and 1st place wins the New Year’s Champion monkey. You can leave or rejoin any time in Settings.',
       'NEW: the Militant Monkeys puzzle series, sixteen new paintings, plus five more for Shared Puzzles.',
       'Smoother play on older phones and tablets: card flips, screen shakes, treasure chests and the first POLY card.',
@@ -5455,7 +5457,8 @@ void main() {
         const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
       catch{}finally{btn.disabled=false}}
     // The app saved the shared picture (ok) to Photos or the Gallery (where): the finished box says so.
-    window.__puzzleSaved=(ok,where)=>{const b=document.querySelector('.pz-finished b');if(b)b.textContent=loc(!ok?'Couldn’t save the picture.':where==='gallery'?'Saved to your Gallery!':'Saved to Photos!')};
+    window.__puzzleSaved=(ok,where)=>{const msg=loc(!ok?'Couldn’t save the picture.':where==='gallery'?'Saved to your Gallery!':'Saved to Photos!'),b=document.querySelector('.pz-finished b');if(b)b.textContent=msg;
+      const sb=!$('#shareSheet').hidden&&$('#shSave');if(sb){const was=sb.textContent;sb.textContent=msg;setTimeout(()=>{if(sb.textContent===msg)sb.textContent=was},2200)}};
     // Drag a piece from the tray; dropped with its centre near its place it snaps in, anywhere else it springs back. A tap only wiggles
     // it and says to drag (Paul 2026-10-31: tapping placed it, but the player should do the puzzle). One drag at a time, one finger.
     function pzDragEnd(){const d=pz.drag;if(!d)return;pz.drag=null;pz.dragging=false;d.slot.onpointermove=d.slot.onpointerup=d.slot.onpointercancel=d.slot.onlostpointercapture=null;if(d.ghost){d.ghost.remove();pz.live.delete(d.ghost)}if(d.slot.isConnected)d.slot.style.opacity=''}
@@ -5723,7 +5726,7 @@ void main() {
     function renderTourney(){const box=$('#tourneyBody');if(tr.picking)return renderTourneyPicker();if(tr.view==='official')return renderOfficial();const ts=tr.state?.tourneys||[],t=ts.find(x=>x.id===tr.view)||tourneyNow();tr.view=t?.id??null;
       if(!t){const intro=tEl('p','name-intro',loc('Challenge your friends to five days of Monkey Trubble. Play like you always do: every new level, puzzle piece and finished puzzle scores. The most points wins!'));
         box.replaceChildren(tEl('div','t-win',null),tEl('h2',null,loc('TROOP TOURNAMENT')),intro,tRules(),
-          tEl('div','t-actions'));box.querySelector('.t-win').append(tEl('div','t-cup','🏆'));box.querySelector('.t-actions').append(tBtn(loc('START ONE'),()=>{tr.picking=true;renderTourney()}),...(officialNow()||true)?[tBtn(loc('See the New Year’s Tournament'),()=>{tr.view='official';renderTourney()},false)]:[],tBtn(loc('Close'),closeTourney,false));
+          tEl('div','t-actions'));box.querySelector('.t-win').append(tEl('div','t-cup','🏆'));box.querySelector('.t-actions').append(tBtn(loc('START ONE'),()=>{tr.picking=true;renderTourney()}),...officialNow()?[tBtn(loc('See the New Year’s Tournament'),()=>{tr.view='official';renderTourney()},false)]:[],tBtn(loc('Close'),closeTourney,false));
         if(!tr.state)box.querySelector('.t-actions').prepend(tEl('p','t-wait',loc('Loading…')));return}
       const title=tEl('h2',null,loc('{0}’s Troop Tournament',t.host.name));title.id='tourneyTitle';const host=tEl('div','t-host',loc('Hosted by {0}',t.host.name));
       const clock=tEl('div','t-clock');clock.append(tEl('b',null,fmtLeft(Date.parse(t.ends_at)-tNow())),tEl('small',null,t.status==='live'?loc('LEFT TO PLAY'):loc('FINAL STANDINGS')));
@@ -5764,7 +5767,7 @@ void main() {
       else if(o.status==='live'||o.status==='soon'&&!officialOn())act.append(tBtn(loc('JOIN THE TOURNAMENT'),()=>{setOfficial(true);playSound('comboSting',{volume:.5})}));
       else if(o.status==='soon')act.append(tBtn(loc('Don’t join'),()=>setOfficial(false),false));
       {const mine=me&&me.points>0;if(mine&&o.status!=='soon')act.append(tBtn(o.status==='live'?(lang==='es'?'COMPARTIR MI PUESTO':'SHARE MY RANK'):(lang==='es'?'COMPARTIR MI RESULTADO':'SHARE MY RESULT'),()=>openShareSheet({from:'mine',prefer:o.status==='live'?'challenge':'victory'}),false));
-       act.append(tBtn((lang==='es'?'COMPARTIR TORNEO':'SHARE TOURNAMENT'),()=>openShareSheet({from:'tourney'}),false))} // share preview
+       act.append(tBtn((lang==='es'?'COMPARTIR TORNEO':'SHARE TOURNAMENT'),()=>openShareSheet({from:'tourney'}),false))}
       act.append(tBtn(loc('Close'),closeTourney,false));parts.push(act);box.replaceChildren(...parts)}
     async function renderTourneyPicker(){const box=$('#tourneyBody'),home=await fetchFriendsHome().catch(()=>fr.home),t=tr.adding&&tr.state?.tourneys.find(x=>x.id===tr.adding);
       const taken=new Set(t?[...t.standings.map(x=>x.id),...(t.invited||[]).map(x=>x.id)]:[]),friends=(home?.friends||[]).filter(f=>f.id!==progress.player.id&&!taken.has(f.id));
@@ -5790,7 +5793,7 @@ void main() {
       if(r.medal&&MEDAL_ICON[r.medal])win.append(tEl('small','t-medal',`${MEDAL_ICON[r.medal]} ${loc({gold:'GOLD MEDAL',silver:'SILVER MEDAL',bronze:'BRONZE MEDAL'}[r.medal])} · ${loc('on your player card')}`));
       if(r.award)win.append(tEl('small','t-medal',loc('The New Year’s Champion monkey is yours to wear!')));else if(r.medal==='gold')win.append(tEl('small','t-medal',loc('The Troop Champion monkey is yours to wear!')));
       const act=tEl('div','t-actions');act.append(tBtn(loc(prize?.chest?'OPEN YOUR CHEST':'COLLECT'),async()=>{tr.celebrating=false;tr.view=null;if(prize?.chest){closeTourney();await playChestScene({big:true,kicker:r.place===1?'🏆 CHAMPION’S CHEST':'🥈 RUNNER-UP CHEST'})}await refreshTourneys(true);renderTourney();renderHome()}));
-      if(off&&r.points>0)act.append(tBtn((lang==='es'?'COMPARTIR MI RESULTADO':'SHARE MY RESULT'),()=>openShareSheet({from:'mine',prefer:'victory',me:{place:r.place,points:r.points},standings:t.standings}),false)); // share preview
+      if(off&&r.points>0)act.append(tBtn((lang==='es'?'COMPARTIR MI RESULTADO':'SHARE MY RESULT'),()=>openShareSheet({from:'mine',prefer:'victory',me:{place:r.place,points:r.points},standings:t.standings}),false));
       {const wear=r.award||(r.medal==='gold'?'CHAMP_TROOP':null);if(wear&&progress.avatar!==wear)act.append(tBtn(loc('Wear the champion monkey'),()=>{pickAvatar(wear);act.lastChild.remove()},false))}
       const title=tEl('h2',null,off?loc('NEW YEAR’S TOURNAMENT'):loc('{0}’s Troop Tournament',t.host.name));title.id='tourneyTitle';const cel=tEl('div','t-cel');cel.append(win,podium);box.replaceChildren(title,cel,act);
       const b=box.getBoundingClientRect();if(r.winner){playSound('praiseSting',{volume:.9});haptic('jokerSlam');streakSparks(b.left+b.width/2,b.top+b.height*.3,80);setTimeout(()=>fairyDust(b.left+b.width*.25,b.top+b.height*.3),250);setTimeout(()=>fairyDust(b.left+b.width*.75,b.top+b.height*.3),450)}
@@ -6372,7 +6375,7 @@ void main() {
       if(FX.lightboxLite){const sym=avatarOk(row.avatar)?row.avatar:DEFAULT_AVATAR,im=new Image();im.src=heroSrcOf(sym);
         await Promise.race([im.decode?.().catch(()=>{}),new Promise(r=>setTimeout(r,300))])}
       const tier=tierById(row.tier);const seen=el=>el&&el.getBoundingClientRect().width>0?el:null;openLightbox({symbol:avatarOk(row.avatar)?row.avatar:DEFAULT_AVATAR,from:seen(li.querySelector('.lb-avatar'))||seen(li.querySelector('.tier-badge'))||seen(li.querySelector('.lb-rank'))||li,kicker:row.rank?loc('#{0} ON THE LEADERBOARD',row.rank):loc('PLAYER CARD'),name:row.name,latin:loc(tier.name),lines:[],player:{row,me}});
-      if(me){const b=$('#cardShareScore');b.textContent=(lang==='es'?'COMPARTIR MI PUNTUACIÓN':'SHARE MY SCORE');b.style.color='var(--amber)';b.onclick=()=>openShareSheet({from:'mine',row})} // share preview
+      if(me){const b=$('#cardShareScore');b.textContent=(lang==='es'?'COMPARTIR MI PUNTUACIÓN':'SHARE MY SCORE');b.style.color='var(--amber)';b.onclick=()=>openShareSheet({from:'mine',row})}
       if(!lightbox.open||!lbReady||!row.id)return;playerCardId=row.id;if(!me)cardFriendButtons(row);
       lbCall('player_profile',{p_id:row.id}).then(([p])=>{if(!p||!lightbox.open||playerCardId!==row.id)return;fillPlayerStats(p,me);
         const since=p.joined&&new Date(p.joined).toLocaleDateString(lang==='es'?'es':'en',{month:'short',year:'numeric'});if(since)$('#lightboxLatin').textContent=loc('{0} · SINCE {1}',loc(tier.name),since.toUpperCase())}).catch(()=>{})
