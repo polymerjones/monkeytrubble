@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
         }
         ads = Ads(this, ::evaluate)
         reminders = Reminders(this, ::evaluate) { notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
-        webView.addJavascriptInterface(Bridge(store, Haptics(this, webView), playGames, ads, Perf(this, ::evaluate), Share(this, ::evaluate), reminders, motion = { on ->
+        webView.addJavascriptInterface(Bridge(store, Haptics(this, webView), playGames, ads, Perf(this, ::evaluate), Share(this, ::evaluate), reminders, Review(this), motion = { on ->
             pageWantsMotion = on
             if (!on) tilt.stop() else if (resumed) tilt.start()
         }, awake = { on ->

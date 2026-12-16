@@ -29,6 +29,17 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - Not done: old apps (1.1.7) show Banana Giggles for a shared painting they don't know (duoView fallback); harmless, pieces still work.
 - Device tests owed: Low Power Mode drag, SFX 20% ducking, Christmas backs, streak CONTINUE, results timing, Display Zoom welcome/player card.
 
+## 1.1.9 add-on: puzzle trophies + store review requests, branch `achievements-1.1.9` (from release-1.1.9), NOT merged
+Paul's brief 12-15. Debug build installed on Paul's iPhone 12-15 evening; Paul: "looks great, worked good".
+| Item | Status |
+|---|---|
+| 6 puzzle trophies (1/3/10/25/50/100), worked out from puzzles finished (solo + shared, each painting once); retro on update = ONE celebration (top trophy + "and N more"); never replayed | `[sim]` tools/check-achievements.mjs (30 checks), `[device]` Paul |
+| POLY presents the trophy (Paul's pick); TROPHIES row on your own player card; PUZZLES DONE uses the same count; What's New + Spanish | `[sim]` screenshots en/es at 390x844, 320x693, 932x430, 1133x744, 620x466 |
+| Review asks: 3 / +15 & 90d & newer version / +30 & 90d & newer version, max 3 per 365d; separate counter from 1.1.9; only after a puzzle's show, never mid-level (waits for home) | `[sim]`; iOS AppStore.requestReview `[code]` (Debug build shows the sheet), Android Play In-App Review (review-ktx 2.0.2) compiles, sheet only on a Play-installed build |
+| Local log only (progress.achLog, 50 entries); Dev Tools › TROPHIES & REVIEWS sandbox never writes the save (checked) | `[sim]` |
+- **NEEDS PAUL:** realistic trophy art (brief: docs/proposals/trophy-art-brief.md; Paul 12-15: the drafts look like clip art). Grandmaster (100) is unreachable today: 52 solo + 11 shared = 63 paintings (Legend 50 needs nearly all); keep it as a long goal or lower it?
+- **Future:** trophies on OTHER players' cards (needs SQL + profile sync of trophy ids; today they're device-only). Server analytics would need a privacy policy change.
+
 ## Release: 1.1.6 (iOS build 24 / Android vc 33), tag `v1.1.6`
 | Channel | Prepared | Uploaded | Submitted | Approved | Live |
 |---|---|---|---|---|---|

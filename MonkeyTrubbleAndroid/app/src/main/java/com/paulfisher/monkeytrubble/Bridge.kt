@@ -17,6 +17,7 @@ class Bridge(
     private val perf: Perf,
     private val share: Share,
     private val reminders: Reminders,
+    private val review: Review,
     private val motion: (Boolean) -> Unit,
     private val awake: (Boolean) -> Unit,
 ) {
@@ -78,6 +79,12 @@ class Bridge(
         main.post { reminders.handle(message) }
     }
 
+    /** Asks Play for its in-app review sheet (Review.kt). */
+    @JavascriptInterface
+    fun review(@Suppress("UNUSED_PARAMETER") json: String) {
+        main.post { review.ask() }
+    }
+
     companion object {
         const val NAME = "MonkeyAndroid"
 
@@ -91,6 +98,7 @@ class Bridge(
             "screen:{postMessage:m=>$NAME.screen(!!m)}," +
             "perf:{postMessage:m=>$NAME.perf(JSON.stringify(m))}," +
             "share:{postMessage:m=>$NAME.share(JSON.stringify(m))}," +
-            "reminders:{postMessage:m=>$NAME.reminders(JSON.stringify(m))}}};"
+            "reminders:{postMessage:m=>$NAME.reminders(JSON.stringify(m))}," +
+            "review:{postMessage:m=>$NAME.review(JSON.stringify(m))}}};"
     }
 }

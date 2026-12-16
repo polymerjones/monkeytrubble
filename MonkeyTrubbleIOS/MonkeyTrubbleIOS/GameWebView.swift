@@ -4,6 +4,7 @@ import WebKit
 import CoreMotion
 import AVFoundation
 import Photos
+import StoreKit
 
 /// Same near-black green as the launch screen and the page's loading screen, so launch → web view → loader shows no black flash.
 let launchBackground = UIColor(named: "LaunchBackground") ?? .black
@@ -24,6 +25,7 @@ struct GameWebView: UIViewRepresentable {
         controller.add(context.coordinator, name: "screen")
         controller.add(context.coordinator, name: "perf")
         controller.add(context.coordinator, name: "reminders")
+        controller.add(context.coordinator, name: "review")
         // Debug builds (Xcode / ship) keep the page's dev mode on; Release builds (TestFlight, App Store) turn it off.
         #if DEBUG
         let debugBuild = true
@@ -108,6 +110,7 @@ struct GameWebView: UIViewRepresentable {
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "share")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "screen")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "perf")
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "review")
         coordinator.detach()
     }
 
@@ -335,6 +338,14 @@ struct GameWebView: UIViewRepresentable {
             // Streak reminders (Reminders.swift): the page sends the next week's list whenever it changes.
             if message.name == "reminders", let body = message.body as? [String: Any] {
                 reminders.handle(body)
+                return
+            }
+            // Review request (1.1.9): the page decides when (after a finished puzzle, never mid-level, its own cooldowns); Apple decides
+            // whether the sheet shows (at most 3 times a year, never in TestFlight; a Debug build always shows it, unsubmittable).
+            if message.name == "review" {
+                if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+                    AppStore.requestReview(in: scene)
+                }
                 return
             }
             if message.name == "ads", let body = message.body as? [String: Any] {
