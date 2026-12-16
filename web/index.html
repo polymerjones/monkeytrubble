@@ -5580,7 +5580,7 @@ void main() {
     // short: the trophy cabinet's title in Spanish (Paul 12-15: NOVATO … GRAN MAESTRO keep the card row readable on every screen).
     const ACHIEVEMENTS=[{id:'pz1',kind:'puzzle',need:1,name:'PUZZLE ROOKIE',short:'ROOKIE (trophy cabinet)'},{id:'pz3',kind:'puzzle',need:3,name:'PUZZLE MEISTER',short:'MEISTER (trophy cabinet)'},{id:'pz10',kind:'puzzle',need:10,name:'PUZZLE PRO',short:'PRO (trophy cabinet)'},
       {id:'pz25',kind:'puzzle',need:25,name:'PUZZLE MASTER',short:'MASTER (trophy cabinet)'},{id:'pz50',kind:'puzzle',need:50,name:'PUZZLE LEGEND',short:'LEGEND (trophy cabinet)'},{id:'pz100',kind:'puzzle',need:100,name:'PUZZLE GRANDMASTER',short:'GRANDMASTER (trophy cabinet)'}]
-      .map(a=>({...a,art:a.art||`art/trophies/pz-${a.need}.svg`}));
+      .map(a=>({...a,art:a.art||`art/trophies/pz-${a.need}.webp`})); // Codex art Paul approved 12-15 (source/art/trophies, cleaned by tools/clean-trophy.py)
     const ACH_COUNT={puzzle:ctx=>ctx.puzzles},ACH_LOG_MAX=50,DAY_MS=864e5,REVIEW_RULES=[{after:3},{after:15,days:90},{after:30,days:90}],REVIEW_YEAR_MAX=3;
     const finishedKeys=()=>new Set([...(progress.puzzle?.done||[]),...(progress.sharedDone||[])].map(String));
     const puzzlesFinished=()=>finishedKeys().size;
@@ -5613,7 +5613,7 @@ void main() {
       if(bridge&&(!ctx.sim||ctx.real))bridge.postMessage({ask:true})}
     // Boot: set up the counters, then (home, nothing in front) one celebration for every trophy not yet seen: existing players get a
     // single show with their top trophy and "and N more", never one pop-up each.
-    function achBoot(){if(!progress.review){achReal();saveProgress()}const t=()=>{if(reviewCalm()&&$('#puzzleScreen').hidden&&achUnseen(achCtx()).length)achCelebrate()};setTimeout(t,2500)}
+    function achBoot(){if(!progress.review){achReal();saveProgress()}setTimeout(()=>{for(const a of ACHIEVEMENTS){const i=new Image();i.decoding='async';i.src=a.art}},5000);const t=()=>{if(reviewCalm()&&$('#puzzleScreen').hidden&&achUnseen(achCtx()).length)achCelebrate()};setTimeout(t,2500)}
     function achHomeShown(){setTimeout(()=>{if(reviewCalm()&&$('#puzzleScreen').hidden&&achUnseen(achCtx()).length)achCelebrate().then(tryReview);else tryReview()},1600)}
     // POLY presents the trophy (Paul 2026-12-15). Transform and opacity only; tap anywhere to continue.
     let achShowing=null;

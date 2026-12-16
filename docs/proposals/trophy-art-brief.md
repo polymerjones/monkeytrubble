@@ -1,5 +1,7 @@
 # Puzzle trophies: art brief (1.1.9)
 
+**DONE 2026-12-15:** Codex made the set from this brief (style test pz-1 + pz-100 approved by Paul, then the other four matched to them). Sources: `source/art/trophies/pz-N.png`; the game's files are `web/art/trophies/pz-N.webp` made by `web/tools/clean-trophy.py` (removes cut-out specks and the reddish edge fringe, trims, 560 px tall). The SVG drafts and make-trophies.mjs were removed.
+
 Paul's note (2026-12-15): the drafts work, but they read as clip art. He wants realistic, commissioned-looking trophy sprites. The drafts
 (`web/art/trophies/pz-*.svg`, from `web/tools/make-trophies.mjs`) stay in the game until the new art arrives. Swapping is a drop-in.
 
