@@ -44,6 +44,26 @@ try {
   for (let r = 0; r < 6; r++) { await T('touchStart', [{x: p.x, y: p.y, id: 10 + r}]); for (let k = 1; k <= 4; k++) { await T('touchMove', [{x: p.x + k * 6, y: p.y + k * 6, id: 10 + r}]); await sleep(16) } await T('touchEnd', []); await sleep(30) }
   await sleep(1800); clean(await snap(), 'rapid repeated drags', before);
 
+  // Paul's 1.1.9 screenshot (iPhone, sideways): a card grabbed again while gliding home stayed lifted for good. The catch hands the
+  // finger to the card (setPointerCapture); when iOS refuses (the touch began on the gliding copy), nothing ever let the card go.
+  // Simulated by making setPointerCapture throw for the catch; checked portrait and sideways.
+  for (const [w, h, tag] of [[430, 932, 'portrait'], [932, 430, 'sideways']]) {
+    await b.send('Emulation.setDeviceMetricsOverride', {width: w, height: h, deviceScaleFactor: 2, mobile: true}); await sleep(900);
+    p = await freeCard(); before = await snap(); await drag(p, 20, 60, 50, 8); await T('touchEnd', []); await sleep(90);
+    const g = await b.evaluate(`(()=>{const g=document.querySelector('#dragLayer .drag-ghost.settling');if(!g)return 'null';const r=g.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`).then(JSON.parse);
+    c.ok(!!g, `${tag}: card is gliding home`, g);
+    if (g) {
+      await b.evaluate(`(window.__spc=Element.prototype.setPointerCapture,Element.prototype.setPointerCapture=function(){throw new DOMException('refused','InvalidStateError')},1)`);
+      await T('touchStart', [{x: g.x, y: g.y, id: 21}]); await sleep(40); await T('touchEnd', []);
+      await b.evaluate(`(Element.prototype.setPointerCapture=window.__spc,1)`); await sleep(1600);
+      clean(await snap(), `${tag}: caught mid-glide, iOS refused the finger`, before);
+    }
+    p = await freeCard(); before = await snap(); await drag(p, 22, 50, 40, 8); await T('touchEnd', []); await sleep(90);
+    const g2 = await b.evaluate(`(()=>{const g=document.querySelector('#dragLayer .drag-ghost.settling');if(!g)return 'null';const r=g.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`).then(JSON.parse);
+    if (g2) { await drag(g2, 23, -30, 30, 6); const held = await snap(); c.ok(held.ghosts === 1, `${tag}: catching mid-glide still works (card held)`, held); await sleep(500); c.ok((await snap()).ghosts === 1, `${tag}: a still finger keeps holding it`); await T('touchEnd', []); await sleep(1600); clean(await snap(), `${tag}: normal catch then release`, before) }
+  }
+  await b.send('Emulation.setDeviceMetricsOverride', {width: 430, height: 932, deviceScaleFactor: 1, mobile: true}); await sleep(900);
+
   // 30fps (iPhone Low Power Mode): the follow spring used to blow up at 33ms frames, so the lifted card jittered around a still finger
   // (1.1.8 report, iPhone 15). Hold the finger still after a drag and watch the card's centre: it must settle, not shake.
   c.section('drag at 30fps');

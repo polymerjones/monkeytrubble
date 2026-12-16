@@ -1490,4 +1490,5 @@ window.ES_TEXT={
   "MASTER (trophy cabinet)":"MAESTRO",
   "LEGEND (trophy cabinet)":"LEYENDA",
   "GRANDMASTER (trophy cabinet)":"GRAN MAESTRO",
+  "Fixed: a card grabbed again while sliding back into place could get stuck in the air.":"Arreglado: una carta que agarrabas de nuevo mientras volvía a su sitio podía quedarse atascada en el aire.",
 };
