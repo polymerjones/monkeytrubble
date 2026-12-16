@@ -29,7 +29,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - Not done: old apps (1.1.7) show Banana Giggles for a shared painting they don't know (duoView fallback); harmless, pieces still work.
 - Device tests owed: Low Power Mode drag, SFX 20% ducking, Christmas backs, streak CONTINUE, results timing, Display Zoom welcome/player card.
 
-## 1.1.9 add-on: puzzle trophies + store review requests, branch `achievements-1.1.9` (from release-1.1.9), NOT merged
+## 1.1.9 add-on: puzzle trophies + store review requests, MERGED into release-1.1.9 (c8aa2a6); Paul approved 12-15
 Paul's brief 12-15. Debug build installed on Paul's iPhone 12-15 evening; Paul: "looks great, worked good".
 | Item | Status |
 |---|---|
