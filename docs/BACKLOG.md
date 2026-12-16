@@ -39,8 +39,7 @@ Paul's brief 12-15. Debug build installed on Paul's iPhone 12-15 evening; Paul: 
 | Local log only (progress.achLog, 50 entries); Dev Tools › TROPHIES & REVIEWS sandbox never writes the save (checked) | `[sim]` |
 - Paul 12-15: Grandmaster stays at 100 (puzzle packs coming). Spanish approved: cabinet short titles NOVATO / AS / EXPERTO / MAESTRO / LEYENDA / GRAN MAESTRO; full titles + celebration use ROMPECABEZAS (NOVATO DE / AS DE / EXPERTO EN / MAESTRO DE / LEYENDA DE / GRAN MAESTRO DE ROMPECABEZAS). Fit `[sim]` at 8 sizes (390x844, 320x693, 375x667, 932x430, 614x320, 1133x744, 620x466, 890x626): nothing off screen; the longest title wraps to 3 lines on small landscape; trophy moved clear of POLY there. Merged into release-1.1.9 12-15 (Paul OK).
 - **NEEDS PAUL:** realistic trophy art (brief: docs/proposals/trophy-art-brief.md; Paul 12-15: the drafts look like clip art).
-- Open: the rest of the Spanish game says PUZLE (54 lines) and some ROMPECABEZAS; offer a pass to make it all ROMPECABEZAS. Masculine titles (NOVATO, EXPERTO, MAESTRO) as Paul chose.
-- Pre-existing (SHARE MY SCORE): at 320 px wide in Spanish, the player card's COMPARTIR button covers the end of "#42 EN LA CLASIFICACIÓN".
+- Done 12-15 (Paul): all Spanish says ROMPECABEZAS (52 lines; Latin American forms instead of vosotros in the 7 friend/shared lines). Player card kicker no longer runs under SHARE/COMPARTIR (stops short, wraps, steps the type down when a word won't fit); puzzle gallery title sized to fit. `[sim]` card at 6 sizes en+es, puzzle screen + gallery at 4 sizes es.
 - **Future:** trophies on OTHER players' cards (needs SQL + profile sync of trophy ids; today they're device-only). Server analytics would need a privacy policy change.
 
 ## Release: 1.1.6 (iOS build 24 / Android vc 33), tag `v1.1.6`
