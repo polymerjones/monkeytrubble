@@ -29,6 +29,14 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - Not done: old apps (1.1.7) show Banana Giggles for a shared painting they don't know (duoView fallback); harmless, pieces still work.
 - Device tests owed: Low Power Mode drag, SFX 20% ducking, Christmas backs, streak CONTINUE, results timing, Display Zoom welcome/player card.
 
+## 1.1.9 add-on: results-screen fixes from 1.1.8 live (Paul 12-16), commit 6af7b95
+| Item | Status |
+|---|---|
+| LEVEL N CLEAR! sign ran off the end at 3-digit levels (1.1.8 live, Paul's iPhone) | Fixed `[device]`: sign hangs under the card (Paul picked option E; never cover the face), as wide as its words, shrinks only when it must. Paul 12-16: "looks awesome" |
+| Results card shrank to ~45% with the screen half empty (1.1.8 too) | Fixed `[sim]`: winGlide read the score row's offsetTop as 0 (a transform animation made #winScore its offsetParent); SHARE counted as content; sideways column measured outside the zoom; card spans the column's rows |
+| check-win-sign.mjs | 12 sizes x en/es x levels 7/465/2026: sign on screen, words not cut, under the face, clear of the time, NEXT/Home on screen, card top on screen |
+| Quick black flashes at level start (1.1.8 live, Paul) | OPEN: not reproduced; waiting on a screen recording. Suspects (1.1.8 FX flags): tileLayers, chestWarm cs-warm, swapSettle |
+
 ## 1.1.9 add-on: puzzle trophies + store review requests, MERGED into release-1.1.9 (c8aa2a6); Paul approved 12-15
 Paul's brief 12-15. Debug build installed on Paul's iPhone 12-15 evening; Paul: "looks great, worked good".
 | Item | Status |
