@@ -663,6 +663,7 @@
     .pzg-mask{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}.pzg-mask i{background:#0b1a10;box-shadow:inset 0 0 0 1px #ffffff10}.pzg-mask i.on{background:none;box-shadow:none}
     .pzg-n{position:absolute;z-index:2;left:0;right:0;bottom:14px;text-align:center;font:400 .95rem/1 var(--display,'Lilita One',system-ui);text-shadow:0 1px 3px #000}
     .pzg-bar{position:absolute;z-index:2;left:6px;right:6px;bottom:6px;height:5px;border-radius:3px;background:#ffffff33}.pzg-bar i{display:block;height:100%;border-radius:3px;background:#8dffb0}
+    .pzg-t.paused img{filter:grayscale(.6) brightness(.75)}.pzg-paused{position:absolute;z-index:3;top:17px;right:4px;padding:1px 5px;border-radius:99px;background:#ffd84d;color:#3b2600;font:900 .42rem/1.3 system-ui,sans-serif;letter-spacing:.08em}
     .pzg-shared{position:absolute;z-index:3;top:17px;left:4px;padding:1px 5px;border-radius:99px;background:#5fc8ff;color:#06202e;font:900 .42rem/1.3 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 1px 3px #0009}
     .pzg-t.next{box-shadow:0 0 0 2px #8dffb0,0 0 14px #8dffb066}
     .pzg-wait{position:absolute;z-index:3;top:18px;right:4px;padding:1px 6px;border-radius:99px;background:#ff5a5a;color:#fff;font:900 .56rem system-ui,sans-serif}
@@ -4877,6 +4878,7 @@ void main() {
       'ALL PUZZLES: your shared puzzles now show under IN PROGRESS too, with a SHARED badge. Tap one to jump straight in.',
       'Fixed: on a busy level results screen, BEST TIME SET could print on top of the world record line.',
       'Troop tournaments take a break from December 20 until the New Year’s Tournament ends, so everyone plays that one together.',
+      'Merry Monkeys: 17 Christmas puzzles open on December 25 for everyone. While the New Year’s Tournament runs, they’re the only puzzles that find pieces, so everyone starts even. Your other puzzles pick up where you left off after it ends.',
       'Fixed: a card grabbed again while sliding back into place could get stuck in the air.',
       'Fixed: a quick flash when the next level starts, after the level results.',
       'Level results: the LEVEL CLEAR! sign now hangs under the card, so it fits 3- and 4-digit levels and never covers the monkey, and the card shows at full size again.',
@@ -5276,6 +5278,13 @@ void main() {
     const DUO_XP_POOL=500,DUO_LAST_XP=100,duoXp=c=>c?.ok&&c.mine!=null?Math.round(DUO_XP_POOL*c.mine/PZ_N)+(c.last?DUO_LAST_XP:0):PUZZLE_XP;
     // Poly Card is everyone's first puzzle (Paul 2026-10-31): first in the list, every piece already found and most of them placed
     // (STARTER_PLACED), so a new player finishes it by dragging in the last few.
+    // Merry Monkeys, the New Year's Tournament puzzle set (Paul 2026-12-17): 17 Christmas cards (art/puzzles/xmas-*, tools/fit-xmas.py) that open for
+    // everyone when the tournament starts. While it runs every other puzzle is paused (no new pieces, no placing), so everyone's
+    // tournament puzzle points come from the same fresh set. They're seasonal like the other Christmas puzzles: after the season
+    // (Jan 6) the ones you never started close; one with a piece found stays until it's finished.
+    const NYT={starts:Date.parse('2026-12-25T08:00:00Z'),ends:Date.parse('2027-01-01T08:00:00Z')};
+    const nytLive=()=>{let n;try{n=tNow()}catch{n=Date.now()}return n>=NYT.starts&&n<NYT.ends};
+    const puzzlePaused=key=>!pzLab&&nytLive()&&puzzleOf(key).series!=='newyear';
     const PUZZLES=[{key:'poly',img:'poly',name:'Poly Card',seed:105},...CHAPTERS.map((ch,k)=>({key:k+1,img:`ch${k+1}`,name:ch.name,seed:k+1,chapter:k+1})),
       // Chapter 11's second painting (Paul 2026-11-26), opening with chapter 11.
       {key:'11b',img:'ch11b',name:'ICE AGE BATTLE APES II',seed:107,chapter:11},
@@ -5311,7 +5320,24 @@ void main() {
       {key:'mm-7597',img:'mm-7597',name:'Militant Monkey XV',seed:144,series:'militant'},
       {key:'mm-7599',img:'mm-7599',name:'Militant Monkey XVI',seed:145,series:'militant'},
       // Paul's New Year's Champion painting (2026-12-15) opens as a puzzle for everyone when the New Year's Tournament ends (OFFICIAL.ends).
-      {key:'ny-champ',img:'ny-champ',name:'New Year’s Champion',seed:150,opens:Date.parse('2027-01-01T08:00:00Z')}];
+      {key:'ny-champ',img:'ny-champ',name:'New Year’s Champion',seed:150,opens:Date.parse('2027-01-01T08:00:00Z')},
+      {key:'nyt-capuchin',img:'xmas-capuchin',name:'Santa Capuchin',seed:160,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-caulin-plushie',img:'xmas-caulin-plushie',name:'Caulin’s Christmas',seed:161,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-chimpanzee',img:'xmas-chimpanzee',name:'Elf Chimp',seed:162,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-dusky-leaf-monkey',img:'xmas-dusky-leaf-monkey',name:'Dusky Leaf Monkey',seed:163,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-gelada',img:'xmas-gelada',name:'Gelada in the Snow',seed:164,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-geoffroys-spider-monkey',img:'xmas-geoffroys-spider-monkey',name:'Spider Monkey Dance',seed:165,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-gibbon',img:'xmas-gibbon',name:'Elf Gibbon',seed:166,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-golden-lion-tamarin',img:'xmas-golden-lion-tamarin',name:'Golden Lion Tamarin',seed:167,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-heliconia',img:'xmas-heliconia',name:'Christmas Heliconia',seed:168,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-mountain-gorilla',img:'xmas-mountain-gorilla',name:'Mountain Gorilla',seed:169,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-night-monkey',img:'xmas-night-monkey',name:'Night Monkey Lights',seed:170,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-pygmy-marmoset',img:'xmas-pygmy-marmoset',name:'Pygmy Marmoset',seed:171,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-red-shanked-douc',img:'xmas-red-shanked-douc',name:'Red-shanked Douc',seed:172,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-slow-loris',img:'xmas-slow-loris',name:'Slow Loris',seed:173,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-squirrel-monkey',img:'xmas-squirrel-monkey',name:'Squirrel Monkey',seed:174,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-sumatran-orangutan',img:'xmas-sumatran-orangutan',name:'Sumatran Orangutan',seed:175,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()},
+      {key:'nyt-woolly-monkey',img:'xmas-woolly-monkey',name:'Woolly Monkey',seed:176,series:'newyear',opens:NYT.starts,when:()=>christmasSeason()}];
     const puzzleOf=key=>PUZZLES.find(e=>e.key===key||String(e.key)===String(key))||PUZZLES[0];
     // The Lab's sandbox (?puzzlelab, holo-lab/puzzle-feel.html): every piece of every puzzle found, none placed, nothing saved or rewarded.
     let pzLab=null;
@@ -5325,9 +5351,9 @@ void main() {
     // chapter puzzles 6-11 vanished on later laps). A puzzle with any piece found stays open for good, even out of its season.
     const chaptersReached=()=>{const c=chapterFor(progress.level||1);return c.lap>0?CHAPTERS.length:Math.min(CHAPTERS.length,c.number)};
     const puzzlesOpen=()=>{const reached=chaptersReached(),got=puzzleSave().got;return PUZZLES.filter(e=>(got[e.key]||[]).length>0||!(e.opens&&Date.now()<e.opens)&&(e.chapter?e.chapter<=reached:!e.when||e.when()))};
-    function currentPuzzle(){const p=puzzleSave();return puzzlesOpen().find(e=>(p.got[e.key]||[]).length<PZ_N)?.key??null}
+    function currentPuzzle(){const p=puzzleSave();return puzzlesOpen().find(e=>(p.got[e.key]||[]).length<PZ_N&&!puzzlePaused(e.key))?.key??null}
     function awardPiece(){const n=currentPuzzle();if(n==null)return null;const p=puzzleSave(),got=new Set(p.got[n]||[]),free=[...Array(PZ_N).keys()].filter(i=>!got.has(i)),i=free[rand(free.length)];(p.got[n]??=[]).push(i);saveProgress();renderPuzzleBadge();return{n,i}}
-    const piecesWaiting=()=>{const p=puzzleSave();let k=0;for(const e of puzzlesOpen())k+=Math.max(0,(p.got[e.key]||[]).length-(p.placed[e.key]||[]).length);return k};
+    const piecesWaiting=()=>{const p=puzzleSave();let k=0;for(const e of puzzlesOpen())if(!puzzlePaused(e.key))k+=Math.max(0,(p.got[e.key]||[]).length-(p.placed[e.key]||[]).length);return k};
     // Shared Puzzles are on for dev mode (or everyone once SHARED_PUZZLES_LIVE), for a player who can use friends. Hoisted and guarded,
     // since the home badge renders before the friends code below has run.
     function sharedOn(){try{return(SHARED_PUZZLES_LIVE||devMode)&&friendsOk()}catch{return false}}
@@ -5430,7 +5456,7 @@ void main() {
     const pzFromGameOk=()=>!state.over&&!state.tutorial&&!ex.busy&&$('#chestScene').hidden&&$('#streakScene').hidden&&!document.querySelector('.overlay.show')&&!lightbox.open&&!document.querySelector('.piece-show');
     function openPuzzle(opts){if(!$('#puzzleScreen').hidden)return;boardClearLive();pz.mode=sharedOn()&&(opts?.mode==='shared'||!piecesWaiting()&&duoNews(newsNow()))?'shared':'mine';pz.picking=false;if(pz.mode==='shared'){duoUnseen=0;pz.toNews=!pz.wantFriend;if(duo.state?.duo?.status==='done'&&duo.state.duo.claimed)pz.duo=null;{const nn=newsNow();if(nn?.duo_invites&&!nn.duo_news)pz.picking=true}loadDuo().then(()=>{if(!$('#puzzleScreen').hidden&&pz.mode==='shared')renderPuzzle()})}const inGame=$('#home').classList.contains('hidden');if(inGame&&!pzFromGameOk()){rejectTap($('#gamePuzzle'));return}
       pz.inGame=inGame;pz.resume=inGame&&state.clock.startedAt!=null;if(inGame)pauseClock();
-      pz.modeBefore=perf.states.mode;perf.state('mode','puzzle');const open=puzzlesOpen(),{got,placed}=puzzleSave(),loose=open.find(e=>(got[e.key]||[]).length>(placed[e.key]||[]).length)?.key,n=loose??currentPuzzle()??[...open].reverse().find(e=>(got[e.key]||[]).length)?.key??open[0].key;pz.n=n;$('#pzGallery').hidden=true;$('#puzzleScreen').hidden=false;syncBoardCovered();gcAccessPoint();renderPuzzle();
+      pz.modeBefore=perf.states.mode;perf.state('mode','puzzle');const open=puzzlesOpen(),{got,placed}=puzzleSave(),loose=open.find(e=>!puzzlePaused(e.key)&&(got[e.key]||[]).length>(placed[e.key]||[]).length)?.key,n=loose??currentPuzzle()??[...open].reverse().find(e=>(got[e.key]||[]).length)?.key??open[0].key;pz.n=n;$('#pzGallery').hidden=true;$('#puzzleScreen').hidden=false;syncBoardCovered();gcAccessPoint();renderPuzzle();
       // Smart open (Paul 2026-12-03): pieces waiting to be placed open the puzzle they belong to; nothing to place opens the gallery.
       // Shared pieces count too (Paul 2026-12-03: 2 shared pieces waiting, and it opened the gallery): they open SHARED. The shared state
       // may still be loading, so the gallery shows and gives way to SHARED if pieces turn out to be waiting there.
@@ -5469,7 +5495,8 @@ void main() {
         if(s==='done'||s==='prog'){const img=document.createElement('img');img.src=`art/puzzles/thumb/${e.img}.jpg`;img.alt='';img.loading='lazy';img.decoding='async';b.prepend(img)}
         if(s==='prog'){const m=document.createElement('div');m.className='pzg-mask';for(let i=0;i<PZ_N;i++)m.append(Object.assign(document.createElement('i'),{className:pl.includes(i)?'on':''}));b.insertBefore(m,b.children[1]);
           b.append(Object.assign(document.createElement('b'),{className:'pzg-n',textContent:`${pl.length}/${PZ_N}`}));const bar=document.createElement('div');bar.className='pzg-bar';bar.append(Object.assign(document.createElement('i'),{style:`width:${pl.length/PZ_N*100}%`}));b.append(bar)}
-        if(wait>0)b.append(Object.assign(document.createElement('span'),{className:'pzg-wait',textContent:`+${wait}`}));
+        if(wait>0&&!puzzlePaused(e.key))b.append(Object.assign(document.createElement('span'),{className:'pzg-wait',textContent:`+${wait}`}));
+        if(s!=='lock'&&s!=='done'&&puzzlePaused(e.key)){b.classList.add('paused');b.append(Object.assign(document.createElement('span'),{className:'pzg-paused',textContent:loc('PAUSED')}))}
         if(s==='new')b.append(Object.assign(document.createElement('span'),{className:'pzg-tag',textContent:loc('NEW')}));
         if(s==='lock')b.append(Object.assign(document.createElement('span'),{className:'pzg-tag',textContent:e.chapter?loc('CHAPTER {0}',e.chapter):loc('LOCKED')}));
         b.setAttribute('aria-label',`${loc(e.name)}, ${s==='lock'?loc('LOCKED'):`${pl.length}/${PZ_N}`}`);
@@ -5478,7 +5505,7 @@ void main() {
       const sec=(title,items,note,extra=[])=>{if(!items.length&&!extra.length)return[];const h=document.createElement('div');h.className='pzg-sec';h.append(title);if(note)h.append(Object.assign(document.createElement('small'),{textContent:note}));
         const g=document.createElement('div');g.className='pzg-grid';g.append(...items.map(tile),...extra);return[h,g]};
       const shown=PUZZLES.filter(e=>openKeys.has(e.key)||e.chapter),doneN=shown.filter(e=>st(e)==='done').length,cnt=a=>loc('{0} OF {1}',a.filter(e=>st(e)==='done').length,a.length);
-      const prog=open.filter(e=>st(e)==='prog').sort((a,b)=>(b.key===next)-(a.key===next)),chapters=PUZZLES.filter(e=>e.chapter),seasonal=open.filter(e=>!e.chapter&&(e.when||e.seasonal)),special=open.filter(e=>!e.chapter&&!e.when&&!e.seasonal&&!e.series),militant=open.filter(e=>e.series==='militant'),patriots=open.filter(e=>e.series==='patriots');
+      const prog=open.filter(e=>st(e)==='prog').sort((a,b)=>(b.key===next)-(a.key===next)),chapters=PUZZLES.filter(e=>e.chapter),seasonal=open.filter(e=>!e.chapter&&(e.when||e.seasonal)&&e.series!=='newyear'),newyear=open.filter(e=>e.series==='newyear'),special=open.filter(e=>!e.chapter&&!e.when&&!e.seasonal&&!e.series),militant=open.filter(e=>e.series==='militant'),patriots=open.filter(e=>e.series==='patriots');
       $('#pzGallery h2').textContent=loc('PUZZLES');$('#pzgBack span').textContent=loc('BACK');
       const wait=piecesWaiting();$('#pzgSub').textContent=loc('{0} OF {1} DONE',doneN,shown.length)+(wait?` · ${loc('🧩 {0} TO PLACE',wait)}`:'');
       {const sub=$('#pzgSub');sub.style.fontSize='';requestAnimationFrame(()=>{if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.48,.62*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`})}
@@ -5493,7 +5520,7 @@ void main() {
         b.setAttribute('aria-label',`${loc(e.name)}, ${loc('SHARED')}, ${loc('WITH {0} · {1}/{2}',d.partner?.name||'?',n,PZ_N)}`);
         b.onclick=()=>{if(pzTurning||pz.drag)return;pz.mode='shared';pz.picking=false;duoUnseen=0;$('#pzGallery').hidden=true;renderPzMode();playSound('pickup',{volume:.2,rate:1.25});duoGo(d.id)};return b};
       const shared=sharedOn()?duoList().filter(d=>d.status==='active').map(sharedTile):[];
-      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY'),shared),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('MONKEY PATRIOTS'),patriots,cnt(patriots)),...sec(loc('MILITANT MONKEYS'),militant,cnt(militant)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
+      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY'),shared),...sec(loc('MERRY MONKEYS'),newyear,cnt(newyear)),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('MONKEY PATRIOTS'),patriots,cnt(patriots)),...sec(loc('MILITANT MONKEYS'),militant,cnt(militant)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
     function openPzGallery(){pzDragEnd();pzClearLive();renderPzGallery();const g=$('#pzGallery');g.hidden=false;$('#pzgList').scrollTop=0;playSound('pickup',{volume:.18,rate:1.1});if(!reduceMotion.matches)g.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}
     function pzSub(ch,k){const sub=$('#pzSub');sub.textContent=pz.mode==='shared'&&duo.state?.duo?loc('WITH {0} · {1}/{2}',duo.state.duo.partner.name,k,PZ_N):`${loc(ch.name)} · ${k}/${PZ_N}`;sub.style.fontSize='';if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.5,.72*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`}
     // The frame: ghost places for the missing pieces, the placed ones, the full painting (shown when finished) and the finished stamp.
@@ -5516,6 +5543,8 @@ void main() {
       if(placed.length>=PZ_N){const box=document.createElement('div'),share=document.createElement('button');box.className='pz-finished';box.append(Object.assign(document.createElement('b'),{textContent:loc('Finished! Save it or share it.')}));
         share.className='action primary';share.textContent=loc('SAVE / SHARE');share.onclick=()=>sharePuzzle(n,share);box.append(share);
         if(pz.mode==='shared'){const nx=duoNextButton();if(nx){box.append(nx);requestAnimationFrame(()=>fitNextButton(nx))}const again=Object.assign(document.createElement('button'),{className:'link-btn',textContent:loc('Start a new shared puzzle')});again.onclick=()=>{pz.picking=true;pz.duo=null;renderPuzzle();loadDuo().then(()=>{if(pz.mode==='shared'&&pz.picking&&!$('#puzzleScreen').hidden)renderPuzzle()})};box.append(again)}tray.append(box);return}
+      if(pz.mode!=='shared'&&puzzlePaused(n)){const box=document.createElement('div');box.className='pz-finished pz-paused';box.append(Object.assign(document.createElement('b'),{textContent:loc('Paused for the New Year’s Tournament. Everyone builds Merry Monkeys puzzles until it ends.')}));
+        const go=currentPuzzle()??puzzlesOpen().find(e=>e.series==='newyear')?.key;if(go!=null){const b=Object.assign(document.createElement('button'),{className:'action primary',textContent:loc('MERRY MONKEYS')});b.onclick=()=>{pz.n=go;playPageTurn();renderPuzzle()};box.append(b)}tray.append(box);return}
       const loose=got.filter(i=>!placed.includes(i)),TW=tray.clientWidth,TH=tray.clientHeight;
       if(!loose.length){const nx=duoNextButton();if(nx){const box=document.createElement('div');box.className='pz-finished';box.append(Object.assign(document.createElement('b'),{textContent:tray.dataset.empty}),nx);tray.append(box);fitNextButton(nx);return}}let sw=w*1.5*k,sh=h*1.5*k;
       // Sideways phone: the tray is a tall panel beside the painting, so the pieces lie in a loose grid (a row ran off its edges), a bit
