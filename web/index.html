@@ -4876,6 +4876,7 @@ void main() {
       'Shared puzzles open on the one with new pieces, red counts on the arrows show where the rest are, and NEXT takes you to the next one.',
       'ALL PUZZLES: your shared puzzles now show under IN PROGRESS too, with a SHARED badge. Tap one to jump straight in.',
       'Fixed: on a busy level results screen, BEST TIME SET could print on top of the world record line.',
+      'Troop tournaments take a break from December 20 until the New Year’s Tournament ends, so everyone plays that one together.',
       'Fixed: a card grabbed again while sliding back into place could get stuck in the air.',
       'Fixed: a quick flash when the next level starts, after the level results.',
       'Level results: the LEVEL CLEAR! sign now hangs under the card, so it fits 3- and 4-digit levels and never covers the monkey, and the card shows at full size again.',
@@ -5860,6 +5861,9 @@ void main() {
     const officialPrize=place=>T_OFFICIAL_PRIZES[place]||(place<=10?T_OFFICIAL_TOP10:T_OFFICIAL_TAKE_PART);
     const officialOn=()=>{try{return progress.settings.official!=='off'}catch{return true}};
     const officialNow=()=>tr.state?.official||null;
+    // No new troop tournament from 5 days (their length) before an official one starts until it ends (Paul 2026-12-17; the server
+    // enforces it too, tourney_create returns 'paused'): nothing overlaps it, everyone plays the official one. Running ones finish.
+    function troopPaused(){const o=officialNow(),S=o?Date.parse(o.starts_at):OFFICIAL.starts,E=o?Date.parse(o.ends_at):OFFICIAL.ends,n=tNow();return n>=S-5*864e5&&n<E}
     const officialClaimable=o=>!!o&&o.status==='finished'&&!o.claimed&&(o.my_status==='joined'||o.my_status==='left');
     // Keeps the server in step with the switch while the tournament is live (at most once a minute unless the player just flipped it).
     function officialSync(force=false){const o=officialNow();if(!o||o.status!=='live'||!lbReady||tr.officialBusy)return;const want=officialOn();if(want===(o.my_status==='joined'))return;
@@ -5878,12 +5882,13 @@ void main() {
         .catch(()=>null).finally(()=>{tr.loading=null});return tr.loading}
     window.__tourneyRefresh=refreshTourneys;
     function renderTourneyChip(){const chip=$('#homeTourney'),on=tourneysOn();$('#friendTourney').hidden=!on;if(!chip)return;const t=on?tourneyNow():null;
-      // No friend tournament to show: the official one (coming up, live, or finished and not collected) takes the chip.
-      {const o=on&&!t?officialNow():null,show=!!o&&(o.status!=='finished'||officialClaimable(o));chip.dataset.view=show?'official':'';
+      // No friend tournament to show: the official one (coming up, live, or finished and not collected) takes the chip. While it's live
+      // it also beats a friend tournament you're simply playing in (an invite or a result to collect still comes first), Paul 2026-12-17.
+      {const o0=on?officialNow():null,o=o0&&(!t||o0.status==='live'&&t.status==='live'&&t.my_status==='joined')?o0:null,show=!!o&&(o.status!=='finished'||officialClaimable(o));chip.dataset.view=show?'official':'';
         if(show){chip.hidden=false;chip.classList.toggle('call',o.status==='finished');const me=o.standings.find(x=>x.me),end=Date.parse(o.ends_at)-tNow();
           $('#homeTourneyText').textContent=o.status==='finished'?loc('New Year’s Tournament is over!'):o.status==='live'&&o.my_status==='joined'&&me?.points>0?loc('New Year’s Tournament · {0} of {1}',ordinal(me.place),o.players):loc('New Year’s Tournament');
           $('#homeTourneySub').textContent=o.status==='finished'?loc('TAP TO SEE WHO WON'):o.status==='soon'?loc('STARTS IN {0}',fmtLeft(Date.parse(o.starts_at)-tNow())):o.my_status==='joined'?loc('{0} PTS · {1} LEFT',me?.points??0,fmtLeft(end)):loc('TAP TO JOIN · {0} LEFT',fmtLeft(end));return}}
-      const offer=!t&&on&&!!tr.state&&fr.ids.size>0;chip.hidden=!t&&!offer;chip.classList.toggle('call',!!t&&(t.my_status==='invited'||t.status==='finished'));
+      const offer=!t&&on&&!!tr.state&&fr.ids.size>0&&!troopPaused();chip.hidden=!t&&!offer;chip.classList.toggle('call',!!t&&(t.my_status==='invited'||t.status==='finished'));
       if(offer){$('#homeTourneyText').textContent=loc('Challenge your friends!');$('#homeTourneySub').textContent=loc('START A TROOP TOURNAMENT');return}if(!t)return;
       const me=t.standings.find(x=>x.me),left=Date.parse(t.ends_at)-tNow();
       if(t.my_status==='invited'){$('#homeTourneyText').textContent=loc('{0} invited you to a tournament!',t.host.name);$('#homeTourneySub').textContent=loc('TAP TO JOIN · {0} LEFT',fmtLeft(left))}
@@ -5909,7 +5914,8 @@ void main() {
     function renderTourney(){const box=$('#tourneyBody');if(tr.picking)return renderTourneyPicker();if(tr.view==='official')return renderOfficial();const ts=tr.state?.tourneys||[],t=ts.find(x=>x.id===tr.view)||tourneyNow();tr.view=t?.id??null;
       if(!t){const intro=tEl('p','name-intro',loc('Challenge your friends to five days of Monkey Trubble. Play like you always do: every new level, puzzle piece and finished puzzle scores. The most points wins!'));
         box.replaceChildren(tEl('div','t-win',null),tEl('h2',null,loc('TROOP TOURNAMENT')),intro,tRules(),
-          tEl('div','t-actions'));box.querySelector('.t-win').append(tEl('div','t-cup','🏆'));box.querySelector('.t-actions').append(tBtn(loc('START ONE'),()=>{tr.picking=true;renderTourney()}),...officialNow()?[tBtn(loc('See the New Year’s Tournament'),()=>{tr.view='official';renderTourney()},false)]:[],tBtn(loc('Close'),closeTourney,false));
+          tEl('div','t-actions'));box.querySelector('.t-win').append(tEl('div','t-cup','🏆'));if(troopPaused())intro.textContent=loc('Troop tournaments take a break for the New Year’s Tournament. Everyone plays that one together, and troop tournaments are back when it ends.');
+        box.querySelector('.t-actions').append(...troopPaused()?[]:[tBtn(loc('START ONE'),()=>{tr.picking=true;renderTourney()})],...officialNow()?[tBtn(loc('See the New Year’s Tournament'),()=>{tr.view='official';renderTourney()},false)]:[],tBtn(loc('Close'),closeTourney,false));
         if(!tr.state)box.querySelector('.t-actions').prepend(tEl('p','t-wait',loc('Loading…')));return}
       const title=tEl('h2',null,loc('{0}’s Troop Tournament',t.host.name));title.id='tourneyTitle';const host=tEl('div','t-host',loc('Hosted by {0}',t.host.name));
       const clock=tEl('div','t-clock');clock.append(tEl('b',null,fmtLeft(Date.parse(t.ends_at)-tNow())),tEl('small',null,t.status==='live'?loc('LEFT TO PLAY'):loc('FINAL STANDINGS')));
@@ -5927,7 +5933,7 @@ void main() {
       else if(t.status==='finished'&&!t.claimed&&t.my_status==='joined')act.append(tBtn(loc('SEE WHO WON'),()=>claimTourney(t)));
       else if(t.status==='live'&&t.my_status==='joined')act.append(tBtn(loc('KEEP PLAYING'),closeTourney));
       if(t.status==='live'&&t.my_status==='joined'&&t.host.id===progress.player.id&&t.standings.length+(t.invited?.length||0)<8)act.append(tBtn(loc('Invite more friends'),()=>{tr.picking=true;tr.adding=t.id;renderTourney()},false));
-      if(!ts.some(x=>x.status==='live'&&x.my_status==='joined'))act.append(tBtn(loc('Start a new tournament'),()=>{tr.picking=true;tr.adding=null;renderTourney()},false));
+      if(!troopPaused()&&!ts.some(x=>x.status==='live'&&x.my_status==='joined'))act.append(tBtn(loc('Start a new tournament'),()=>{tr.picking=true;tr.adding=null;renderTourney()},false));
       act.append(tBtn(loc('Close'),closeTourney,false));parts.push(act);box.replaceChildren(...parts)}
     // The official tournament's sheet: countdown, the award monkey, the top 50 who scored (and you), prizes in the ticker, JOIN / leave.
     function renderOfficial(){const box=$('#tourneyBody'),o=officialNow(),act=tEl('div','t-actions');
@@ -5958,7 +5964,7 @@ void main() {
       const note=tEl('p','name-intro',loc(friends.length?'Up to 7 friends. Each one gets an invite and joins only if they say yes.':'Add friends on the 🏆 leaderboard’s FRIENDS tab first.'));
       const list=tEl('ul','t-pick'),max=t?8-taken.size:7;let picked=new Set();
       const go=tBtn(loc('START THE TOURNAMENT'),async()=>{if(!picked.size){note.textContent=loc(friends.length?'Pick at least one friend first.':'Add friends on the 🏆 leaderboard’s FRIENDS tab first.');haptic('cardBlocked');return}await sendPuzzleStats();const r=await lbCall('tourney_create',{...lbAuth(),p_friends:[...picked],p_name:loc('{0}’s Troop Tournament',progress.player.name),p_tourney:t?.id??null});
-        if(r?.status==='busy'){note.textContent=loc('You’re already in a tournament. Finish it first.');return}if(r?.status==='full'){note.textContent=loc('You started one in the last hour. Try again a little later.');return}if(r?.status!=='created'&&r?.status!=='added'){note.textContent=loc('Couldn’t start it. Try again in a moment.');return}
+        if(r?.status==='busy'){note.textContent=loc('You’re already in a tournament. Finish it first.');return}if(r?.status==='paused'){note.textContent=loc('Troop tournaments are paused until the New Year’s Tournament ends.');return}if(r?.status==='full'){note.textContent=loc('You started one in the last hour. Try again a little later.');return}if(r?.status!=='created'&&r?.status!=='added'){note.textContent=loc('Couldn’t start it. Try again in a moment.');return}
         tr.picking=false;tr.adding=null;tr.view=r.id;await refreshTourneys(true);renderTourney();haptic('pairCleared');playSound('comboSting',{volume:.55});setTimeout(()=>maybeAskReminders('invite'),900)});
       if(t)go.textContent=loc('SEND INVITES');go.style.opacity=.55;
       for(const f of friends){const lab=tEl('label');const cb=document.createElement('input');cb.type='checkbox';cb.onchange=()=>{if(cb.checked&&picked.size>=max){cb.checked=false;return}cb.checked?picked.add(f.id):picked.delete(f.id);go.style.opacity=picked.size?1:.55;haptic('cardFlip')};lab.append(cb,tAvatar(f.avatar),tEl('span',null,f.name));const li=tEl('li');li.append(lab);list.append(li)}

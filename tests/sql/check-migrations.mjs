@@ -195,4 +195,21 @@ ok(sa.ok&&sa.mine===8&&sa.total===12&&sa.last===false,'Ann: 8 of 12, not the las
 ok(sb.ok&&sb.mine===4&&sb.last===true,'Bob: 4 of 12, placed the last',sb);
 ok((await one(`select duo_claim_share($1,$2,$3) j`,[P.ann.id,P.ann.sec,d3])).j.ok===false,'claims once');
 ok((await one(`select duo_claim($1,$2,$3) r`,[P.bob.id,P.bob.sec,d3])).r===false,'old duo_claim agrees it was claimed');
+
+console.log('official lockout migration (2026-12-17)');
+try{await db.exec(readFileSync(M+'2026-12-17-official-lockout.sql','utf8'));ok(true,'applies')}catch(e){ok(false,'applies',e.message)}
+try{await db.exec(readFileSync(M+'2026-12-17-official-lockout.sql','utf8'));ok(true,'safe to run twice')}catch(e){ok(false,'run twice',e.message)}
+{const TC=async n=>(await one(`select tourney_create($1,$2,$3::uuid[]) j`,[P[n].id,P[n].sec,[n==='paul'?P.sam.id:P.paul.id]])).j;
+  const clear=async()=>{await q(`update tournaments set ends_at=now()-interval '1 minute' where not official`);await q(`update tournaments set created_at=now()-interval '2 hours' where not official`)};
+  const at=async(startIn,len)=>q(`update tournaments set starts_at=now()+($1||' hours')::interval, ends_at=now()+($2||' hours')::interval where official`,[String(startIn),String(startIn+len)]);
+  await clear();await at(24*6,24*7);ok((await TC('paul')).status==='created','6 days before the official start: friend tournaments start as normal');
+  await clear();await at(24*5-1,24*7);const ps=await TC('paul');ok(ps.status==='paused'&&ps.title==="New Year's Tournament"&&!!ps.until,'inside 5 days of the start: paused, with the title and end',ps);
+  await at(-1,24*7);ok((await TC('paul')).status==='paused','while it is live: paused');
+  await at(-24*7+1,24*7);ok((await TC('paul')).status==='paused','its last hour: still paused');
+  await clear();await at(-24*7-1,24*7);ok((await TC('paul')).status==='created','after it ends: open again, nothing to switch');
+  // A tournament already running: invites answered, the host can add friends, during the lockout.
+  await clear();await q(`update tournaments set created_at=now()-interval '2 hours' where not official`);const run=await TC('paul');await at(2,24*7);
+  ok((await one(`select tourney_answer($1,$2,$3,true) r`,[P.sam.id,P.sam.sec,run.id])).r==='joined','a running one: its invites can still be answered');
+  ok((await one(`select tourney_create($1,$2,$3::uuid[],null,$4) j`,[P.paul.id,P.paul.sec,[P.kaulin.id],run.id])).j.status==='added','a running one: the host can still add friends');
+  ok((await one(`select has_function_privilege('anon','public.tourney_create(uuid,text,uuid[],text,bigint)','execute') a`)).a,'anon can still call tourney_create');}
 console.log(fails?`${fails} failure(s)`:'all passed');process.exit(fails?1:0);

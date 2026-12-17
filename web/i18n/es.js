@@ -1496,4 +1496,7 @@ window.ES_TEXT={
   "Shared puzzles open on the one with new pieces, red counts on the arrows show where the rest are, and NEXT takes you to the next one.":"Los rompecabezas compartidos se abren en el que tiene piezas nuevas, los números rojos en las flechas muestran dónde están las demás y SIGUIENTE te lleva al próximo.",
   "ALL PUZZLES: your shared puzzles now show under IN PROGRESS too, with a SHARED badge. Tap one to jump straight in.":"TODOS LOS ROMPECABEZAS: tus rompecabezas compartidos ahora también aparecen en EN CURSO, con una etiqueta COMPARTIDOS. Toca uno para entrar directo.",
   "Fixed: on a busy level results screen, BEST TIME SET could print on top of the world record line.":"Arreglado: en una pantalla de resultados con mucha información, MEJOR TIEMPO MARCADO podía salir encima de la línea del récord mundial.",
+  "Troop tournaments take a break for the New Year’s Tournament. Everyone plays that one together, and troop tournaments are back when it ends.":"Los torneos de la tropa se toman un descanso por el Torneo de Año Nuevo. Todos jugamos ese juntos, y los torneos de la tropa vuelven cuando termine.",
+  "Troop tournaments are paused until the New Year’s Tournament ends.":"Los torneos de la tropa están en pausa hasta que termine el Torneo de Año Nuevo.",
+  "Troop tournaments take a break from December 20 until the New Year’s Tournament ends, so everyone plays that one together.":"Los torneos de la tropa se toman un descanso desde el 20 de diciembre hasta que termine el Torneo de Año Nuevo, para que todos juguemos ese juntos.",
 };

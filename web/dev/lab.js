@@ -200,6 +200,8 @@
       if (b.p_tourney != null) { const t = S.tourneys.find(x => x.id === b.p_tourney && x.host === p.id && tStatus(x) === 'live'); if (!t) return { status: 'gone' };
         for (const f of fs) if (tMembers(t).length < T_MAX && !S.members.some(m => m.t === t.id && m.player === f)) S.members.push({ t: t.id, player: f, status: 'invited', claimed: false });
         return { status: 'added', id: t.id } }
+      // 2026-12-17-official-lockout.sql: no new one from 5 days before the official tournament starts until it ends.
+      { const o = tOfficial(); if (now() >= o.starts - 5 * 864e5 && now() < o.ends) return { status: 'paused', until: iso(o.ends), title: o.name } }
       if (tMine(p.id).filter(x => tStatus(x) === 'live' && S.members.some(y => y.t === x.id && y.player === p.id && y.status === 'joined')).length >= T_OPEN_MAX) return { status: 'busy' };
       const t = { id: S.seq++, host: p.id, name: b.p_name || `${p.name}'s Troop Tournament`, starts: now(), ends: now() + T_DAYS * 864e5 };
       S.tourneys.push(t); const m = { t: t.id, player: p.id, status: 'invited', claimed: false }; S.members.push(m); tJoin(m);
