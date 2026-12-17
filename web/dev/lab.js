@@ -100,7 +100,8 @@
     // Totals minus the snapshot taken at JOIN. m.cur only moves on a sync made while the tournament is live (tTrack), so the
     // deadline freezes it: a sync after the end, or an offline catch-up posted late, changes nothing.
     const f = m.cur || { level: m.base_level, pz_placed: m.base_placed, pz_done: m.base_done };
-    const shared = S.pieces.filter(x => x.placed_by === p.id && x.placed >= m.joined && x.placed <= until).length;
+    // Shared pieces don't score in the official tournament (2026-12-17-official-lockout.sql).
+    const shared = t.official ? 0 : S.pieces.filter(x => x.placed_by === p.id && x.placed >= m.joined && x.placed <= until).length;
     const levels = Math.max(0, Math.min(f.level - m.base_level, 60 * T_DAYS)), pieces = Math.max(0, f.pz_placed - m.base_placed) + shared, puzzles = Math.max(0, f.pz_done - m.base_done);
     // Quality-scored levels (tourney_levels, 2026-12-04) count their own 5-20 points; any other level (older apps) counts +10.
     const qn = Math.min(m.lv_n | 0, 300), qp = Math.min(m.lv_pts | 0, 6000);

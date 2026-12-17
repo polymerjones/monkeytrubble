@@ -212,4 +212,13 @@ try{await db.exec(readFileSync(M+'2026-12-17-official-lockout.sql','utf8'));ok(t
   ok((await one(`select tourney_answer($1,$2,$3,true) r`,[P.sam.id,P.sam.sec,run.id])).r==='joined','a running one: its invites can still be answered');
   ok((await one(`select tourney_create($1,$2,$3::uuid[],null,$4) j`,[P.paul.id,P.paul.sec,[P.kaulin.id],run.id])).j.status==='added','a running one: the host can still add friends');
   ok((await one(`select has_function_privilege('anon','public.tourney_create(uuid,text,uuid[],text,bigint)','execute') a`)).a,'anon can still call tourney_create');}
+// Shared pieces: friend tournaments count them, the official one doesn't.
+{await q(`update tournaments set starts_at=now()-interval '1 hour', ends_at=now()+interval '6 days' where official`);
+  await OSET('sam',true);const sp=async()=>(await OS('sam')).official.standings.find(s=>s.me)?.points??0;const before=await sp();
+  const fs0=(await one(`select tourney_state($1,$2) j`,[P.sam.id,P.sam.sec])).j.tourneys.find(t=>t.status==='live'&&t.my_status==='joined');const fp=()=>one(`select tourney_state($1,$2) j`,[P.sam.id,P.sam.sec]).then(r=>r.j.tourneys.find(t=>t.id===fs0?.id)?.standings.find(s=>s.me)?.points??0);const fb=await fp();
+  await q(`select duo_invite($1,$2,$3,'together-4')`,[P.sam.id,P.sam.sec,P.paul.id]);const dd=(await one(`select id from duo_puzzles where a=$1 and b=$2 order by id desc limit 1`,[P.sam.id,P.paul.id])).id;
+  await q(`select duo_answer($1,$2,$3,true)`,[P.paul.id,P.paul.sec,dd]);await q(`insert into duo_pieces(duo,piece,found_by,found_level,placed_by,placed_at) values($1,0,$2,500,$2,now()+interval '1 second')`,[dd,P.sam.id]);
+  ok(await sp()===before,'a shared piece placed during the official tournament scores nothing there',{before,after:await sp()});
+  ok(!!fs0&&await fp()===fb+3,'the same piece scores +3 in a friend tournament',{fb,after:await fp(),has:!!fs0});}
+
 console.log(fails?`${fails} failure(s)`:'all passed');process.exit(fails?1:0);

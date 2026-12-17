@@ -5,6 +5,9 @@
 --
 -- Production compatibility: tourney_create is replaced with the same signature. A blocked start returns the new status 'paused'
 -- (with 'until' and 'title'); 1.1.9 explains it, older apps show their generic "Couldn't start it. Try again in a moment."
+-- Also (Paul 2026-12-17): shared puzzle pieces don't score in official tournaments (everyone gets the same fresh Christmas puzzle set
+-- there instead); they still score in friend tournaments, and shared puzzles still pay XP to the leaderboard score as before.
+-- tourney_points is replaced with the same signature.
 -- Run after 2026-12-15-official-tourney.sql. Safe to run twice.
 
 create or replace function public.tourney_create(p_id uuid, p_secret text, p_friends uuid[], p_name text default null, p_tourney bigint default null) returns json
@@ -40,3 +43,17 @@ begin
   foreach f in array ok loop insert into public.tournament_members (tourney, player) values (t.id, f) on conflict do nothing; end loop;
   return json_build_object('status', 'created', 'id', t.id);
 end $$;
+
+-- Shared pieces count in friend tournaments only.
+create or replace function public.tourney_points(m public.tournament_members, t public.tournaments)
+returns table (levels int, pieces int, puzzles int, points int) language sql stable security definer set search_path = public as $$
+  with x as (select
+    case when m.status = 'joined' then least(greatest(coalesce(m.cur_level, m.base_level) - m.base_level, 0), 300) else 0 end as lv,
+    case when m.status = 'joined' then greatest(coalesce(m.cur_placed, m.base_placed) - m.base_placed, 0)
+      + case when t.official then 0 else (select count(*)::int from public.duo_pieces d where d.placed_by = m.player and d.placed_at >= m.joined_at and d.placed_at < t.ends_at) end else 0 end as pc,
+    case when m.status = 'joined' then least(greatest(coalesce(m.cur_done, m.base_done) - m.base_done, 0), 60) else 0 end as pz,
+    case when m.status = 'joined' then least(m.lv_n, 300) else 0 end as qn,
+    case when m.status = 'joined' then least(m.lv_pts, 6000) else 0 end as qp)
+  select lv, pc, pz, greatest(lv - qn, 0) * 10 + qp + pc * 3 + pz * 25 + coalesce(m.banked, 0) from x
+$$;
+revoke all on function public.tourney_points(public.tournament_members, public.tournaments) from public, anon, authenticated;
