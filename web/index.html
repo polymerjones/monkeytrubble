@@ -663,6 +663,7 @@
     .pzg-mask{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}.pzg-mask i{background:#0b1a10;box-shadow:inset 0 0 0 1px #ffffff10}.pzg-mask i.on{background:none;box-shadow:none}
     .pzg-n{position:absolute;z-index:2;left:0;right:0;bottom:14px;text-align:center;font:400 .95rem/1 var(--display,'Lilita One',system-ui);text-shadow:0 1px 3px #000}
     .pzg-bar{position:absolute;z-index:2;left:6px;right:6px;bottom:6px;height:5px;border-radius:3px;background:#ffffff33}.pzg-bar i{display:block;height:100%;border-radius:3px;background:#8dffb0}
+    .pzg-shared{position:absolute;z-index:3;top:17px;left:4px;padding:1px 5px;border-radius:99px;background:#5fc8ff;color:#06202e;font:900 .42rem/1.3 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 1px 3px #0009}
     .pzg-t.next{box-shadow:0 0 0 2px #8dffb0,0 0 14px #8dffb066}
     .pzg-wait{position:absolute;z-index:3;top:18px;right:4px;padding:1px 6px;border-radius:99px;background:#ff5a5a;color:#fff;font:900 .56rem system-ui,sans-serif}
     .pzg-t.new{background:url(art/card-back-emblem.png) center 45%/62% auto no-repeat,repeating-linear-gradient(45deg,#0f2416 0 8px,#0b1c11 8px 16px);box-shadow:inset 0 0 0 2px #ffd84d33,inset 0 0 0 5px #08140c,inset 0 0 0 6px #ffd84d22,0 3px 8px #0008}
@@ -1224,6 +1225,9 @@
     #winOverlay .win-dialog{position:relative;width:min(420px,100%);height:100%;max-height:100dvh;box-sizing:border-box;margin:0;padding:calc(env(safe-area-inset-top) + 26px) 20px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;overflow-x:hidden;overflow-y:auto;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;animation:none;text-align:center}
     /* The results: one block (sideways it's centred on the card); in portrait it's not a box at all. */
     #winOverlay .win-body{display:contents}
+    /* Rows never squash when the screen is full (Paul 2026-12-17: BEST TIME SET drew over the world-record line, both crushed to 0px);
+       winGlide shrinks the card and the time instead, and it only sees the overflow if the rows keep their height. */
+    #winOverlay .win-body>*{flex-shrink:0}
     /* The NEW BEST! stamp is slammed on top of everything under the time, the record pill included (Paul 2026-11-18). */
     #winOverlay .win-time{position:relative;z-index:3}
     #winOverlay :is(.win-hero,#winTime){transition:height .42s cubic-bezier(.22,.8,.24,1),font-size .42s cubic-bezier(.22,.8,.24,1)}  /* winGlide's fit */
@@ -4870,6 +4874,8 @@ void main() {
     const RELEASE_NOTES={version:'1.1.9',lines:[
       'NEW: puzzle trophies! Finish puzzles to earn six trophies, from Puzzle Rookie to Puzzle Grandmaster. POLY hands them out, and they stay on your player card.',
       'Shared puzzles open on the one with new pieces, red counts on the arrows show where the rest are, and NEXT takes you to the next one.',
+      'ALL PUZZLES: your shared puzzles now show under IN PROGRESS too, with a SHARED badge. Tap one to jump straight in.',
+      'Fixed: on a busy level results screen, BEST TIME SET could print on top of the world record line.',
       'Fixed: a card grabbed again while sliding back into place could get stuck in the air.',
       'Fixed: a quick flash when the next level starts, after the level results.',
       'Level results: the LEVEL CLEAR! sign now hangs under the card, so it fits 3- and 4-digit levels and never covers the monkey, and the card shows at full size again.',
@@ -5430,7 +5436,7 @@ void main() {
       if(pz.mode==='mine'&&!pzLab&&!piecesWaiting()){const toShared=()=>{pz.mode='shared';pz.picking=false;duoUnseen=0;$('#pzGallery').hidden=true;if(duo.view)pz.n=duo.view.key;renderPuzzle()};
         if(sharedOn()&&sharedWaiting()>0)toShared();
         else{renderPzGallery();$('#pzGallery').hidden=false;$('#pzgList').scrollTop=0;
-          if(sharedOn())loadDuo().then(()=>{if(!$('#puzzleScreen').hidden&&pz.mode==='mine'&&!$('#pzGallery').hidden&&sharedWaiting()>0)toShared()})}}
+          if(sharedOn())loadDuo().then(()=>{if($('#puzzleScreen').hidden||pz.mode!=='mine'||$('#pzGallery').hidden)return;if(sharedWaiting()>0)toShared();else renderPzGallery()})}}
       if(!reduceMotion.matches){$('#puzzleScreen').animate([{opacity:0},{opacity:1}],{duration:220});$('#pzBoard').animate([{opacity:0,transform:'translateY(40px) scale(.92)'},{opacity:1,transform:'translateY(-4px) scale(1.01)',offset:.7},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'})}playSound('pickup',{volume:.2,rate:1.2})}
     function closePuzzle(){const el=$('#puzzleScreen');if(el.hidden||pzLab)return;pzDragEnd();pzClearLive();pzSweep();perf.state('mode',pz.modeBefore||'home');
       const done=()=>{el.hidden=true;syncBoardCovered();gcAccessPoint();renderPuzzleBadge();if(!pz.inGame)achHomeShown();if(pz.inGame&&pz.resume&&$('#home').classList.contains('hidden'))startClock();pz.inGame=pz.resume=false};if(reduceMotion.matches)return done();el.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=done}
@@ -5468,14 +5474,25 @@ void main() {
         b.setAttribute('aria-label',`${loc(e.name)}, ${s==='lock'?loc('LOCKED'):`${pl.length}/${PZ_N}`}`);
         b.onclick=()=>{if(s==='lock'){rejectTap(b);return}pz.n=e.key;$('#pzGallery').hidden=true;renderPuzzle();playSound('pickup',{volume:.2,rate:1.25});
           if(!reduceMotion.matches)$('#pzBoard').animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})};return b};
-      const sec=(title,items,note)=>{if(!items.length)return[];const h=document.createElement('div');h.className='pzg-sec';h.append(title);if(note)h.append(Object.assign(document.createElement('small'),{textContent:note}));
-        const g=document.createElement('div');g.className='pzg-grid';g.append(...items.map(tile));return[h,g]};
+      const sec=(title,items,note,extra=[])=>{if(!items.length&&!extra.length)return[];const h=document.createElement('div');h.className='pzg-sec';h.append(title);if(note)h.append(Object.assign(document.createElement('small'),{textContent:note}));
+        const g=document.createElement('div');g.className='pzg-grid';g.append(...items.map(tile),...extra);return[h,g]};
       const shown=PUZZLES.filter(e=>openKeys.has(e.key)||e.chapter),doneN=shown.filter(e=>st(e)==='done').length,cnt=a=>loc('{0} OF {1}',a.filter(e=>st(e)==='done').length,a.length);
       const prog=open.filter(e=>st(e)==='prog').sort((a,b)=>(b.key===next)-(a.key===next)),chapters=PUZZLES.filter(e=>e.chapter),seasonal=open.filter(e=>!e.chapter&&(e.when||e.seasonal)),special=open.filter(e=>!e.chapter&&!e.when&&!e.seasonal&&!e.series),militant=open.filter(e=>e.series==='militant'),patriots=open.filter(e=>e.series==='patriots');
       $('#pzGallery h2').textContent=loc('PUZZLES');$('#pzgBack span').textContent=loc('BACK');
       const wait=piecesWaiting();$('#pzgSub').textContent=loc('{0} OF {1} DONE',doneN,shown.length)+(wait?` · ${loc('🧩 {0} TO PLACE',wait)}`:'');
       {const sub=$('#pzgSub');sub.style.fontSize='';requestAnimationFrame(()=>{if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.48,.62*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`})}
-      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY')),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('MONKEY PATRIOTS'),patriots,cnt(patriots)),...sec(loc('MILITANT MONKEYS'),militant,cnt(militant)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
+      // Shared puzzles going (Paul 2026-12-17) sit in IN PROGRESS after your own, with a small SHARED badge; tap opens it in SHARED.
+      // The list comes from the last duo_state (loaded when the puzzle screen opens); the pieces shown are the ones seen placed when
+      // that puzzle was last opened (no spoilers: never more than are really placed), all dark if it hasn't been opened yet.
+      const sharedTile=d=>{const e=SHARED_ART.find(a=>a.key===d.art)||SHARED_ART[0],pl=duo.placedSeen?.[d.id]||[],n=Math.min(PZ_N,d.placed||0),b=document.createElement('button');b.className='pzg-t prog shared';b.type='button';
+        const img=document.createElement('img');img.src=`art/puzzles/thumb/${e.img}.jpg`;img.alt='';img.loading='lazy';img.decoding='async';const m=document.createElement('div');m.className='pzg-mask';for(let i=0;i<PZ_N;i++)m.append(Object.assign(document.createElement('i'),{className:pl.includes(i)?'on':''}));
+        const bar=document.createElement('div');bar.className='pzg-bar';bar.append(Object.assign(document.createElement('i'),{style:`width:${n/PZ_N*100}%`}));
+        b.append(img,m,Object.assign(document.createElement('div'),{className:'pzg-nm',textContent:loc(e.name)}),Object.assign(document.createElement('span'),{className:'pzg-shared',textContent:loc('SHARED')}),Object.assign(document.createElement('b'),{className:'pzg-n',textContent:`${n}/${PZ_N}`}),bar);
+        if(d.news>0)b.append(Object.assign(document.createElement('span'),{className:'pzg-wait',textContent:`+${d.news}`}));
+        b.setAttribute('aria-label',`${loc(e.name)}, ${loc('SHARED')}, ${loc('WITH {0} · {1}/{2}',d.partner?.name||'?',n,PZ_N)}`);
+        b.onclick=()=>{if(pzTurning||pz.drag)return;pz.mode='shared';pz.picking=false;duoUnseen=0;$('#pzGallery').hidden=true;renderPzMode();playSound('pickup',{volume:.2,rate:1.25});duoGo(d.id)};return b};
+      const shared=sharedOn()?duoList().filter(d=>d.status==='active').map(sharedTile):[];
+      list.replaceChildren(...sec(loc('IN PROGRESS'),prog,loc('TAP TO PLAY'),shared),...sec(loc('SEASONAL'),seasonal,cnt(seasonal)),...sec(loc('MONKEY PATRIOTS'),patriots,cnt(patriots)),...sec(loc('MILITANT MONKEYS'),militant,cnt(militant)),...sec(loc('CHAPTERS'),chapters,cnt(chapters)),...sec(loc('SPECIALS'),special,cnt(special)))}
     function openPzGallery(){pzDragEnd();pzClearLive();renderPzGallery();const g=$('#pzGallery');g.hidden=false;$('#pzgList').scrollTop=0;playSound('pickup',{volume:.18,rate:1.1});if(!reduceMotion.matches)g.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}
     function pzSub(ch,k){const sub=$('#pzSub');sub.textContent=pz.mode==='shared'&&duo.state?.duo?loc('WITH {0} · {1}/{2}',duo.state.duo.partner.name,k,PZ_N):`${loc(ch.name)} · ${k}/${PZ_N}`;sub.style.fontSize='';if(sub.scrollWidth>sub.clientWidth)sub.style.fontSize=`${Math.max(.5,.72*.96*sub.clientWidth/sub.scrollWidth).toFixed(3)}rem`}
     // The frame: ghost places for the missing pieces, the placed ones, the full painting (shown when finished) and the finished stamp.
@@ -5759,7 +5776,7 @@ void main() {
         if(pz.toNews){pz.toNews=false;const cur=list.find(d=>d.id===st?.duo?.id);let best=null;for(const d of list)if((d.news||0)>(best?.news||0))best=d;
           if(best&&best.id!==cur?.id&&best.news>(cur?.news||0)&&!pz.picking){if(cur?.news)(duo.carry??={})[cur.id]=cur.news;st=await ask(best.id)}}
         if(duo.carry&&st?.duo)delete duo.carry[st.duo.id];
-        duo.state=st;duo.claiming=false;duo.view=duoView(st);if(duo.view){pz.duo=st.duo.id;if(pz.mode==='shared')pz.n=duo.view.key}
+        duo.state=st;duo.claiming=false;duo.view=duoView(st);if(duo.view){pz.duo=st.duo.id;(duo.placedSeen??={})[st.duo.id]=duo.view.placed[duo.view.key];if(pz.mode==='shared')pz.n=duo.view.key}
         if(fr.news){const rest=(st?.duos||[]).filter(d=>d.news>0&&d.id!==st?.duo?.id).length;fr.news.duo_news=rest;if(st)fr.news.duo_invites=(st.invites||[]).length;if(!rest&&fr.news.duo)fr.news.duo={...fr.news.duo,found:0,placed:0,done:false}}
         renderPuzzleBadge();renderLeadersBadge();return st}).catch(()=>null).finally(()=>{duo.loading=null});return duo.loading}
     function renderPzMode(){const on=sharedOn();$('#pzMode').hidden=!on;$('#puzzleScreen').classList.toggle('has-mode',on);for(const b of document.querySelectorAll('#pzMode [role=tab]'))b.setAttribute('aria-selected',String(b.dataset.mode===pz.mode));
