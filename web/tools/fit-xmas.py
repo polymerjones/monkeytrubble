@@ -15,6 +15,7 @@ out=sys.argv[1];frames=json.load(open('tools/puzzle-frames.json'));SRC='../sourc
 for key,f in frames.items():
     if key.startswith('_'):continue
     name='xmas-'+os.path.splitext(os.path.basename(key))[0]
+    if 'codex' in f and not os.path.exists(SRC+f['codex']):print(f'{name}: skipped, {f["codex"]} is missing',file=sys.stderr);continue
     if 'codex' in f and 'zoom' not in f:
         im=Image.open(SRC+f['codex']).convert('RGB');w,h=im.size;H=round(w*16/9)
         if H<=h:y=h-H;im=im.crop((0,y,w,y+H))

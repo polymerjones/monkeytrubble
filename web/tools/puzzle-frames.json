@@ -28,10 +28,18 @@
   "codex": "puzzles/xmas/caulin-plushie.png"
  },
  "seasons/christmas/cards/dusky-leaf-monkey.jpg": {
-  "codex": "puzzles/xmas/dusky-leaf-monkey.png"
+  "zoom": 1.243,
+  "cx": 0.5,
+  "bottom": 1,
+  "codex": "puzzles/xmas/dusky-leaf-monkey.png",
+  "tuned": "Claude 2026-12-17 (Paul: too much headroom; hat/head top ~7% below the frame top)"
  },
  "seasons/christmas/cards/gibbon.jpg": {
-  "codex": "puzzles/xmas/gibbon.png"
+  "zoom": 1.207,
+  "cx": 0.5,
+  "bottom": 1,
+  "codex": "puzzles/xmas/gibbon.png",
+  "tuned": "Claude 2026-12-17 (Paul: too much headroom; hat/head top ~7% below the frame top)"
  },
  "seasons/christmas/cards/golden-lion-tamarin.jpg": {
   "codex": "puzzles/xmas/golden-lion-tamarin.png"
@@ -43,16 +51,32 @@
   "codex": "puzzles/xmas/mountain-gorilla.png"
  },
  "seasons/christmas/cards/night-monkey.jpg": {
-  "codex": "puzzles/xmas/night-monkey.png"
+  "zoom": 1.277,
+  "cx": 0.5,
+  "bottom": 1,
+  "codex": "puzzles/xmas/night-monkey.png",
+  "tuned": "Claude 2026-12-17 (Paul: too much headroom; hat/head top ~7% below the frame top)"
  },
  "seasons/christmas/cards/pygmy-marmoset.jpg": {
-  "codex": "puzzles/xmas/pygmy-marmoset.png"
+  "zoom": 1.312,
+  "cx": 0.5,
+  "bottom": 1,
+  "codex": "puzzles/xmas/pygmy-marmoset.png",
+  "tuned": "Claude 2026-12-17 (Paul: too much headroom; hat/head top ~7% below the frame top)"
  },
  "seasons/christmas/cards/red-shanked-douc.jpg": {
-  "codex": "puzzles/xmas/red-shanked-douc.png"
+  "zoom": 1.14,
+  "cx": 0.5,
+  "bottom": 1,
+  "codex": "puzzles/xmas/red-shanked-douc.png",
+  "tuned": "Claude 2026-12-17 (Paul: too much headroom; hat/head top ~7% below the frame top)"
  },
  "seasons/christmas/cards/slow-loris.jpg": {
-  "codex": "puzzles/xmas/slow-loris.png"
+  "zoom": 1.249,
+  "cx": 0.5,
+  "bottom": 1,
+  "codex": "puzzles/xmas/slow-loris.png",
+  "tuned": "Claude 2026-12-17 (Paul: too much headroom; hat/head top ~7% below the frame top)"
  },
  "seasons/christmas/cards/squirrel-monkey.jpg": {
   "codex": "puzzles/xmas/squirrel-monkey.png"
@@ -61,6 +85,10 @@
   "codex": "puzzles/xmas/sumatran-orangutan.png"
  },
  "seasons/christmas/cards/woolly-monkey.jpg": {
-  "codex": "puzzles/xmas/woolly-monkey.png"
+  "zoom": 1.181,
+  "cx": 0.5,
+  "bottom": 1,
+  "codex": "puzzles/xmas/woolly-monkey.png",
+  "tuned": "Claude 2026-12-17 (Paul: too much headroom; hat/head top ~7% below the frame top)"
  }
 }

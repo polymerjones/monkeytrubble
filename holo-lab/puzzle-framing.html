@@ -84,7 +84,8 @@ const st={picks:JSON.parse(localStorage.getItem(KEY)||'{}'),sel:null,imgs:{},sky
 const save=()=>localStorage.setItem(KEY,JSON.stringify(st.picks));
 const load=k=>st.imgs[k]||(st.imgs[k]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=srcOf(k)}));
 const preset=(img,p)=>p==='B'?{zoom:1,cx:.5,bottom:1}:{zoom:+(img.naturalWidth/(img.naturalHeight*9/16)).toFixed(3),cx:.5,bottom:1};
-const base=(k,img)=>CODEX.has(k)?{zoom:1,cx:.5,bottom:1}:preset(img,PICKS[k]||'A');
+const saved=k=>{const f=st.json?.[`seasons/christmas/cards/${k}.jpg`];return f&&f.zoom!=null?{zoom:f.zoom,cx:f.cx,bottom:f.bottom}:null};
+const base=(k,img)=>saved(k)||(CODEX.has(k)?{zoom:1,cx:.5,bottom:1}:preset(img,PICKS[k]||'A'));
 const frameOf=(k,img)=>({...base(k,img),...st.picks[k]});
 function clamp(f,img){const W=img.naturalWidth,H=img.naturalHeight;f.zoom=Math.max(1,Math.min(3,f.zoom));const w=W/f.zoom,h=w*16/9;
   // The frame stays on the picture across and at the bottom; above it may run into sky, at most 45% of the picture's height.
@@ -129,6 +130,8 @@ $('#showAll').onclick=()=>{st.showAll=true;$('#showAll').classList.add('on');$('
 for(const [id,cls] of [['#tGrid','no-grid'],['#tName','no-name'],['#tSky','no-sky']])$(id).onclick=()=>{document.body.classList.toggle(cls);$(id).classList.toggle('on')};
 $('#copy').onclick=async()=>{const out={};for(const k of new Set([...Object.keys(PICKS),...Object.keys(st.picks)])){const img=await load(k);out[`seasons/christmas/cards/${k}.jpg`]={...frameOf(k,img),...(CODEX.has(k)?{codex:`puzzles/xmas/${k}.png`}:{}),...(st.picks[k]?{tuned:'Paul '+new Date().toISOString().slice(0,10)}:{})}}
   const txt=JSON.stringify(out,null,1);$('#out').value=txt;try{await navigator.clipboard.writeText(txt);$('#copy').textContent='COPIED ✓';setTimeout(()=>$('#copy').textContent='COPY FRAMES',1500)}catch{$('#out').select()}};
+// Start from the frames already saved in web/tools/puzzle-frames.json (what the game has now).
+fetch('../web/tools/puzzle-frames.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{st.json=j;buildList()}).catch(()=>{});
 if(location.hash)st.sel=decodeURIComponent(location.hash.slice(1));
 buildList();
 </script>
