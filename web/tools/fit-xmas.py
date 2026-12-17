@@ -1,6 +1,6 @@
 # fit-xmas.py OUTDIR: the New Year's Tournament puzzle set (Paul 2026-12-17) as 9:16 JPEGs named xmas-<card>.jpg, from
 # web/tools/puzzle-frames.json: Paul's frames (zoom, cx, bottom) cut from the full-size Christmas cards, and the Codex 9:16
-# extensions (source/art/puzzles/xmas/<card>.png) fitted to exactly 9:16 (a taller one keeps 30% of the extra height on top, a
+# extensions (source/art/puzzles/xmas/<card>.png), framed by Paul in the lab like the rest (no frame yet: fitted to exactly 9:16 (a taller one keeps 30% of the extra height on top, a
 # wider one is cut evenly at the sides). Run from web/.
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -15,12 +15,12 @@ out=sys.argv[1];frames=json.load(open('tools/puzzle-frames.json'));SRC='../sourc
 for key,f in frames.items():
     if key.startswith('_'):continue
     name='xmas-'+os.path.splitext(os.path.basename(key))[0]
-    if 'codex' in f:
+    if 'codex' in f and 'zoom' not in f:
         im=Image.open(SRC+f['codex']).convert('RGB');w,h=im.size;H=round(w*16/9)
         if H<=h:y=round((h-H)*.3);im=im.crop((0,y,w,y+H))
         else:W=round(h*9/16);x=(w-W)//2;im=im.crop((x,0,x+W,h))
     else:
-        im=Image.open(SRC+key).convert('RGB');W,H=im.size;w=W/f['zoom'];h=w*16/9;x=f['cx']*W-w/2;y=f['bottom']*H-h
+        im=Image.open(SRC+(f.get('codex') or key)).convert('RGB');W,H=im.size;  # a framed Codex card is framed on the extensionw=W/f['zoom'];h=w*16/9;x=f['cx']*W-w/2;y=f['bottom']*H-h
         if -2<y<0:h+=y;w=h*9/16;x=f['cx']*W-w/2;y=0  # rounding: a full-height frame
         if y<0:  # headroom: the lab's sky above the picture, the picture's top 60px faded in over it
             add=round(-y);sk=sky(im);tall=Image.new('RGB',(W,H+add));tall.paste(sk.crop((0,H-add,W,H)),(0,0));tall.paste(im,(0,add))

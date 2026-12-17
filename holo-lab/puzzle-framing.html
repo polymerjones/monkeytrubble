@@ -52,7 +52,7 @@
   <div class="list" id="list"></div>
 </aside>
 <main class="stage">
-  <div class="fmt"><div class="view" id="big"><canvas width="405" height="720"></canvas><div class="grid"></div><div class="nameBar" id="nameBar"></div><div class="skyLine" id="skyLine"></div></div><small>PUZZLE (9:16) · drag to move · scroll to zoom</small></div>
+  <div class="fmt"><div class="view" id="big"><canvas width="405" height="720"></canvas><div class="grid"></div><div class="nameBar" id="nameBar"></div><div class="skyLine" id="skyLine"></div></div><small id="bigCap">PUZZLE (9:16) · drag to move · scroll to zoom</small></div>
   <div class="fmt"><div class="view" id="tile"><canvas width="135" height="240"></canvas></div><small>GALLERY TILE</small></div>
 </main>
 <aside class="side right">
@@ -75,12 +75,16 @@ const $=s=>document.querySelector(s),DIR='../source/art/seasons/christmas/cards/
 const ALL=['aye-aye','bald-uakari','black-and-white-ruffed-lemur','black-howler-monkey','blue-eyed-black-lemur','bonobo','bornean-orangutan','capuchin','caulin-plushie','celebes-crested-macaque','central-american-squirrel-monkey','chimpanzee','common-chimpanzee','coquerels-sifaka','crowned-lemur','dusky-leaf-monkey','emperor-tamarin','francois-langur','gelada','geoffroys-spider-monkey','geoffroys-tamarin','gibbon','golden-bamboo-lemur','golden-lion-tamarin','golden-snub-nosed-monkey','gorilla','hamadryas-baboon','heliconia','howler-monkey','indri','japanese-macaque','lion-tailed-macaque','long-tailed-macaque','mandrill','mangabey','mantled-guereza','mantled-howler','monkey-patriot','mountain-gorilla','night-monkey','northern-plains-gray-langur','olive-baboon','parade-patriot','proboscis-monkey','pygmy-marmoset','red-colobus','red-howler','red-ruffed-lemur','red-shanked-douc','ring-tailed-lemur','siamang','silky-sifaka','silvered-langur','silvery-gibbon','slow-loris','spider-monkey','squirrel-monkey','sumatran-orangutan-2','sumatran-orangutan','verreauxs-sifaka','vervet-monkey','white-faced-capuchin','white-faced-saki','woolly-monkey','yellow-baboon','yellow-cheeked-gibbon','yunnan-snub-nosed-monkey'];
 // Paul's 17 (2026-12-17 contact sheet) and where each starts: B (headroom) for the tight ones, A (crop) for the rest.
 const PICKS={capuchin:'A','caulin-plushie':'A',chimpanzee:'B','dusky-leaf-monkey':'B',gelada:'A','geoffroys-spider-monkey':'A',gibbon:'B','golden-lion-tamarin':'B',heliconia:'A','mountain-gorilla':'B','night-monkey':'A','pygmy-marmoset':'A','red-shanked-douc':'B','slow-loris':'B','squirrel-monkey':'B','sumatran-orangutan':'B','woolly-monkey':'B'};
+// The 13 Paul sent to Codex (2026-12-17): framed on Codex's taller 9:16-ish extension (source/art/puzzles/xmas/<card>.png), which
+// already has real background above and below, so there's room to move without the generated sky.
+const CODEX=new Set(['caulin-plushie','dusky-leaf-monkey','gibbon','golden-lion-tamarin','heliconia','mountain-gorilla','night-monkey','pygmy-marmoset','red-shanked-douc','slow-loris','squirrel-monkey','sumatran-orangutan','woolly-monkey']);
+const srcOf=k=>CODEX.has(k)?`../source/art/puzzles/xmas/${k}.png`:DIR+k+'.jpg';
 const nice=k=>k.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 const st={picks:JSON.parse(localStorage.getItem(KEY)||'{}'),sel:null,imgs:{},sky:{},showAll:false};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(st.picks));
-const load=k=>st.imgs[k]||(st.imgs[k]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=DIR+k+'.jpg'}));
+const load=k=>st.imgs[k]||(st.imgs[k]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=srcOf(k)}));
 const preset=(img,p)=>p==='B'?{zoom:1,cx:.5,bottom:1}:{zoom:+(img.naturalWidth/(img.naturalHeight*9/16)).toFixed(3),cx:.5,bottom:1};
-const base=(k,img)=>preset(img,PICKS[k]||'A');
+const base=(k,img)=>CODEX.has(k)?{zoom:1,cx:.5,bottom:1}:preset(img,PICKS[k]||'A');
 const frameOf=(k,img)=>({...base(k,img),...st.picks[k]});
 function clamp(f,img){const W=img.naturalWidth,H=img.naturalHeight;f.zoom=Math.max(1,Math.min(3,f.zoom));const w=W/f.zoom,h=w*16/9;
   // The frame stays on the picture across and at the bottom; above it may run into sky, at most 45% of the picture's height.
@@ -102,7 +106,7 @@ function draw(cv,k,img,f){const W=img.naturalWidth,H=img.naturalHeight,w=W/f.zoo
     t.globalCompositeOperation='destination-in';t.fillStyle=gr;t.fillRect(0,0,tmp.width,tmp.height);g.drawImage(tmp,0,sh*s)}
   else g.drawImage(img,x,y,w,h,0,0,cv.width,cv.height);return y<0?-y/h:0}
 async function render(){const k=st.sel;if(!k)return;const img=await load(k),f=frameOf(k,img),sky=draw($('#big canvas'),k,img,f);draw($('#tile canvas'),k,img,f);
-  $('#skyLine').style.top=`${sky*100}%`;$('#skyLine').hidden=!sky;$('#nameBar').textContent=nice(k);$('#title').textContent=nice(k);
+  $('#skyLine').style.top=`${sky*100}%`;$('#skyLine').hidden=!sky;$('#nameBar').textContent=nice(k);$('#bigCap').textContent=`PUZZLE (9:16) · ${CODEX.has(k)?'framed on the Codex extension':'framed on the original card'} · drag to move · scroll to zoom`;$('#title').textContent=nice(k);
   for(const i of document.querySelectorAll('#sliders input')){i.value=f[i.dataset.k];i.nextElementSibling.textContent=(+f[i.dataset.k]).toFixed(3)}
   const it=document.querySelector(`.item[data-k="${k}"]`);if(it){draw(it.querySelector('canvas'),k,img,f);it.querySelector('.tag').className='tag'+(st.picks[k]?' changed':'')}}
 async function edit(patch){const k=st.sel,img=await load(k);st.picks[k]=clamp({...frameOf(k,img),...patch},img);save();render()}
@@ -123,7 +127,7 @@ $('#reset').onclick=()=>{delete st.picks[st.sel];save();render()};
 $('#showPicks').onclick=()=>{st.showAll=false;$('#showPicks').classList.add('on');$('#showAll').classList.remove('on');buildList()};
 $('#showAll').onclick=()=>{st.showAll=true;$('#showAll').classList.add('on');$('#showPicks').classList.remove('on');buildList()};
 for(const [id,cls] of [['#tGrid','no-grid'],['#tName','no-name'],['#tSky','no-sky']])$(id).onclick=()=>{document.body.classList.toggle(cls);$(id).classList.toggle('on')};
-$('#copy').onclick=async()=>{const out={};for(const k of new Set([...Object.keys(PICKS),...Object.keys(st.picks)])){const img=await load(k);out[`seasons/christmas/cards/${k}.jpg`]={...frameOf(k,img),...(st.picks[k]?{tuned:'Paul '+new Date().toISOString().slice(0,10)}:{})}}
+$('#copy').onclick=async()=>{const out={};for(const k of new Set([...Object.keys(PICKS),...Object.keys(st.picks)])){const img=await load(k);out[`seasons/christmas/cards/${k}.jpg`]={...frameOf(k,img),...(CODEX.has(k)?{codex:`puzzles/xmas/${k}.png`}:{}),...(st.picks[k]?{tuned:'Paul '+new Date().toISOString().slice(0,10)}:{})}}
   const txt=JSON.stringify(out,null,1);$('#out').value=txt;try{await navigator.clipboard.writeText(txt);$('#copy').textContent='COPIED ✓';setTimeout(()=>$('#copy').textContent='COPY FRAMES',1500)}catch{$('#out').select()}};
 if(location.hash)st.sel=decodeURIComponent(location.hash.slice(1));
 buildList();
