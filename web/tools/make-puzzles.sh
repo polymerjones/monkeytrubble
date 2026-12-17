@@ -63,6 +63,9 @@ done
 for f in "$EXTRA"/warvet/IMG_*.png; do [ -f "$f" ] || continue; n=$(basename "$f" .png); build "$f" "mm-${n#IMG_}"; done
 # Paul's New Year's Champion painting (2:3): a puzzle from the end of the New Year's Tournament (Specials).
 cut916 "../source/art/champion/champ-ny2027.png" ny-champ
+# New Year's Tournament set (Paul 2026-12-17): 17 Christmas cards, unlocked when the tournament starts. tools/fit-xmas.py cuts them
+# to 9:16 from tools/puzzle-frames.json (Paul's 4 frames, 13 Codex extensions in ../source/art/puzzles/xmas).
+python3 tools/fit-xmas.py "$TMP" >/dev/null && for f in "$TMP"/xmas-*.jpg; do n=$(basename "$f" .jpg); case "$n" in xmas-scene-*|xmas-patriot-*) continue;; esac; build "$f" "$n"; done
 # The welcome card's black-and-white painting.
 sips -s format jpeg -s formatOptions 60 -z 640 360 -m "/System/Library/ColorSync/Profiles/Generic Gray Profile.icc" "$SRC/ch1_thebridgebg.png" --out art/puzzles/announce-bw.jpg >/dev/null
 # Gallery thumbnails (ALL PUZZLES, Paul 2026-12-03): 180x320, so the gallery doesn't decode 30 full paintings.
