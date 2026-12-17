@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puzzle Framing</title>
+<style>
+  :root{--bg:#0b1a10;--panel:#122a19;--line:#24502f;--text:#eaf6ea;--dim:#9dbca4;--gold:#ffd84d;--accent:#7dff9a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,sans-serif;height:100vh;display:grid;grid-template-columns:260px 1fr 300px;overflow:hidden}
+  h1{font-size:15px;letter-spacing:.12em;margin:0 0 6px;color:var(--gold)}
+  h2{font-size:12px;letter-spacing:.14em;color:var(--dim);margin:18px 0 8px;font-weight:700}
+  a{color:var(--gold)}
+  .side{background:var(--panel);border-right:1px solid var(--line);padding:14px;overflow:auto}
+  .side.right{border-right:0;border-left:1px solid var(--line)}
+  button{font:inherit;color:var(--text);background:#1b3a24;border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:#06210f;border-color:var(--accent);font-weight:700}
+  .big{width:100%;padding:10px;font-weight:800;letter-spacing:.08em;background:var(--gold);color:#3b2600;border-color:var(--gold)}
+  .list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .item{position:relative;padding:0;border-radius:8px;overflow:hidden;aspect-ratio:9/16;background:#000}
+  .item canvas{width:100%;height:100%;display:block}
+  .item.sel{outline:3px solid var(--gold);outline-offset:-3px}
+  .item .tag{position:absolute;left:3px;top:3px;font-size:10px;padding:1px 5px;border-radius:6px;background:#000a;color:var(--dim)}
+  .item .tag.changed{color:#ff9be8}
+  .stage{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;padding:20px;background:radial-gradient(circle at 50% 40%,#1d4a2a,#06120a 70%);overflow:auto}
+  .fmt{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .fmt small{color:var(--dim);letter-spacing:.12em;font-weight:700;font-size:11px}
+  .view{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #f1cf6b,0 14px 30px #000c;cursor:grab;touch-action:none;user-select:none}
+  .view.dragging{cursor:grabbing}
+  .view canvas{display:block}
+  .grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(90deg,#fff6 1px,transparent 1px),linear-gradient(#fff6 1px,transparent 1px);background-size:33.333% 100%,100% 25%}
+  .nameBar{position:absolute;left:0;right:0;top:0;height:9%;pointer-events:none;background:linear-gradient(#000b,#0000);color:#fff;font:800 11px system-ui;padding:6px 8px;letter-spacing:.06em}
+  .skyLine{position:absolute;left:0;right:0;border-top:2px dashed #7fd3ffcc;pointer-events:none}
+  .skyLine[hidden]{display:none}
+  body.no-grid .grid,body.no-name .nameBar,body.no-sky .skyLine{display:none}
+  .row{display:grid;grid-template-columns:62px 1fr 48px;gap:8px;align-items:center;margin:6px 0}
+  .row span{color:var(--dim);font-size:12px}
+  .row output{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  textarea{width:100%;height:170px;background:#06120a;color:#bfe9c8;border:1px solid var(--line);border-radius:8px;font:11px/1.35 ui-monospace,Menlo,monospace;padding:8px}
+  .note{color:var(--dim);font-size:12px}
+  .toggle{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<aside class="side">
+  <h1>PUZZLE FRAMING</h1>
+  <p class="note" style="margin:0 0 8px"><a href="./">← Holo Lab</a> · <a href="framing.html">Card framing</a> · <a href="puzzles.html">Puzzle names</a></p>
+  <p class="note">The New Year's Tournament puzzle set, each framed 9:16 from its full-size Christmas card. Zoom out past the top of the picture and snowy sky fills in (headroom). Pink = changed by you.</p>
+  <div class="toggle"><button id="showPicks" class="on">Paul's picks</button><button id="showAll">All Christmas cards</button></div>
+  <div class="list" id="list"></div>
+</aside>
+<main class="stage">
+  <div class="fmt"><div class="view" id="big"><canvas width="405" height="720"></canvas><div class="grid"></div><div class="nameBar" id="nameBar"></div><div class="skyLine" id="skyLine"></div></div><small>PUZZLE (9:16) · drag to move · scroll to zoom</small></div>
+  <div class="fmt"><div class="view" id="tile"><canvas width="135" height="240"></canvas></div><small>GALLERY TILE</small></div>
+</main>
+<aside class="side right">
+  <h2 id="title">—</h2>
+  <div id="sliders"></div>
+  <div class="toggle" style="margin-top:8px"><button data-preset="A">A · crop (fill height)</button><button data-preset="B">B · headroom (full width)</button><button id="reset">Reset</button></div>
+  <h2>SHOW</h2>
+  <div class="toggle"><button id="tGrid" class="on">Piece grid</button><button id="tName" class="on">Name bar</button><button id="tSky" class="on">Where the sky starts</button></div>
+  <h2>OUTPUT</h2>
+  <p class="note">COPY FRAMES gives Claude the frames for every picked card (yours and the starting ones), to bake into the puzzles.</p>
+  <button class="big" id="copy">COPY FRAMES</button>
+  <textarea id="out" readonly></textarea>
+</aside>
+<script>
+// Puzzle Framing (2026-12-17, the New Year's Tournament set): a 9:16 frame on each full-size Christmas card. Frame = zoom (source
+// width / frame width, 1 = full width), cx (frame centre across, 0-1) and bottom (frame bottom, 0-1 of the source height). A frame
+// taller than the picture's room above gets sky: each column's colour from the picture's top rows, blurred, a soft seam, light snow.
+// web/tools/bake-puzzle-frames.py does the same when it bakes source/art/puzzles/xmas/*.jpg. Changes live in localStorage.
+const $=s=>document.querySelector(s),DIR='../source/art/seasons/christmas/cards/',KEY='puzzleFraming.v1';
+const ALL=['aye-aye','bald-uakari','black-and-white-ruffed-lemur','black-howler-monkey','blue-eyed-black-lemur','bonobo','bornean-orangutan','capuchin','caulin-plushie','celebes-crested-macaque','central-american-squirrel-monkey','chimpanzee','common-chimpanzee','coquerels-sifaka','crowned-lemur','dusky-leaf-monkey','emperor-tamarin','francois-langur','gelada','geoffroys-spider-monkey','geoffroys-tamarin','gibbon','golden-bamboo-lemur','golden-lion-tamarin','golden-snub-nosed-monkey','gorilla','hamadryas-baboon','heliconia','howler-monkey','indri','japanese-macaque','lion-tailed-macaque','long-tailed-macaque','mandrill','mangabey','mantled-guereza','mantled-howler','monkey-patriot','mountain-gorilla','night-monkey','northern-plains-gray-langur','olive-baboon','parade-patriot','proboscis-monkey','pygmy-marmoset','red-colobus','red-howler','red-ruffed-lemur','red-shanked-douc','ring-tailed-lemur','siamang','silky-sifaka','silvered-langur','silvery-gibbon','slow-loris','spider-monkey','squirrel-monkey','sumatran-orangutan-2','sumatran-orangutan','verreauxs-sifaka','vervet-monkey','white-faced-capuchin','white-faced-saki','woolly-monkey','yellow-baboon','yellow-cheeked-gibbon','yunnan-snub-nosed-monkey'];
+// Paul's 17 (2026-12-17 contact sheet) and where each starts: B (headroom) for the tight ones, A (crop) for the rest.
+const PICKS={capuchin:'A','caulin-plushie':'A',chimpanzee:'B','dusky-leaf-monkey':'B',gelada:'A','geoffroys-spider-monkey':'A',gibbon:'B','golden-lion-tamarin':'B',heliconia:'A','mountain-gorilla':'B','night-monkey':'A','pygmy-marmoset':'A','red-shanked-douc':'B','slow-loris':'B','squirrel-monkey':'B','sumatran-orangutan':'B','woolly-monkey':'B'};
+const nice=k=>k.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const st={picks:JSON.parse(localStorage.getItem(KEY)||'{}'),sel:null,imgs:{},sky:{},showAll:false};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st.picks));
+const load=k=>st.imgs[k]||(st.imgs[k]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=DIR+k+'.jpg'}));
+const preset=(img,p)=>p==='B'?{zoom:1,cx:.5,bottom:1}:{zoom:+(img.naturalWidth/(img.naturalHeight*9/16)).toFixed(3),cx:.5,bottom:1};
+const base=(k,img)=>preset(img,PICKS[k]||'A');
+const frameOf=(k,img)=>({...base(k,img),...st.picks[k]});
+function clamp(f,img){const W=img.naturalWidth,H=img.naturalHeight;f.zoom=Math.max(1,Math.min(3,f.zoom));const w=W/f.zoom,h=w*16/9;
+  // The frame stays on the picture across and at the bottom; above it may run into sky, at most 45% of the picture's height.
+  f.cx=Math.max(w/2/W,Math.min(1-w/2/W,f.cx));f.bottom=Math.min(1,Math.max(f.bottom,h/H-.45));
+  for(const k of ['zoom','cx','bottom'])f[k]=+f[k].toFixed(3);return f}
+// The sky for a picture: as tall as the picture, built once (column colours from the top 40 rows, blurred, light snow).
+function skyOf(k,img){if(st.sky[k])return st.sky[k];const W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const row=document.createElement('canvas');row.width=W;row.height=1;row.getContext('2d').drawImage(img,0,0,W,40,0,0,W,1);
+  g.drawImage(row,0,0,W,1,-60,-60,W+120,H+120);g.filter='blur(30px)';g.drawImage(c,0,0);g.filter='none';
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;g.fillStyle='#fff';for(let i=0;i<W*H/2500;i++){const r=[1,1,2,2,3][Math.floor(rnd()*5)];g.beginPath();g.arc(rnd()*W,rnd()*H,r,0,7);g.fill()}
+  return st.sky[k]=c}
+function draw(cv,k,img,f){const W=img.naturalWidth,H=img.naturalHeight,w=W/f.zoom,h=w*16/9,x=f.cx*W-w/2,y=f.bottom*H-h,g=cv.getContext('2d'),s=cv.width/w;
+  g.clearRect(0,0,cv.width,cv.height);
+  if(y<0){const sky=skyOf(k,img),sh=-y;g.drawImage(sky,x,H-sh,w,sh,0,0,cv.width,sh*s);
+    g.drawImage(img,x,0,w,Math.min(H,y+h),0,sh*s,cv.width,Math.min(H,y+h)*s);
+    // soft seam: the picture's top 60px fade in over the sky
+    const band=60,tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=Math.ceil(band*s);const t=tmp.getContext('2d');
+    t.drawImage(sky,x,H-1-band,w,band,0,0,tmp.width,tmp.height);const gr=t.createLinearGradient(0,0,0,tmp.height);gr.addColorStop(0,'#000');gr.addColorStop(1,'#0000');
+    t.globalCompositeOperation='destination-in';t.fillStyle=gr;t.fillRect(0,0,tmp.width,tmp.height);g.drawImage(tmp,0,sh*s)}
+  else g.drawImage(img,x,y,w,h,0,0,cv.width,cv.height);return y<0?-y/h:0}
+async function render(){const k=st.sel;if(!k)return;const img=await load(k),f=frameOf(k,img),sky=draw($('#big canvas'),k,img,f);draw($('#tile canvas'),k,img,f);
+  $('#skyLine').style.top=`${sky*100}%`;$('#skyLine').hidden=!sky;$('#nameBar').textContent=nice(k);$('#title').textContent=nice(k);
+  for(const i of document.querySelectorAll('#sliders input')){i.value=f[i.dataset.k];i.nextElementSibling.textContent=(+f[i.dataset.k]).toFixed(3)}
+  const it=document.querySelector(`.item[data-k="${k}"]`);if(it){draw(it.querySelector('canvas'),k,img,f);it.querySelector('.tag').className='tag'+(st.picks[k]?' changed':'')}}
+async function edit(patch){const k=st.sel,img=await load(k);st.picks[k]=clamp({...frameOf(k,img),...patch},img);save();render()}
+async function buildList(){const keys=st.showAll?ALL:Object.keys(PICKS),list=$('#list');list.replaceChildren();
+  for(const k of keys){const b=document.createElement('button');b.className='item'+(k===st.sel?' sel':'');b.dataset.k=k;const cv=document.createElement('canvas');cv.width=90;cv.height=160;
+    const tag=document.createElement('span');tag.className='tag'+(st.picks[k]?' changed':'');tag.textContent=(ALL.indexOf(k)+1)+(PICKS[k]?'':' ·');b.append(cv,tag);b.title=nice(k);
+    b.onclick=()=>{st.sel=k;document.querySelectorAll('.item').forEach(e=>e.classList.toggle('sel',e===b));render()};list.append(b);load(k).then(img=>draw(cv,k,img,frameOf(k,img)))}
+  if(!st.sel)st.sel=keys[0];render()}
+for(const [k,label,min,max] of [['zoom','Zoom',1,3],['cx','Across',0,1],['bottom','Bottom',0.3,1]]){const r=document.createElement('label');r.className='row';
+  r.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}" step="0.001" data-k="${k}"><output></output>`;r.querySelector('input').oninput=e=>edit({[k]:+e.target.value});$('#sliders').append(r)}
+// Drag to move, scroll (or pinch) to zoom on the big view.
+{const v=$('#big');let d=null;v.onpointerdown=async e=>{const img=await load(st.sel);d={x:e.clientX,y:e.clientY,f:frameOf(st.sel,img),img};v.setPointerCapture(e.pointerId);v.classList.add('dragging')};
+  v.onpointermove=e=>{if(!d)return;const W=d.img.naturalWidth,H=d.img.naturalHeight,w=W/d.f.zoom,s=v.clientWidth/w;edit({cx:d.f.cx-(e.clientX-d.x)/s/W,bottom:d.f.bottom-(e.clientY-d.y)/s/H})};
+  v.onpointerup=()=>{d=null;v.classList.remove('dragging')};
+  v.onwheel=async e=>{e.preventDefault();const img=await load(st.sel),f=frameOf(st.sel,img);edit({zoom:f.zoom*(e.deltaY>0?.97:1.03)})}}
+for(const b of document.querySelectorAll('[data-preset]'))b.onclick=async()=>{const img=await load(st.sel);st.picks[st.sel]=preset(img,b.dataset.preset);save();render()};
+$('#reset').onclick=()=>{delete st.picks[st.sel];save();render()};
+$('#showPicks').onclick=()=>{st.showAll=false;$('#showPicks').classList.add('on');$('#showAll').classList.remove('on');buildList()};
+$('#showAll').onclick=()=>{st.showAll=true;$('#showAll').classList.add('on');$('#showPicks').classList.remove('on');buildList()};
+for(const [id,cls] of [['#tGrid','no-grid'],['#tName','no-name'],['#tSky','no-sky']])$(id).onclick=()=>{document.body.classList.toggle(cls);$(id).classList.toggle('on')};
+$('#copy').onclick=async()=>{const out={};for(const k of new Set([...Object.keys(PICKS),...Object.keys(st.picks)])){const img=await load(k);out[`seasons/christmas/cards/${k}.jpg`]={...frameOf(k,img),...(st.picks[k]?{tuned:'Paul '+new Date().toISOString().slice(0,10)}:{})}}
+  const txt=JSON.stringify(out,null,1);$('#out').value=txt;try{await navigator.clipboard.writeText(txt);$('#copy').textContent='COPIED ✓';setTimeout(()=>$('#copy').textContent='COPY FRAMES',1500)}catch{$('#out').select()}};
+if(location.hash)st.sel=decodeURIComponent(location.hash.slice(1));
+buildList();
+</script>
+</body>
+</html>
