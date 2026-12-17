@@ -1,0 +1,66 @@
+{
+ "_doc": "New Year's Tournament puzzle set (Paul 2026-12-17): 9:16 frames from holo-lab/puzzle-framing.html. zoom = source width / frame width; cx = frame centre across (0-1); bottom = frame bottom (0-1 of source height). Entries tuned by Paul are final. 'codex' = no frame: the puzzle is Codex's 9:16 extension in source/art/puzzles/xmas/<name>.png (docs/proposals/xmas-codex-brief.md), used as it is.",
+ "seasons/christmas/cards/capuchin.jpg": {
+  "zoom": 1.185,
+  "cx": 0.47,
+  "bottom": 1,
+  "tuned": "Paul 2026-12-17"
+ },
+ "seasons/christmas/cards/chimpanzee.jpg": {
+  "zoom": 1.109,
+  "cx": 0.5,
+  "bottom": 1,
+  "tuned": "Paul 2026-12-17"
+ },
+ "seasons/christmas/cards/gelada.jpg": {
+  "zoom": 1.185,
+  "cx": 0.539,
+  "bottom": 1,
+  "tuned": "Paul 2026-12-17"
+ },
+ "seasons/christmas/cards/geoffroys-spider-monkey.jpg": {
+  "zoom": 1.123,
+  "cx": 0.528,
+  "bottom": 1,
+  "tuned": "Paul 2026-12-17"
+ },
+ "seasons/christmas/cards/caulin-plushie.jpg": {
+  "codex": "puzzles/xmas/caulin-plushie.png"
+ },
+ "seasons/christmas/cards/dusky-leaf-monkey.jpg": {
+  "codex": "puzzles/xmas/dusky-leaf-monkey.png"
+ },
+ "seasons/christmas/cards/gibbon.jpg": {
+  "codex": "puzzles/xmas/gibbon.png"
+ },
+ "seasons/christmas/cards/golden-lion-tamarin.jpg": {
+  "codex": "puzzles/xmas/golden-lion-tamarin.png"
+ },
+ "seasons/christmas/cards/heliconia.jpg": {
+  "codex": "puzzles/xmas/heliconia.png"
+ },
+ "seasons/christmas/cards/mountain-gorilla.jpg": {
+  "codex": "puzzles/xmas/mountain-gorilla.png"
+ },
+ "seasons/christmas/cards/night-monkey.jpg": {
+  "codex": "puzzles/xmas/night-monkey.png"
+ },
+ "seasons/christmas/cards/pygmy-marmoset.jpg": {
+  "codex": "puzzles/xmas/pygmy-marmoset.png"
+ },
+ "seasons/christmas/cards/red-shanked-douc.jpg": {
+  "codex": "puzzles/xmas/red-shanked-douc.png"
+ },
+ "seasons/christmas/cards/slow-loris.jpg": {
+  "codex": "puzzles/xmas/slow-loris.png"
+ },
+ "seasons/christmas/cards/squirrel-monkey.jpg": {
+  "codex": "puzzles/xmas/squirrel-monkey.png"
+ },
+ "seasons/christmas/cards/sumatran-orangutan.jpg": {
+  "codex": "puzzles/xmas/sumatran-orangutan.png"
+ },
+ "seasons/christmas/cards/woolly-monkey.jpg": {
+  "codex": "puzzles/xmas/woolly-monkey.png"
+ }
+}
