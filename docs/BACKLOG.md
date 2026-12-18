@@ -7,15 +7,15 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
-## Release: 1.1.8 (iOS build 26 / Android vc 35): SUBMITTED to both stores 2026-12-15 (Paul), submit by ~Dec 20 (the New Year's Tournament starts Dec 25 08:00Z)
+## Release: 1.1.8 (iOS build 26 / Android vc 35): APPROVED (Paul 12-18); submitted 2026-12-15
 
 **PREPARED 12-15 (tag v1.1.8 = a5fe043, local, not pushed):** iOS 1.1.8 build 26 archive in Archives/2026-12-15, opened in Organizer; Android vc35 AAB at ~/Desktop/MonkeyTrubble-1.1.8-vc35.aab (jar verified). Store text `docs/release/1.1.8-store-text.md`. Suite `[sim]`: every check-*.mjs passes (deals: the known 24, unchanged), check-migrations passes.
 - Needs Paul: device check on the Debug 1.1.8 build (on iPhone + iPad); run SQL `2026-12-15-official-tourney.sql` + `2026-12-15-duo-share.sql` (additive, safe for 1.1.7 players; before Dec 25); upload + submit both stores; OK to push main (pushing updates the website).
 - SQL: both 12-15 files RUN by Paul 12-15 (verified read-only: official tournament id 2, Dec 25 08:00Z – Jan 1 08:00Z, CHAMP_NY2027; tourney_official_set + duo_claim_share exist).
-- After approval: OK from Paul to push main (website → 1.1.8), then submit 1.1.9.
+- Approved 12-18 (Paul). Still: OK from Paul to push main (website → 1.1.8); 1.1.9 can now be prepared and submitted.
 
 ## Release: 1.1.9 (iOS build 27 / Android vc 36): built on branch `release-1.1.9`, NOT prepared yet
-SHARE MY SCORE merged from `share-my-score-preview`; version bump, What's New + Spanish, store text `docs/release/1.1.9-store-text.md`, sw v77. Suite `[sim]` all pass (deals: the known 24), 144 cards render + QR scan. Still to do: share-sheet layout rerun (sheet2), Debug install for Paul's look, then archive + AAB once Apple approves 1.1.8 (Apple allows one version in review). Main stays 1.1.8 until then; merge release-1.1.9 into main after 1.1.8 is pushed.
+SHARE MY SCORE merged from `share-my-score-preview`; version bump, What's New + Spanish, store text `docs/release/1.1.9-store-text.md`, sw v77. Suite `[sim]` all pass (deals: the known 24), 144 cards render + QR scan. Share-sheet layout rerun done (check-share-sheet, bede276). 12-18: main merged in; store text updated with everything since 12-15 (Merry Monkeys, troop tournament break, shared puzzles in ALL PUZZLES, drag/results fixes; Play notes en 473 / es 490 chars); suite `[sim]` rerun 12-18: all pass (deals: the known 24). Next: archive iOS build 27 + Android vc36 AAB from this branch (1.1.8 approved 12-18). Main stays 1.1.8 until then; merge release-1.1.9 into main after 1.1.8 is pushed.
 | Item | Cause / change | Status |
 |---|---|---|
 | Christmas card backs change constantly (iPhone 15 player) | paper picked by `:nth-child`; every cleared pair shifted the cards after it | Fixed `[sim]`: `data-paper` from the tile id; 0 of 17 backs changed through a clear |
@@ -57,7 +57,7 @@ Paul's brief 12-15. Debug build installed on Paul's iPhone 12-15 evening; Paul: 
 - Paul 12-15: Grandmaster stays at 100 (puzzle packs coming). Spanish approved: cabinet short titles NOVATO / AS / EXPERTO / MAESTRO / LEYENDA / GRAN MAESTRO; full titles + celebration use ROMPECABEZAS (NOVATO DE / AS DE / EXPERTO EN / MAESTRO DE / LEYENDA DE / GRAN MAESTRO DE ROMPECABEZAS). Fit `[sim]` at 8 sizes (390x844, 320x693, 375x667, 932x430, 614x320, 1133x744, 620x466, 890x626): nothing off screen; the longest title wraps to 3 lines on small landscape; trophy moved clear of POLY there. Merged into release-1.1.9 12-15 (Paul OK).
 - Fixed 12-15 `[sim]` (Paul's sideways iPhone screenshot, level 463, couldn't reproduce): a card grabbed again while gliding home could freeze lifted when iOS refused the finger handover (setPointerCapture). Now it carries on home; plus a safety net in the drag loop (held card with no finger for 250ms goes home). check-drag covers it portrait + sideways (failed before the fix). What's New + Spanish.
 - Done 12-15 `[sim]` (Paul approved): shared puzzles open on the one with the most news (duo_state 'news', no SQL), red counts on ‹ ›, NEXT: <friend> · N NEW in an empty tray or the finished box. A puzzle skipped on the way in keeps its count for the session (duo.carry). check-shared-news: logic + 9 sizes x en/es. Possible later: SQL so your own unplaced finds count as news.
-- **NEEDS PAUL:** realistic trophy art (brief: docs/proposals/trophy-art-brief.md; Paul 12-15: the drafts look like clip art).
+- Done 12-15: realistic trophy art (Codex, Paul approved; cleaned by tools/clean-trophy.py), replacing the clip-art drafts.
 - Done 12-15 (Paul): all Spanish says ROMPECABEZAS (52 lines; Latin American forms instead of vosotros in the 7 friend/shared lines). Player card kicker no longer runs under SHARE/COMPARTIR (stops short, wraps, steps the type down when a word won't fit); puzzle gallery title sized to fit. `[sim]` card at 6 sizes en+es, puzzle screen + gallery at 4 sizes es.
 - **Future:** trophies on OTHER players' cards (needs SQL + profile sync of trophy ids; today they're device-only). Server analytics would need a privacy policy change.
 
