@@ -18,7 +18,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 | Channel | Prepared | Uploaded | Submitted | Approved | Live |
 |---|---|---|---|---|---|
 | Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | ✓ 2026-12-18: main = release-1.1.9 pushed with Paul's OK, sw v77 served |
-| iOS 1.1.9 (27) | ✓ Archives/2026-12-18, opened in Organizer (no web/dev) | | | | |
+| iOS 1.1.9 (27) | ✓ Archives/2026-12-18, opened in Organizer (no web/dev) | ✓ Paul | ✓ 2026-12-18 | | |
 | Android 1.1.9 (vc 36) | ✓ ~/Desktop/MonkeyTrubble-1.1.9-vc36.aab (jar verified, no web/dev) | ✓ Paul | ✓ 2026-12-18 | | |
 - 1.1.8: approved (Paul 12-18). Next build numbers: iOS 28, versionCode 37.
 
