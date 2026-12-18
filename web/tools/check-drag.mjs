@@ -54,7 +54,8 @@ try {
     c.ok(!!g, `${tag}: card is gliding home`, g);
     if (g) {
       await b.evaluate(`(window.__spc=Element.prototype.setPointerCapture,Element.prototype.setPointerCapture=function(){throw new DOMException('refused','InvalidStateError')},1)`);
-      await T('touchStart', [{x: g.x, y: g.y, id: 21}]); await sleep(40); await T('touchEnd', []);
+      // A drag (not a tap: a still touch on a gliding card is a tap since 2026-12-17) that iOS won't hand to the card.
+      await T('touchStart', [{x: g.x, y: g.y, id: 21}]); for (let k = 1; k <= 5; k++) { await T('touchMove', [{x: g.x - k * 8, y: g.y + k * 8, id: 21}]); await sleep(20) } await T('touchEnd', []);
       await b.evaluate(`(Element.prototype.setPointerCapture=window.__spc,1)`); await sleep(1600);
       clean(await snap(), `${tag}: caught mid-glide, iOS refused the finger`, before);
     }
@@ -74,6 +75,25 @@ try {
   c.ok(got.length === xs.length && spread < 2, 'the lifted card holds still under a still finger at 30fps', {samples: got.length, spread: Math.round(spread)});
   await T('touchEnd', []); await sleep(1800); await b.evaluate(`(window.requestAnimationFrame=window.__raf,1)`);
   clean(await snap(), 'drag at 30fps', before);
+
+  // Paul's 1.1.8 recording (2026-12-17, another player too): drag a card, let go, tap it while it still glides home (the glide's tail
+  // runs ~1s after it looks home): the tap re-lifted it and it bounced home again, never going to the cage. A still tap mid-glide must
+  // play the card; a card only turned up for the drag is flipped by the tap (the normal turn), never sent off unseen.
+  c.section('tap on a card gliding home');
+  const findRev = rev => b.evaluate(`(()=>{const isFree=t=>t&&t.active&&t.revealed===${rev}&&![KEVIN,JOKER,POLY].includes(t.symbol)&&!(t.blockers||[]).some(b=>state.tiles.find(x=>x.id===b)?.active);const n=[...document.querySelectorAll('#board .board-tile')].find(n=>isFree(tileOf(n))&&n.peekBound&&!n.classList.contains('lifted'));if(!n)return 'null';const r=n.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2,id:n.dataset.id})})()`).then(JSON.parse);
+  const tileState = id => b.evaluate(`(()=>{const t=state.tiles.find(t=>t.id==='${id}');return JSON.stringify({active:t.active,revealed:t.revealed,flips:state.history.filter(h=>h.kind==='flip').length})})()`).then(JSON.parse);
+  for (const rev of [true, false]) {
+    const q = await findRev(rev); if (!q) { c.ok(true, `tap mid-glide, ${rev ? 'face-up' : 'face-down'} card (none free on this board, skipped)`); continue }
+    before = await snap(); const t0 = await tileState(q.id);
+    await T('touchStart', [{x: q.x, y: q.y, id: 60}]); for (let k = 1; k <= 6; k++) { await T('touchMove', [{x: q.x + k * 5, y: q.y - k * 6, id: 60}]); await sleep(25) } await T('touchEnd', []); await sleep(400);
+    c.ok((await snap()).ghosts === 1, `${rev ? 'face-up' : 'face-down'}: card is still gliding home`);
+    await T('touchStart', [{x: q.x, y: q.y, id: 61}]); await sleep(60); await T('touchEnd', []); await sleep(1800);
+    const t1 = await tileState(q.id), s1 = await snap();
+    if (rev) c.ok(!t1.active, 'face-up card tapped mid-glide goes to the cage', {t0, t1});
+    else c.ok(!t1.active || (t1.revealed && t1.flips === t0.flips + 1), 'face-down card tapped mid-glide takes the normal flip turn', {t0, t1});
+    c.ok(s1.ghosts === 0 && s1.lifted === 0 && !s1.peek, `${rev ? 'face-up' : 'face-down'}: no drag copy left`, s1);
+    if ((await b.evaluate(`state.tray.length`)) >= 3) { await b.evaluate(`(undo(),undo(),1)`); await sleep(1500) }
+  }
 
   c.section('normal play still works');
   const pair = await b.evaluate(`(()=>{const isFree=t=>t&&t.active&&t.revealed&&![KEVIN,JOKER,POLY].includes(t.symbol)&&!(t.blockers||[]).some(b=>state.tiles.find(x=>x.id===b)?.active);const f=[...document.querySelectorAll('#board .board-tile')].map(n=>tileOf(n)).filter(isFree);const by={};for(const t of f)(by[t.symbol]??=[]).push(t.id);return JSON.stringify(Object.values(by).find(a=>a.length>=2)||null)})()`).then(JSON.parse);
