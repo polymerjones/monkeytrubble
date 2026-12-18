@@ -7,11 +7,15 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - `[device]`: verified on Paul's iPhone.
 - `[code]`: implemented, not yet verified.
 
-## Release: 1.1.8 (iOS build 26 / Android vc 35): PREPARED 2026-12-15, submit by ~Dec 20 (the New Year's Tournament starts Dec 25 08:00Z)
+## Release: 1.1.8 (iOS build 26 / Android vc 35): SUBMITTED to both stores 2026-12-15 (Paul), submit by ~Dec 20 (the New Year's Tournament starts Dec 25 08:00Z)
 
 **PREPARED 12-15 (tag v1.1.8 = a5fe043, local, not pushed):** iOS 1.1.8 build 26 archive in Archives/2026-12-15, opened in Organizer; Android vc35 AAB at ~/Desktop/MonkeyTrubble-1.1.8-vc35.aab (jar verified). Store text `docs/release/1.1.8-store-text.md`. Suite `[sim]`: every check-*.mjs passes (deals: the known 24, unchanged), check-migrations passes.
 - Needs Paul: device check on the Debug 1.1.8 build (on iPhone + iPad); run SQL `2026-12-15-official-tourney.sql` + `2026-12-15-duo-share.sql` (additive, safe for 1.1.7 players; before Dec 25); upload + submit both stores; OK to push main (pushing updates the website).
-- Then: 1.1.9 = SHARE MY SCORE, submitted right after 1.1.8 (Paul 12-15). Next numbers: iOS 27 / vc36.
+- SQL: both 12-15 files RUN by Paul 12-15 (verified read-only: official tournament id 2, Dec 25 08:00Z – Jan 1 08:00Z, CHAMP_NY2027; tourney_official_set + duo_claim_share exist).
+- After approval: OK from Paul to push main (website → 1.1.8), then submit 1.1.9.
+
+## Release: 1.1.9 (iOS build 27 / Android vc 36): built on branch `release-1.1.9`, NOT prepared yet
+SHARE MY SCORE merged from `share-my-score-preview`; version bump, What's New + Spanish, store text `docs/release/1.1.9-store-text.md`, sw v77. Suite `[sim]` all pass (deals: the known 24), 144 cards render + QR scan. Still to do: share-sheet layout rerun (sheet2), Debug install for Paul's look, then archive + AAB once Apple approves 1.1.8 (Apple allows one version in review). Main stays 1.1.8 until then; merge release-1.1.9 into main after 1.1.8 is pushed.
 | Item | Cause / change | Status |
 |---|---|---|
 | Christmas card backs change constantly (iPhone 15 player) | paper picked by `:nth-child`; every cleared pair shifted the cards after it | Fixed `[sim]`: `data-paper` from the tile id; 0 of 17 backs changed through a clear |
