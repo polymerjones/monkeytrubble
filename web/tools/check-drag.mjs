@@ -95,6 +95,23 @@ try {
     if ((await b.evaluate(`state.tray.length`)) >= 3) { await b.evaluate(`(undo(),undo(),1)`); await sleep(1500) }
   }
 
+  // Paul 12-17 (first try at the fix above broke this): letting go of a drag over nothing puts the card back, never in the cage,
+  // also when it was grabbed again mid-glide and let go, and when the drag ends back near where it started.
+  c.section('let go = back in its spot');
+  for (const [what, moves] of [['drag and let go', [[50, 60]]], ['drag, let go, grab again mid-glide, let go', [[50, 60], [-40, 30]]], ['drag out and back to the start, let go', [[60, 70], [-60, -70]]]]) {
+    const q = await findRev(true); if (!q) continue; const t0 = await tileState(q.id), cage0 = await b.evaluate(`state.tray.length`);
+    let at = {x: q.x, y: q.y};
+    for (const [i, [dx, dy]] of moves.entries()) {
+      if (what.startsWith('drag out') && i) { for (let k = 1; k <= 6; k++) { await T('touchMove', [{x: at.x + dx * k / 6, y: at.y + dy * k / 6, id: 70}]); await sleep(25) } continue }
+      if (i) { await sleep(150); const g = await b.evaluate(`(()=>{const g=document.querySelector('#dragLayer .drag-ghost.settling');if(!g)return 'null';const r=g.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`).then(JSON.parse); if (g) at = g }
+      await T('touchStart', [{x: at.x, y: at.y, id: 70 + i}]); for (let k = 1; k <= 6; k++) { await T('touchMove', [{x: at.x + dx * k / 6, y: at.y + dy * k / 6, id: 70 + i}]); await sleep(25) }
+      at = {x: at.x + dx, y: at.y + dy}; if (!what.startsWith('drag out')) await T('touchEnd', []);
+    }
+    if (what.startsWith('drag out')) await T('touchEnd', []);
+    await sleep(1800); const t1 = await tileState(q.id), cage1 = await b.evaluate(`state.tray.length`), s1 = await snap();
+    c.ok(t1.active && cage1 === cage0 && s1.ghosts === 0 && s1.lifted === 0, `${what}: card back in its spot, not caged`, {t1, cage0, cage1, s1});
+  }
+
   c.section('normal play still works');
   const pair = await b.evaluate(`(()=>{const isFree=t=>t&&t.active&&t.revealed&&![KEVIN,JOKER,POLY].includes(t.symbol)&&!(t.blockers||[]).some(b=>state.tiles.find(x=>x.id===b)?.active);const f=[...document.querySelectorAll('#board .board-tile')].map(n=>tileOf(n)).filter(isFree);const by={};for(const t of f)(by[t.symbol]??=[]).push(t.id);return JSON.stringify(Object.values(by).find(a=>a.length>=2)||null)})()`).then(JSON.parse);
   if (pair) { const pos = id => b.evaluate(`(()=>{const r=document.querySelector('#board [data-id="${id}"]').getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()`).then(JSON.parse);
