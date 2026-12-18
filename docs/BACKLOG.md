@@ -14,7 +14,14 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 - SQL: both 12-15 files RUN by Paul 12-15 (verified read-only: official tournament id 2, Dec 25 08:00Z – Jan 1 08:00Z, CHAMP_NY2027; tourney_official_set + duo_claim_share exist).
 - Approved 12-18 (Paul). Still: OK from Paul to push main (website → 1.1.8); 1.1.9 can now be prepared and submitted.
 
-## Release: 1.1.9 (iOS build 27 / Android vc 36): built on branch `release-1.1.9`, NOT prepared yet
+## Release: 1.1.9 (iOS build 27 / Android vc 36): PREPARED 2026-12-18, tag v1.1.9 (19c8b05)
+| Channel | Prepared | Uploaded | Submitted | Approved | Live |
+|---|---|---|---|---|---|
+| Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | ✓ 2026-12-18: main = release-1.1.9 pushed with Paul's OK, sw v77 served |
+| iOS 1.1.9 (27) | ✓ Archives/2026-12-18, opened in Organizer (no web/dev) | | | | |
+| Android 1.1.9 (vc 36) | ✓ ~/Desktop/MonkeyTrubble-1.1.9-vc36.aab (jar verified, no web/dev) | | | | |
+- 1.1.8: approved (Paul 12-18). Next build numbers: iOS 28, versionCode 37.
+
 SHARE MY SCORE merged from `share-my-score-preview`; version bump, What's New + Spanish, store text `docs/release/1.1.9-store-text.md`, sw v77. Suite `[sim]` all pass (deals: the known 24), 144 cards render + QR scan. Share-sheet layout rerun done (check-share-sheet, bede276). 12-18: main merged in; store text updated with everything since 12-15 (Merry Monkeys, troop tournament break, shared puzzles in ALL PUZZLES, drag/results fixes; Play notes en 473 / es 490 chars); suite `[sim]` rerun 12-18: all pass (deals: the known 24). Next: archive iOS build 27 + Android vc36 AAB from this branch (1.1.8 approved 12-18). Main stays 1.1.8 until then; merge release-1.1.9 into main after 1.1.8 is pushed.
 | Item | Cause / change | Status |
 |---|---|---|
