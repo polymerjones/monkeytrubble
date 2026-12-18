@@ -19,7 +19,7 @@ The persistent backlog, kept by Claude (Master Development Directive, 2026-11-26
 |---|---|---|---|---|---|
 | Website (monkeytrubble.app) | ✓ | (n/a) | (n/a) | (n/a) | ✓ 2026-12-18: main = release-1.1.9 pushed with Paul's OK, sw v77 served |
 | iOS 1.1.9 (27) | ✓ Archives/2026-12-18, opened in Organizer (no web/dev) | | | | |
-| Android 1.1.9 (vc 36) | ✓ ~/Desktop/MonkeyTrubble-1.1.9-vc36.aab (jar verified, no web/dev) | | | | |
+| Android 1.1.9 (vc 36) | ✓ ~/Desktop/MonkeyTrubble-1.1.9-vc36.aab (jar verified, no web/dev) | ✓ Paul | ✓ 2026-12-18 | | |
 - 1.1.8: approved (Paul 12-18). Next build numbers: iOS 28, versionCode 37.
 
 SHARE MY SCORE merged from `share-my-score-preview`; version bump, What's New + Spanish, store text `docs/release/1.1.9-store-text.md`, sw v77. Suite `[sim]` all pass (deals: the known 24), 144 cards render + QR scan. Share-sheet layout rerun done (check-share-sheet, bede276). 12-18: main merged in; store text updated with everything since 12-15 (Merry Monkeys, troop tournament break, shared puzzles in ALL PUZZLES, drag/results fixes; Play notes en 473 / es 490 chars); suite `[sim]` rerun 12-18: all pass (deals: the known 24). Next: archive iOS build 27 + Android vc36 AAB from this branch (1.1.8 approved 12-18). Main stays 1.1.8 until then; merge release-1.1.9 into main after 1.1.8 is pushed.
